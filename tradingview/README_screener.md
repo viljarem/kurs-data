@@ -29,14 +29,17 @@ De 10 første legges automatisk inn i Pine Screener. Resten legger du til selv (
 | 6 | VCP status | **0** ingen · **1** setup: gyldig VCP, kurs maks 12 % under pivot, TT ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 1,4x, TT ≥ 6/7, likvid), maks 5 dager gammelt og maks 10 % over pivot · **3** svakt brudd: kryss over pivot som feiler volum/TT/likviditet, ikke signal · **4** forlenget: mer enn 10 % over pivot eller eldre enn 5 dager · **5** falt tilbake under pivot (innen 20 dager) |
 | 7 | 40D status | **0** ingen · **1** setup: kurs maks 5 % under 40-dagers motstand, base ≤ 20 % dyp, Close > SMA50 > SMA200 · **2** ferskt brudd = kjøpssignal (volum ≥ 3x, close maks 3 % over pivot) · **4** forlenget · **5** falt under pivot. (3 brukes ikke for 40D.) |
 | 8 | TT score | Minervini trend template, antall av 7 kriterier. 7 = full trend |
-| 9–10 | VCP % under pivot, 40D % under motstand | Avstand til bruddnivået. Negativ = over |
-| 11–12 | VCP/40D risiko % | Fra kjøp ved pivot ned til stopp. Posisjonsstørrelse = beløp du tåler å tape / risiko % |
-| 13 | RS vektet avk. % | 0,4·3m + 0,2·6m + 0,2·9m + 0,2·12m. Sorter for å rangere mot børsen |
-| 14 | Setup | 1 = 40D, 2 = VCP, 3 = begge |
-| 15 | Likvid | Snitt omsetning 20 d ≥ 0,5 MNOK |
-| 16 | Åpen handel % fra kjøp | Kurs mot kjøp (close på bruddagen). VCP vises hvis begge typer er åpne |
-| 17–20 | VCP/40D pivot og stopp (kr) | Ved åpen handel: handelens nivåer. Ellers: pågående setup |
-| ekstra | TT 7/7, 52u-avstander, omsetning, RVol, Live, K1–K7, VCP-detaljer, åpen handel per type, dager siden brudd | |
+| 9 | % under pivot | Avstand til bruddnivået for aktuell type. Negativ = over |
+| 10 | Risiko % | Fra kjøp ved pivot ned til stopp. Posisjonsstørrelse = beløp du tåler å tape / risiko % |
+| 11 | RS vektet avk. % | 0,4·3m + 0,2·6m + 0,2·9m + 0,2·12m. Sorter for å rangere mot børsen |
+| 12–13 | Pivot (kr), Stopp (kr) | Ved åpen handel: handelens nivåer. Ellers: pågående setup |
+| 14 | Åpen handel % fra kjøp | Kurs mot kjøp (close på bruddagen) |
+| 15 | Type i pivot-kolonnene | 1 = 40D, 2 = VCP |
+| 16 | RVol | Dagens volum mot snitt 50 d (projisert mens børsen er åpen) |
+
+**Aktuell type:** kolonne 9, 10, 12 og 13 viser én type per aksje. Åpen handel vinner, deretter VCP med setup/brudd, deretter 40D med setup/brudd, ellers VCP hvis det finnes et mønster. Statusen for begge typer står alltid i kolonne 6 og 7.
+
+Fjernet i 1.0.2 (for å rydde): Likvid (ligger i alle tre filtrene), TT 7/7 (bruk TT score = 7), K1–K7, 52u-avstander, omsetning, VCP-detaljer (kontraksjoner, kvalitet, uttørking), dager siden brudd, og egne pivot/risiko-kolonner per type.
 
 SMA-linjene vises ikke lenger som kolonner. På chartet er de av som standard (bruk grafindikatoren).
 

@@ -1,0 +1,81 @@
+# Daglig kursoppdatering. GitHub kjører planlagte jobber i UTC og er ofte
+# forsinket (noen ganger droppes en kjøring helt). Derfor flere backup-tidspunkt
+# hver kveld, og en "vakt" (kursdata/vakt.py) som bare slipper jobben gjennom
+# til dagens data er komplett. Tidene under dekker både sommer- og vintertid.
+#
+# Oslo: første forsøk ca. 17:40 norsk tid (børsen stenger 16:20). Mangler mer
+# enn 2 % av tickerne dagens bar (Yahoo henger etter), prøves det igjen ved
+# neste tidspunkt, siste gang ca. 21:40/22:40.
+
+name: Daglig kursdata
+
+on:
+  schedule:
+    - cron: "40 15 * * 1-5"   # sommer 17:40 / vinter 16:40 (vakta venter til 17:15)
+    - cron: "40 16 * * 1-5"   # sommer 18:40 / vinter 17:40
+    - cron: "40 17 * * 1-5"   # sommer 19:40 / vinter 18:40
+    - cron: "40 18 * * 1-5"   # sommer 20:40 / vinter 19:40
+    - cron: "40 20 * * 1-5"   # sommer 22:40 / vinter 21:40
+  workflow_dispatch:
+    inputs:
+      bors:
+        description: "Børs (f.eks. oslo)"
+        default: "oslo"
+      full:
+        description: "Tickere som skal hentes fullt på nytt (mellomromsseparert, valgfritt)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kursdata
+  cancel-in-progress: false
+
+jobs:
+  oppdater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1          # én børs om gangen, så git-push ikke kolliderer
+      matrix:
+        bors: [oslo]           # ny børs: legg til her og i kursdata/konfig.py
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Vakt
+        id: vakt
+        if: github.event_name == 'schedule'
+        run: python -m kursdata.vakt ${{ matrix.bors }}
+
+      - name: Hent og oppdater
+        if: >-
+          (github.event_name == 'schedule' && steps.vakt.outputs.kjor == 'ja') ||
+          (github.event_name == 'workflow_dispatch' && inputs.bors == matrix.bors)
+        env:
+          FULL: ${{ inputs.full }}
+        run: python -m kursdata.oppdater "${{ matrix.bors }}" --full $FULL
+
+      - name: Lagre data tilbake til repoet
+        if: >-
+          (github.event_name == 'schedule' && steps.vakt.outputs.kjor == 'ja') ||
+          (github.event_name == 'workflow_dispatch' && inputs.bors == matrix.bors)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          dag=$(jq -r .siste_handelsdag data/${{ matrix.bors }}/status.json)
+          dekn=$(jq -r '.dekning * 100 | floor' data/${{ matrix.bors }}/status.json)
+          git commit -m "Kurser ${{ matrix.bors }} $dag (dekning $dekn %)" || { echo "Ingen endringer"; exit 0; }
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && break
+            echo "Push-forsøk $i feilet, prøver igjen om 10s"; sleep 10
+          done

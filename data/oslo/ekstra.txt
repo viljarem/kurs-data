@@ -1,0 +1,4 @@
+# Egne ekstra tickere for Oslo-mappa (én per linje, Yahoo-format).
+# Hele Oslo Børs, Euronext Expand og Euronext Growth hentes automatisk fra
+# Euronext, så her trengs bare tickere som ikke står der, f.eks.:
+# VOLV-B.ST

@@ -1,0 +1,2 @@
+# Tickere som aldri skal hentes (Yahoo mangler data / feilnoteringer).
+PLCAN.OL   # står hos Euronext, men Yahoo har ingen kurser (erfaring fra Minervinis)

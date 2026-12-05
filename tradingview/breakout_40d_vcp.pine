@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Breakout 40D-base & VCP – port av motor/vcp.py (Minervinis) til Pine v6.
 //
-// VERSJON 1.0.0 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// VERSJON 1.0.1 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 //
 //  • 40D-brudd  (cyan, boks rundt basen):  close krysser over høyeste High
@@ -16,79 +16,59 @@
 //  • Pågående setups tegnes på siste bar: pivot (stiplet), stopp (rød) og
 //    VCP-mønsteret. Tabellen oppsummerer status for begge typer.
 //
-// Alle terskler er input. Standardverdiene er KALIBRERT med backtest på Oslo Børs
-// 2017–2026 (se /backtest i prosjektet). Originalverdi fra motor/konfig.py står i
-// tooltip. Verdier merket «GJETNING» er ikke testet.
+// Tersklene er regelsett K1, kalibrert med backtest på Oslo Børs 2017–2026
+// (backtest/ i kurs-data). De er låst som konstanter; innstillingene er bare visning.
 // Exit som i backtesten: stopp (Low ≤ stopp) eller close under SMA50.
 // Alt bygger på bekreftede svingpunkter (±N dager), så historikken repainter ikke.
 // ─────────────────────────────────────────────────────────────────────────────
-indicator("Breakout 40D-base & VCP v1.0.0", shorttitle = "40D/VCP v1.0.0", overlay = true, max_bars_back = 500,
+indicator("Breakout 40D-base & VCP v1.0.1", shorttitle = "40D/VCP v1.0.1", overlay = true, max_bars_back = 500,
      max_labels_count = 500, max_lines_count = 500, max_boxes_count = 500, max_polylines_count = 100)
 
-// ───── Inputs ────────────────────────────────────────────────────────────────
-const string G40  = "40D-base-brudd"
-const string GVCP = "VCP (innsnevring)"
-const string GBR  = "Brudd og status"
-const string GVIS = "Visning"
-const string GLIVE = "Live-brudd (i løpet av dagen)"
+// ───── Regelsett K1 (kalibrert, backtest/parametre.py) ───────────────────────
+// Låst som konstanter: endres bare ved nytt regelsett (K2 …), så graf, screener og
+// backtest alltid viser de samme signalene. Minervinis-verdien står i parentes.
+const int    len40      = 40       // 40D: basens lengde i dager
+const float  volFak40   = 3.0      // 40D: volum ≥ 3 × snitt 50 d (1,4)
+const float  dybde40Pct = 20.0     // 40D: basedybde maks % (ingen)
+const bool   trend40    = true     // 40D: Close > SMA50 > SMA200 (ingen)
+const float  over40Pct  = 3.0      // 40D: kjøp bare hvis close maks 3 % over pivot (10)
+const float  naer40Pct  = 5.0      // 40D: setup når kurs er maks 5 % under motstand (ikke testet)
+const int    vcpLook    = 120      // VCP: lookback
+const int    svingV     = 5        // VCP: svingpunkt ± dager
+const float  stoyPct    = 3.0      // VCP: ignorer kontraksjoner under 3 %
+const float  tolF       = 1.15     // VCP: toleranse «stadig strammere»
+const int    minK       = 2        // VCP: min. antall kontraksjoner
+const int    maksK      = 6        // VCP: maks antall kontraksjoner
+const float  forsteMaks = 40.0     // VCP: første kontraksjon maks %
+const float  sisteMaks  = 10.0     // VCP: siste kontraksjon maks % (15)
+const float  underMaks  = 12.0     // VCP: kurs maks 12 % under pivot for «klar»
+const int    minTT      = 6        // VCP: trend template ≥ 6/7 (ingen)
+const string stopMet    = "Siste kontraksjons bunn"   // VCP-stopp (basens bunn)
+const float  volFak     = 1.4      // VCP: volum ≥ 1,4 × snitt 50 d
+const float  minOms     = 500000   // begge: snittomsetning 20 d
+const float  maksStop   = 7.0      // begge: stopp maks 7 % under kjøp
+const int    ferskD     = 5        // status: brudd er ferskt i 5 dager
+const float  forlPct    = 10.0     // status: VCP forlenget > 10 % over pivot
+const int    statusD    = 20       // status: vis brudd i tabellen i 20 dager
+const int    profDager  = 20       // live: dager i volumprofilen
+const int    minLive    = 30       // live: tidligste signal, min etter åpning (ikke testet)
+const bool   visVcpUv   = false    // vis VCP-kryss som ikke er signal
 
-int   len40      = input.int(40, "Basens lengde (dager)", minval = 10, maxval = 250, group = G40,
-     tooltip = "Motstand = høyeste High de N forutgående dagene. Repo: HIST_BRUDD_VINDU = 40.")
-float volFak40   = input.float(3.0, "Volum ≥ x · snitt 50 d", minval = 0.5, step = 0.1, group = G40,
-     tooltip = "Kalibrert: 3,0 (2,5 gir flere signaler, litt svakere). Repo: 1,4.")
-float dybde40Pct = input.float(20.0, "Basedybde maks (%)", minval = 1, step = 1, group = G40,
-     tooltip = "(motstand − laveste Low i basen) / motstand. Kalibrert: 20. Repo: ingen grense. 100 = av.")
-bool  trend40    = input.bool(true, "Krev Close > SMA50 > SMA200", group = G40, tooltip = "Kalibrert: på. Repo: av.")
-float over40Pct  = input.float(3.0, "Kjøp bare hvis close maks (%) over pivot", minval = 0.5, step = 0.5, group = G40,
-     tooltip = "Kalibrert: 3. Brudd som lukker høyere regnes som jaget og gir ikke signal.")
-float naer40Pct  = input.float(5.0, "Setup når kurs er maks (%) under motstand", minval = 0.5, step = 0.5, group = G40,
-     tooltip = "GJETNING – ikke testet.")
-
-int   vcpLook    = input.int(120, "Lookback (dager)", minval = 30, maxval = 400, group = GVCP)
-int   svingV     = input.int(5, "Svingpunkt-vindu (± dager)", minval = 2, maxval = 15, group = GVCP,
-     tooltip = "Topp/bunn må være høyest/lavest innenfor ± N dager. Bekreftes derfor først N dager etter.")
-float stoyPct    = input.float(3.0, "Ignorer kontraksjoner under (%)", minval = 0.5, step = 0.5, group = GVCP)
-float tolF       = input.float(1.15, "Toleranse «stadig strammere»", minval = 1.0, step = 0.05, group = GVCP,
-     tooltip = "En kontraksjon kan være inntil denne faktoren dypere enn den forrige og fortsatt telle.")
-int   minK       = input.int(2, "Min. antall kontraksjoner", minval = 2, maxval = 6, group = GVCP)
-int   maksK      = input.int(6, "Maks antall kontraksjoner", minval = 2, maxval = 10, group = GVCP)
-float forsteMaks = input.float(40.0, "Første (dypeste) kontraksjon maks (%)", minval = 5, group = GVCP)
-float sisteMaks  = input.float(10.0, "Siste (strammeste) kontraksjon maks (%)", minval = 1, group = GVCP,
-     tooltip = "Kalibrert: 10. Repo: 15.")
-float underMaks  = input.float(12.0, "Kurs maks (%) under pivot for «klar»", minval = 1, group = GVCP)
-int   minTT      = input.int(6, "Trend template minst (av 7)", minval = 0, maxval = 7, group = GVCP,
-     tooltip = "Minervinis 7 kriterier (uten RS). Kalibrert: 6. Repo: ikke krav. 0 = av.")
-string stopMet   = input.string("Siste kontraksjons bunn", "Stopp for VCP", options = ["Siste kontraksjons bunn", "Basens bunn"], group = GVCP,
-     tooltip = "Kalibrert: siste kontraksjons bunn. Repo: basens bunn.")
-
-float volFak     = input.float(1.4, "VCP: volum ≥ x · snitt 50 d", minval = 0.5, step = 0.1, group = GBR,
-     tooltip = "Kalibrert: 1,4 (som repo). VCP-brudd under dette gir ikke kjøpssignal.")
-float minOms     = input.float(500000, "Min. snittomsetning 20 d (i aksjens valuta)", minval = 0, step = 100000, group = GBR,
-     tooltip = "Repo: MIN_DAGSOMSETNING = 500 000 NOK. Brukt i backtesten; uten dette blir resultatene klart svakere. 0 = av.")
-float maksStop   = input.float(7.0, "Stopp maks (%) under kjøp", minval = 1, step = 0.5, group = GBR,
-     tooltip = "Kalibrert: 7. Basebunn brukes hvis den er strammere.")
-int   ferskD     = input.int(5, "Brudd regnes som ferskt i (dager)", minval = 1, group = GBR)
-float forlPct    = input.float(10.0, "VCP forlenget når kurs er mer enn (%) over pivot", minval = 1, group = GBR,
-     tooltip = "Repo: 10. 40D bruker «Kjøp bare hvis close maks % over pivot».")
-int   statusD    = input.int(20, "Vis brudd-status i tabellen i (dager)", minval = 1, group = GBR,
-     tooltip = "Bare visning, ingen handelsregel.")
-
-bool   visH40    = input.bool(true, "Historiske 40D-brudd", group = GVIS)
-bool   visHVcp   = input.bool(true, "Historiske VCP-brudd", group = GVIS)
-bool   visVcpUv  = input.bool(false, "Vis også VCP-brudd uten volum (svak farge, ikke signal)", group = GVIS)
-bool   visExit   = input.bool(true, "Exit-markør (stopp / close under SMA50) med resultat", group = GVIS)
-bool   visSma    = input.bool(true, "SMA50", group = GVIS)
-
-bool   brukLive  = input.bool(true, "Projiser dagens volum mens børsen er åpen", group = GLIVE,
-     tooltip = "Dagens volum er ufullstendig før close. Volumet skaleres opp med hvor stor andel av dagens volum som normalt er handlet på dette klokkeslettet (målt fra 5-minuttersdata for aksjen selv).")
-int    profDager = input.int(20, "Dager i volumprofilen", minval = 5, maxval = 60, group = GLIVE)
-int    minLive   = input.int(30, "Tidligste live-signal (min etter åpning)", minval = 0, maxval = 300, group = GLIVE,
-     tooltip = "GJETNING – projeksjonen er usikker rett etter åpning. Ikke testet på intradagdata.")
-bool   visSetup  = input.bool(true, "Pågående setups (pivot, stopp, mønster)", group = GVIS)
-bool   visTab    = input.bool(true, "Statustabell", group = GVIS)
-string tabPos    = input.string("Øverst høyre", "Tabellplassering",
-     options = ["Øverst høyre", "Nederst høyre", "Øverst venstre", "Nederst venstre"], group = GVIS)
-color  c40       = input.color(#00B8D9, "Farge 40D", group = GVIS, inline = "farger")
+// ───── Innstillinger (bare visning) ──────────────────────────────────────────
+const string GVIS = "Vis"
+bool   visH40    = input.bool(true, "40D-brudd", group = GVIS, inline = "typer")
+bool   visHVcp   = input.bool(true, "VCP-brudd", group = GVIS, inline = "typer")
+bool   visExit   = input.bool(true, "Handler: kjøp, exit og resultat", group = GVIS)
+bool   visSetup  = input.bool(true, "Pågående setups (pivot og stopp)", group = GVIS)
+bool   visTT     = input.bool(true, "Trend template-stripe nederst", group = GVIS,
+     tooltip = "Grønn = 7/7, lys grønn = 6/7 (VCP-kravet). Ingen farge = under 6.")
+bool   visSma    = input.bool(true, "SMA50 (exit-linjen)", group = GVIS)
+bool   brukLive  = input.bool(true, "Live: projiser dagens volum mens børsen er åpen", group = GVIS,
+     tooltip = "Skalerer dagens volum opp ut fra hvor mye aksjen normalt har handlet på dette klokkeslettet (5-min-data siste 20 dager).")
+bool   visTab    = input.bool(true, "Tabell", group = GVIS, inline = "tab")
+string tabPos    = input.string("Øverst høyre", "", options = ["Øverst høyre", "Nederst høyre", "Øverst venstre", "Nederst venstre"],
+     group = GVIS, inline = "tab")
+color  c40       = input.color(#00B8D9, "Farger: 40D", group = GVIS, inline = "farger")
 color  cVcp      = input.color(#A66CFF, "VCP", group = GVIS, inline = "farger")
 color  cStop     = input.color(#F23645, "Stopp", group = GVIS, inline = "farger")
 
@@ -360,28 +340,49 @@ if vis40Merke or visVcpMerke
     label.new(bar_index, low, live ? tekst + " ⏳" : tekst, yloc = yloc.belowbar, style = label.style_label_up,
          color = live ? color.new(farge, 50) : farge, textcolor = color.white, size = size.small, tooltip = tip)
 
-// ───── Posisjoner og exit (som backtesten: stopp intradag, ellers close < SMA50) ─
+// ───── Handler: kjøp, exit og resultat (som backtesten) ──────────────────────
 // Kjøp ≈ close på bruddagen (backtesten kjøper på åpning dagen etter).
-exitTekst(string typ, float inn, float stp, float ut, string grunn) =>
+// Exit: stopp truffet intradag (Low ≤ stopp), ellers close under SMA50.
+var int   n40 = 0
+var int   v40 = 0
+var float r40 = 0.0
+var int   nV  = 0
+var int   vV  = 0
+var float rV  = 0.0
+
+exitTekst(string typ, float inn, float stp, float ut, string grunn, int dager) =>
     float r = (ut - inn) / (inn - stp)
-    typ + " exit (" + grunn + ")\nKjøp " + fPris(inn) + " → salg " + fPris(ut) +
+    typ + " · solgt (" + grunn + ")\nKjøp " + fPris(inn) + " → salg " + fPris(ut) + " etter " + str.tostring(dager) + " d" +
          "\nResultat: " + str.tostring((ut / inn - 1) * 100, "+0.0;-0.0") + " %  (" + str.tostring(r, "+0.0;-0.0") + "R)"
+
+tegnHandel(int innBar, float inn, float stp, float ut, string typ, string grunn) =>
+    bool vinn = ut >= inn
+    color c = vinn ? #22AB94 : cStop
+    line.new(innBar, inn, bar_index, ut, color = color.new(c, 30), style = line.style_dotted, width = 2)
+    label.new(bar_index, ut, (vinn ? "+" : "") + str.tostring((ut / inn - 1) * 100, "0.0") + " %",
+         style = vinn ? label.style_label_down : label.style_label_up, yloc = vinn ? yloc.abovebar : yloc.belowbar,
+         color = color.new(c, 15), textcolor = color.white, size = size.tiny,
+         tooltip = exitTekst(typ, inn, stp, ut, grunn, bar_index - innBar))
 
 if pos40 and bar_index > pos40Bar
     bool hitStop = low <= pos40Stop
     if hitStop or close < sma50
         float ut = hitStop ? math.min(open, pos40Stop) : close
+        n40 += 1
+        v40 += ut > pos40Inn ? 1 : 0
+        r40 += (ut - pos40Inn) / (pos40Inn - pos40Stop)
         if visExit and visH40
-            label.new(bar_index, high, "×", yloc = yloc.abovebar, style = label.style_none, textcolor = ut >= pos40Inn ? c40 : cStop,
-                 size = size.normal, tooltip = exitTekst("40D", pos40Inn, pos40Stop, ut, hitStop ? "stopp" : "close < SMA50"))
+            tegnHandel(pos40Bar, pos40Inn, pos40Stop, ut, "40D", hitStop ? "stopp" : "close < SMA50")
         pos40 := false
 if posV and bar_index > posVBar
     bool hitStopV = low <= posVStop
     if hitStopV or close < sma50
         float utV = hitStopV ? math.min(open, posVStop) : close
+        nV += 1
+        vV += utV > posVInn ? 1 : 0
+        rV += (utV - posVInn) / (posVInn - posVStop)
         if visExit and visHVcp
-            label.new(bar_index, high, "×", yloc = yloc.abovebar, style = label.style_none, textcolor = utV >= posVInn ? cVcp : cStop,
-                 size = size.normal, tooltip = exitTekst("VCP", posVInn, posVStop, utV, hitStopV ? "stopp" : "close < SMA50"))
+            tegnHandel(posVBar, posVInn, posVStop, utV, "VCP", hitStopV ? "stopp" : "close < SMA50")
         posV := false
 if brudd40
     pos40 := true
@@ -393,6 +394,39 @@ if vcpBrudd
     posVInn := close
     posVStop := bVcpStop
     posVBar := bar_index
+
+// Åpen handel: kjøpslinje og stopplinje fram til i dag + litt til høyre.
+var line  hInnL40  = na
+var line  hStopL40 = na
+var label hLb40    = na
+var line  hInnLV   = na
+var line  hStopLV  = na
+var label hLbV     = na
+tegnAapen(int innBar, float inn, float stp, color c, string typ) =>
+    int x2 = bar_index + 8
+    float pct = (close / inn - 1) * 100
+    line l1 = line.new(innBar, inn, x2, inn, color = c, width = 2)
+    line l2 = line.new(innBar, stp, x2, stp, color = color.new(cStop, 20), style = line.style_dashed, width = 1)
+    label lb = label.new(x2, inn, typ + " kjøpt " + fPris(inn) + "  ·  " + str.tostring(pct, "+0.0;-0.0") + " %\nstopp " + fPris(stp) +
+         "  ·  exit om close < SMA50 (" + fPris(sma50) + ")", style = label.style_label_left, color = c, textcolor = color.white, size = size.small)
+    [l1, l2, lb]
+if barstate.islast
+    line.delete(hInnL40)
+    line.delete(hStopL40)
+    label.delete(hLb40)
+    line.delete(hInnLV)
+    line.delete(hStopLV)
+    label.delete(hLbV)
+    if visExit and visH40 and pos40
+        [a, b, c] = tegnAapen(pos40Bar, pos40Inn, pos40Stop, c40, "40D")
+        hInnL40 := a
+        hStopL40 := b
+        hLb40 := c
+    if visExit and visHVcp and posV
+        [a, b, c] = tegnAapen(posVBar, posVInn, posVStop, cVcp, "VCP")
+        hInnLV := a
+        hStopLV := b
+        hLbV := c
 
 // ───── Pågående setups (tegnes på nytt på siste bar) ─────────────────────────
 var polyline zzNaa   = na
@@ -416,7 +450,7 @@ if barstate.islast and visSetup
     label.delete(mPivLb)
     label.delete(mStopLb)
     int hoyre = bar_index + 8
-    if vcpSetup
+    if vcpSetup and not posV
         zzNaa   := tegnSikksakk(kTopI, kTop, kBotI, kBot, vS0, vNc, cVcp, 2)
         vPivL   := line.new(vcpPivotI, vcpPivot, hoyre, vcpPivot, color = cVcp, style = line.style_dashed, width = 2)
         vStopL  := line.new(vcpPivotI, vcpStopNaa, hoyre, vcpStopNaa, color = color.new(cStop, 30), style = line.style_dotted, width = 1)
@@ -472,6 +506,9 @@ plot(tt, "Trend template (0–7)", display = display.data_window)
 plot(na(mot) ? na : (mot - close) / mot * 100, "40D % under motstand", display = display.data_window)
 plot(rvol, "RVol", display = display.data_window)
 plot(visSma ? sma50 : na, "SMA50", color = color.new(#787B86, 30), linewidth = 1)
+// Trend template-stripe: lys grønn = 6/7 (VCP-kravet i K1), grønn = 7/7.
+plotshape(visTT and tt >= 6, "Trend template ≥ 6", shape.square, location.bottom,
+     color = tt == 7 ? color.new(#22AB94, 0) : color.new(#22AB94, 60), size = size.tiny, display = display.pane)
 
 // ───── Varsler ───────────────────────────────────────────────────────────────
 // Velg «Once per bar» for live-varsel (projisert volum), «Once per bar close» for bekreftet.
@@ -501,7 +538,7 @@ statusFarge(int s) =>
         => #787B86
 
 var table tab = table.new(tabPos == "Øverst høyre" ? position.top_right : tabPos == "Nederst høyre" ? position.bottom_right :
-     tabPos == "Øverst venstre" ? position.top_left : position.bottom_left, 3, 9,
+     tabPos == "Øverst venstre" ? position.top_left : position.bottom_left, 3, 10,
      bgcolor = color.new(#131722, 10), border_color = color.new(#2A2E39, 0), border_width = 1, frame_color = color.new(#2A2E39, 0), frame_width = 1)
 
 celle(int c, int r, string t, color tc, color bg) =>
@@ -545,6 +582,9 @@ if barstate.islast and visTab
     string volTekst = live ? (liveTidlig ? "Venter (" + str.tostring(minutterInn, "0") + " min inn)" :
          str.tostring(volSnitt > 0 ? nz(volume) / volSnitt : na, "0.0") + "× nå → proj. " + str.tostring(rvol, "0.0") + "× (" + str.tostring(andelDag * 100, "0") + " % av dagen)") :
          (na(rvol) ? "–" : str.tostring(rvol, "0.0") + "×")
+    celle(0, 9, "Historikk", dim, nb)
+    celle(1, 9, nV == 0 ? "Ingen handler" : str.tostring(nV) + " handler · " + str.tostring(vV * 100.0 / nV, "0") + " % vinn · " + str.tostring(rV / nV, "+0.00;-0.00") + "R", txt, nb)
+    celle(2, 9, n40 == 0 ? "Ingen handler" : str.tostring(n40) + " handler · " + str.tostring(v40 * 100.0 / n40, "0") + " % vinn · " + str.tostring(r40 / n40, "+0.00;-0.00") + "R", txt, nb)
     celle(0, 8, live ? "Volum live" : "Volum i dag", dim, nb)
     celle(1, 8, volTekst, txt, nb)
     celle(2, 8, "Krav: VCP " + str.tostring(volFak, "0.0") + "× · 40D " + str.tostring(volFak40, "0.0") + "×", dim, nb)

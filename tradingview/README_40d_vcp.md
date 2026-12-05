@@ -10,11 +10,12 @@ Port av `motor/vcp.py` til en TradingView-indikator.
 |---|---|---|
 | 40D-brudd | cyan | «40D»-merke under baren + boks rundt de 40 dagene før bruddet (topp = motstand, bunn = stopp) |
 | VCP-brudd | fiolett | «VCP»-merke + sikksakk over kontraksjonene + pivotlinje. Svak farge (av som standard) = kryss som ikke er signal |
-| Exit | × over baren | Stopp truffet eller close under SMA50. Farge = gevinst/tap, tooltip viser % og R |
+| Handel | prikket linje kjøp → salg | Resultat i % ved salget (grønn/rød), tooltip viser pris, dager og R. Åpen handel: kjøpslinje, stopp og gevinst så langt |
+| Trend template | stripe nederst | Lys grønn = 6/7 (VCP-kravet), grønn = 7/7 |
 | Begge samme dag | fiolett | «VCP+40D» |
 | Pågående setup | stiplet linje | Pivot/motstand og stopp forlenget til høyre, med pris og risiko % |
 
-Tabellen viser status per type (*Setup – venter*, *Ferskt brudd*, *Svakt brudd, ikke signal*, *Forlenget – ikke jag*, *Falt under pivot*), åpen posisjon og trend template.
+Tabellen viser status per type (*Setup – venter*, *Ferskt brudd*, *Svakt brudd, ikke signal*, *Forlenget – ikke jag*, *Falt under pivot*), åpen posisjon, trend template og historikk for aksjen (antall handler, vinnrate, snitt-R).
 
 ### Pine Screener
 De ti første plottene er laget som screener-kolonner (vises ikke på grafen):
@@ -24,7 +25,8 @@ Statuskoder: 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 svakt brudd, ikk
 Varsler: 40D-brudd, VCP-brudd, ny VCP-setup, ny 40D-setup.
 Pine Screener regner bare på de siste 500 barene, noe som holder for 120 d VCP-vindu.
 
-### Terskler (kalibrert)
+### Terskler (kalibrert, regelsett K1)
+Tersklene er låste konstanter øverst i fila. Innstillingene i TradingView gjelder bare visning.
 Standardverdiene kommer fra backtesten på Oslo Børs 2017–2026 (se prosjektets `backtest/`). Repo-verdien står i tooltip.
 
 | Regel | Kalibrert | Repo |

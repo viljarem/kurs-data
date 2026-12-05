@@ -77,6 +77,12 @@ tickerkilde) og børsens kode i `matrix.bors` i workflowen. Euronext-børser
 (Paris, Amsterdam, Brussel, Lisboa, Dublin, Milano) bruker samme tickerkilde med
 andre MIC-koder. Andre børser trenger en ny funksjon i `univers.KILDER`.
 
+## Andre mapper
+
+- `tradingview/` – Pine-scripts: graf-indikator for 40D- og VCP-brudd, og Pine Screener med Minervini trend template.
+- `backtest/` – kalibrering av bruddreglene på disse dataene. Se `backtest/LESMEG.md`.
+  Kjør `python -m backtest.kjor_kalibrering` (~40 s, krever numba).
+
 ## Utvikling
 
 ```

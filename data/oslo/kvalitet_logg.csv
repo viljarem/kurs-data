@@ -887,3 +887,658 @@ kjort,ticker,dato,type,detalj
 2026-12-05 12:12,SEA1.OL,2021-06-01,spike_fjernet,close=500 endring=+9228%
 2026-12-05 12:12,TRMED.OL,2023-06-12,spike_fjernet,close=1.45 endring=-35%
 2026-12-05 12:12,ZENA.OL,2019-01-21,spike_fjernet,close=2.2 endring=-36%
+2026-12-05 12:16,2020.OL,2021-02-18,utbytte_close_rettet,C 68.2 -> 69.49 (utbytte 1.288)
+2026-12-05 12:16,2020.OL,2021-05-19,utbytte_close_rettet,C 105.5 -> 107.6 (utbytte 2.081)
+2026-12-05 12:16,2020.OL,2021-06-16,utbytte_close_rettet,C 115.5 -> 118.5 (utbytte 2.973)
+2026-12-05 12:16,2020.OL,2021-11-18,utbytte_close_rettet,C 107.5 -> 112.4 (utbytte 4.856)
+2026-12-05 12:16,2020.OL,2021-12-15,utbytte_close_rettet,C 106 -> 109.5 (utbytte 3.469)
+2026-12-05 12:16,2020.OL,2022-01-19,utbytte_close_rettet,C 103.5 -> 107.1 (utbytte 3.568)
+2026-12-05 12:16,2020.OL,2022-04-19,utbytte_close_rettet,C 119.4 -> 120.6 (utbytte 1.189)
+2026-12-05 12:16,2020.OL,2022-06-20,utbytte_close_rettet,C 120.2 -> 122.8 (utbytte 2.577)
+2026-12-05 12:16,2020.OL,2022-07-20,utbytte_close_rettet,C 114.8 -> 116.6 (utbytte 1.784)
+2026-12-05 12:16,2020.OL,2023-04-19,utbytte_close_rettet,C 107.5 -> 107.7 (utbytte 0.1982)
+2026-12-05 12:16,2020.OL,2023-07-20,utbytte_close_rettet,C 97.35 -> 97.75 (utbytte 0.3964)
+2026-12-05 12:16,2020.OL,2023-11-20,utbytte_close_rettet,C 110.6 -> 112.6 (utbytte 1.982)
+2026-12-05 12:16,2020.OL,2023-12-20,utbytte_close_rettet,C 121.9 -> 123.7 (utbytte 1.784)
+2026-12-05 12:16,2020.OL,2024-04-15,utbytte_close_rettet,C 152.2 -> 169.9 (utbytte 17.74)
+2026-12-05 12:16,2020.OL,2024-06-17,utbytte_close_rettet,C 152.7 -> 154.5 (utbytte 1.784)
+2026-12-05 12:16,AASB.OL,2022-03-17,utbytte_close_rettet,C 161.7 -> 168.2 (utbytte 6.542)
+2026-12-05 12:16,AASB.OL,2024-03-21,utbytte_close_rettet,C 119 -> 128 (utbytte 9)
+2026-12-05 12:16,ABG.OL,2021-04-20,utbytte_close_rettet,C 9.19 -> 10.02 (utbytte 0.83)
+2026-12-05 12:16,ABG.OL,2022-04-26,utbytte_close_rettet,C 7.3 -> 8.3 (utbytte 1)
+2026-12-05 12:16,ABG.OL,2023-04-26,utbytte_close_rettet,C 5.6 -> 6.1 (utbytte 0.5)
+2026-12-05 12:16,ABG.OL,2024-04-18,utbytte_close_rettet,C 5.58 -> 6.08 (utbytte 0.5)
+2026-12-05 12:16,AFG.OL,2021-05-11,utbytte_close_rettet,C 194.6 -> 201.1 (utbytte 6.5)
+2026-12-05 12:16,AFG.OL,2022-11-14,utbytte_close_rettet,C 141 -> 145 (utbytte 4)
+2026-12-05 12:16,AFG.OL,2024-05-15,utbytte_close_rettet,C 135.4 -> 138.9 (utbytte 3.5)
+2026-12-05 12:16,AFK.OL,2021-05-06,utbytte_close_rettet,C 290.9 -> 320.9 (utbytte 30)
+2026-12-05 12:16,AFK.OL,2022-11-14,utbytte_close_rettet,C 232 -> 232.9 (utbytte 0.95)
+2026-12-05 12:16,AFK.OL,2023-02-13,utbytte_close_rettet,C 242.5 -> 243.4 (utbytte 0.95)
+2026-12-05 12:16,AKER.OL,2021-04-28,utbytte_close_rettet,C 634.5 -> 646.2 (utbytte 11.75)
+2026-12-05 12:16,AKER.OL,2022-11-07,utbytte_close_rettet,C 784 -> 798.5 (utbytte 14.5)
+2026-12-05 12:16,AKER.OL,2023-11-06,utbytte_close_rettet,C 687 -> 702 (utbytte 15)
+2026-12-05 12:16,AKER.OL,2024-04-17,utbytte_close_rettet,C 612 -> 627.5 (utbytte 15.5)
+2026-12-05 12:16,AKRBP.OL,2021-02-09,utbytte_close_rettet,C 212.7 -> 215.4 (utbytte 2.692)
+2026-12-05 12:16,AKRBP.OL,2021-07-19,utbytte_close_rettet,C 237.9 -> 240.6 (utbytte 2.733)
+2026-12-05 12:16,AKRBP.OL,2022-02-14,utbytte_close_rettet,C 267.2 -> 271.4 (utbytte 4.178)
+2026-12-05 12:16,AKRBP.OL,2022-08-15,utbytte_close_rettet,C 317 -> 322.2 (utbytte 5.206)
+2026-12-05 12:16,AKRBP.OL,2023-05-02,utbytte_close_rettet,C 240.3 -> 246.1 (utbytte 5.835)
+2026-12-05 12:16,AKRBP.OL,2023-07-17,utbytte_close_rettet,C 259.3 -> 265 (utbytte 5.658)
+2026-12-05 12:16,AKSO.OL,2023-04-13,utbytte_close_rettet,C 38.48 -> 39.48 (utbytte 1)
+2026-12-05 12:16,AKSO.OL,2024-04-11,utbytte_close_rettet,C 37.62 -> 39.62 (utbytte 2)
+2026-12-05 12:16,AKVA.OL,2022-03-02,utbytte_close_rettet,C 84 -> 85 (utbytte 1)
+2026-12-05 12:16,ALNG.OL,2023-02-22,utbytte_close_rettet,C 8.8 -> 9.258 (utbytte 0.4584)
+2026-12-05 12:16,ALNG.OL,2023-05-30,utbytte_close_rettet,C 8.98 -> 9.438 (utbytte 0.4584)
+2026-12-05 12:16,ALNG.OL,2023-08-29,utbytte_close_rettet,C 8.47 -> 8.699 (utbytte 0.2292)
+2026-12-05 12:16,ALNG.OL,2024-06-18,utbytte_close_rettet,C 7.85 -> 8.538 (utbytte 0.6876)
+2026-12-05 12:16,AQUA.OL,2021-06-02,utbytte_close_rettet,C 9.1 -> 9.35 (utbytte 0.25)
+2026-12-05 12:16,AQUA.OL,2024-05-29,utbytte_close_rettet,C 12.35 -> 12.75 (utbytte 0.4)
+2026-12-05 12:16,ATEA.OL,2022-04-28,utbytte_close_rettet,C 111.6 -> 114.3 (utbytte 2.75)
+2026-12-05 12:16,ATEA.OL,2024-05-21,utbytte_close_rettet,C 146.2 -> 149.7 (utbytte 3.5)
+2026-12-05 12:16,AURG.OL,2024-03-20,utbytte_close_rettet,C 218 -> 233 (utbytte 15)
+2026-12-05 12:16,AUSS.OL,2021-05-27,utbytte_close_rettet,C 108.6 -> 112.1 (utbytte 3.5)
+2026-12-05 12:16,AUSS.OL,2022-05-24,utbytte_close_rettet,C 133 -> 137.5 (utbytte 4.5)
+2026-12-05 12:16,AUSS.OL,2024-05-29,utbytte_close_rettet,C 86.7 -> 91.2 (utbytte 4.5)
+2026-12-05 12:16,B2I.OL,2022-05-24,utbytte_close_rettet,C 8.11 -> 8.53 (utbytte 0.42)
+2026-12-05 12:16,B2I.OL,2023-05-25,utbytte_close_rettet,C 7.38 -> 7.58 (utbytte 0.2)
+2026-12-05 12:16,B2I.OL,2024-05-23,utbytte_close_rettet,C 8.06 -> 8.76 (utbytte 0.7)
+2026-12-05 12:16,BALT.OL,2021-06-14,utbytte_close_rettet,C 48.6 -> 50.1 (utbytte 1.496)
+2026-12-05 12:16,BALT.OL,2022-08-01,utbytte_close_rettet,C 49 -> 50.5 (utbytte 1.496)
+2026-12-05 12:16,BEWI.OL,2022-11-09,utbytte_close_rettet,C 47 -> 48.1 (utbytte 1.1)
+2026-12-05 12:16,BIEN.OL,2024-03-21,utbytte_close_rettet,C 82 -> 86.92 (utbytte 4.92)
+2026-12-05 12:16,BMA.OL,2021-05-27,utbytte_close_rettet,C 43.6 -> 51.6 (utbytte 8)
+2026-12-05 12:16,BMA.OL,2022-05-31,utbytte_close_rettet,C 28.5 -> 29.5 (utbytte 1)
+2026-12-05 12:16,BONHR.OL,2024-05-23,utbytte_close_rettet,C 241.5 -> 247.5 (utbytte 6)
+2026-12-05 12:16,BORR.OL,2024-05-30,utbytte_close_rettet,C 71.55 -> 72.54 (utbytte 0.9911)
+2026-12-05 12:16,BOUV.OL,2021-05-20,utbytte_close_rettet,C 64 -> 66.2 (utbytte 2.2)
+2026-12-05 12:16,BOUV.OL,2022-05-19,utbytte_close_rettet,C 62.6 -> 64.9 (utbytte 2.3)
+2026-12-05 12:16,BOUV.OL,2023-05-23,utbytte_close_rettet,C 66.5 -> 69 (utbytte 2.5)
+2026-12-05 12:16,BRG.OL,2021-04-14,utbytte_close_rettet,C 183.6 -> 186.1 (utbytte 2.5)
+2026-12-05 12:16,BRG.OL,2022-04-07,utbytte_close_rettet,C 178.6 -> 183.6 (utbytte 5)
+2026-12-05 12:16,BRG.OL,2023-04-18,utbytte_close_rettet,C 172.4 -> 175.6 (utbytte 3.25)
+2026-12-05 12:16,BRG.OL,2024-04-11,utbytte_close_rettet,C 190.8 -> 194.6 (utbytte 3.75)
+2026-12-05 12:16,BWLPG.OL,2021-03-03,utbytte_close_rettet,C 46.02 -> 49.39 (utbytte 3.37)
+2026-12-05 12:16,BWLPG.OL,2021-05-25,utbytte_close_rettet,C 68.4 -> 70.18 (utbytte 1.784)
+2026-12-05 12:16,BWLPG.OL,2021-08-30,utbytte_close_rettet,C 47.16 -> 48.15 (utbytte 0.9911)
+2026-12-05 12:16,BWLPG.OL,2021-11-18,utbytte_close_rettet,C 46.36 -> 47.35 (utbytte 0.9911)
+2026-12-05 12:16,BWLPG.OL,2022-03-03,utbytte_close_rettet,C 51.45 -> 53.23 (utbytte 1.784)
+2026-12-05 12:16,BWLPG.OL,2022-05-23,utbytte_close_rettet,C 72.25 -> 75.32 (utbytte 3.072)
+2026-12-05 12:16,BWLPG.OL,2022-08-31,utbytte_close_rettet,C 63 -> 64.98 (utbytte 1.982)
+2026-12-05 12:16,BWLPG.OL,2023-03-02,utbytte_close_rettet,C 86.7 -> 91.85 (utbytte 5.154)
+2026-12-05 12:16,BWLPG.OL,2023-05-25,utbytte_close_rettet,C 96.25 -> 105.7 (utbytte 9.415)
+2026-12-05 12:16,BWLPG.OL,2023-08-31,utbytte_close_rettet,C 120.3 -> 128.3 (utbytte 8.028)
+2026-12-05 12:16,BWLPG.OL,2023-11-16,utbytte_close_rettet,C 154.6 -> 162.5 (utbytte 7.929)
+2026-12-05 12:16,BWLPG.OL,2024-03-04,utbytte_close_rettet,C 112.2 -> 121.1 (utbytte 8.92)
+2026-12-05 12:16,BWLPG.OL,2024-06-06,utbytte_close_rettet,C 198.8 -> 208.7 (utbytte 9.911)
+2026-12-05 12:16,BWO.OL,2021-05-31,utbytte_close_rettet,C 31.32 -> 31.66 (utbytte 0.3469)
+2026-12-05 12:16,BWO.OL,2021-08-30,utbytte_close_rettet,C 25.4 -> 25.75 (utbytte 0.3469)
+2026-12-05 12:16,BWO.OL,2022-08-30,utbytte_close_rettet,C 25.18 -> 25.53 (utbytte 0.3469)
+2026-12-05 12:16,BWO.OL,2022-11-21,utbytte_close_rettet,C 23.17 -> 23.52 (utbytte 0.3469)
+2026-12-05 12:16,BWO.OL,2023-03-01,utbytte_close_rettet,C 27.11 -> 27.46 (utbytte 0.3469)
+2026-12-05 12:16,BWO.OL,2023-08-29,utbytte_close_rettet,C 24.17 -> 24.52 (utbytte 0.3469)
+2026-12-05 12:16,CAMBI.OL,2024-05-02,utbytte_close_rettet,C 14.6 -> 15.6 (utbytte 1)
+2026-12-05 12:16,CONTX.OL,2023-11-01,utbytte_close_rettet,C 6.96 -> 7.103 (utbytte 0.1434)
+2026-12-05 12:16,DNB.OL,2021-02-23,utbytte_close_rettet,C 167.6 -> 176 (utbytte 8.4)
+2026-12-05 12:16,DNB.OL,2021-10-27,utbytte_close_rettet,C 204.6 -> 213.6 (utbytte 9)
+2026-12-05 12:16,DNB.OL,2022-04-26,utbytte_close_rettet,C 186.4 -> 196.1 (utbytte 9.75)
+2026-12-05 12:16,DNB.OL,2023-04-25,utbytte_close_rettet,C 187.4 -> 199.9 (utbytte 12.5)
+2026-12-05 12:16,DNB.OL,2024-04-29,utbytte_close_rettet,C 195.2 -> 211.2 (utbytte 16)
+2026-12-05 12:16,DNO.OL,2023-02-13,utbytte_close_rettet,C 12.1 -> 12.35 (utbytte 0.25)
+2026-12-05 12:16,DNO.OL,2023-05-23,utbytte_close_rettet,C 10.14 -> 10.39 (utbytte 0.25)
+2026-12-05 12:16,DNO.OL,2023-08-23,utbytte_close_rettet,C 10.16 -> 10.41 (utbytte 0.25)
+2026-12-05 12:16,DNO.OL,2023-11-15,utbytte_close_rettet,C 11.04 -> 11.29 (utbytte 0.25)
+2026-12-05 12:16,DNO.OL,2024-02-14,utbytte_close_rettet,C 9.035 -> 9.285 (utbytte 0.25)
+2026-12-05 12:16,DNO.OL,2024-05-15,utbytte_close_rettet,C 10.86 -> 11.11 (utbytte 0.25)
+2026-12-05 12:16,DVD.OL,2024-05-14,utbytte_close_rettet,C 25.75 -> 28.75 (utbytte 3)
+2026-12-05 12:16,DVD.OL,2024-06-25,utbytte_close_rettet,C 24 -> 25.5 (utbytte 1.5)
+2026-12-05 12:16,EIOF.OL,2024-05-30,utbytte_close_rettet,C 16.88 -> 17.13 (utbytte 0.25)
+2026-12-05 12:16,ELK.OL,2021-04-27,utbytte_close_rettet,C 31.82 -> 31.97 (utbytte 0.1496)
+2026-12-05 12:16,ELK.OL,2022-04-27,utbytte_close_rettet,C 38.5 -> 41.49 (utbytte 2.991)
+2026-12-05 12:16,ELO.OL,2022-05-12,utbytte_close_rettet,C 15.26 -> 16.01 (utbytte 0.75)
+2026-12-05 12:16,ELO.OL,2023-05-11,utbytte_close_rettet,C 24.1 -> 24.96 (utbytte 0.86)
+2026-12-05 12:16,ELO.OL,2024-05-13,utbytte_close_rettet,C 37.05 -> 38.51 (utbytte 1.46)
+2026-12-05 12:16,ENTRA.OL,2022-10-24,utbytte_close_rettet,C 88.5 -> 91.1 (utbytte 2.6)
+2026-12-05 12:16,EPR.OL,2021-05-05,utbytte_close_rettet,C 53.85 -> 56.55 (utbytte 2.7)
+2026-12-05 12:16,EPR.OL,2022-04-21,utbytte_close_rettet,C 53.15 -> 57.15 (utbytte 4)
+2026-12-05 12:16,EPR.OL,2023-04-20,utbytte_close_rettet,C 69.5 -> 73.25 (utbytte 3.75)
+2026-12-05 12:16,EQNR.OL,2021-11-10,utbytte_close_rettet,C 223.8 -> 225.6 (utbytte 1.784)
+2026-12-05 12:16,EQNR.OL,2022-08-10,utbytte_close_rettet,C 349.5 -> 353.3 (utbytte 3.856)
+2026-12-05 12:16,EQNR.OL,2022-11-10,utbytte_close_rettet,C 355.6 -> 362.7 (utbytte 7.071)
+2026-12-05 12:16,EQNR.OL,2023-05-10,utbytte_close_rettet,C 299 -> 307.9 (utbytte 8.92)
+2026-12-05 12:16,EQNR.OL,2023-11-13,utbytte_close_rettet,C 360 -> 369.9 (utbytte 9.852)
+2026-12-05 12:16,EQNR.OL,2024-02-13,utbytte_close_rettet,C 262 -> 271.5 (utbytte 9.471)
+2026-12-05 12:16,EQNR.OL,2024-05-14,utbytte_close_rettet,C 301.5 -> 309 (utbytte 7.508)
+2026-12-05 12:16,EQVA.OL,2024-04-15,utbytte_close_rettet,C 3.17 -> 3.37 (utbytte 0.2)
+2026-12-05 12:16,FRO.OL,2023-03-14,utbytte_close_rettet,C 181.1 -> 191.7 (utbytte 10.6)
+2026-12-05 12:16,FRO.OL,2023-06-14,utbytte_close_rettet,C 156.7 -> 163.7 (utbytte 6.938)
+2026-12-05 12:16,FRO.OL,2023-09-13,utbytte_close_rettet,C 171.8 -> 179.7 (utbytte 7.929)
+2026-12-05 12:16,FRO.OL,2024-06-12,utbytte_close_rettet,C 268.3 -> 274.4 (utbytte 6.145)
+2026-12-05 12:16,GJF.OL,2021-01-26,utbytte_close_rettet,C 200.8 -> 203.2 (utbytte 2.4)
+2026-12-05 12:16,GJF.OL,2021-03-24,utbytte_close_rettet,C 201 -> 208.4 (utbytte 7.4)
+2026-12-05 12:16,GJF.OL,2022-03-24,utbytte_close_rettet,C 219.8 -> 227.5 (utbytte 7.7)
+2026-12-05 12:16,GJF.OL,2023-03-23,utbytte_close_rettet,C 169.4 -> 177.6 (utbytte 8.25)
+2026-12-05 12:16,GJF.OL,2024-03-20,utbytte_close_rettet,C 156.9 -> 165.6 (utbytte 8.75)
+2026-12-05 12:16,GRONG.OL,2022-03-15,utbytte_close_rettet,C 136.8 -> 144.7 (utbytte 7.845)
+2026-12-05 12:16,GRONG.OL,2023-03-14,utbytte_close_rettet,C 148 -> 157 (utbytte 9)
+2026-12-05 12:16,GRONG.OL,2024-04-03,utbytte_close_rettet,C 141 -> 151 (utbytte 10)
+2026-12-05 12:16,GSF.OL,2023-06-27,utbytte_close_rettet,C 67.95 -> 72.45 (utbytte 4.5)
+2026-12-05 12:16,GSF.OL,2024-06-19,utbytte_close_rettet,C 72.35 -> 74.1 (utbytte 1.75)
+2026-12-05 12:16,GYL.OL,2021-06-03,utbytte_close_rettet,C 550 -> 560 (utbytte 10)
+2026-12-05 12:16,GYL.OL,2022-06-07,utbytte_close_rettet,C 565 -> 575 (utbytte 10)
+2026-12-05 12:16,HAFNI.OL,2022-08-31,utbytte_close_rettet,C 42.5 -> 44.35 (utbytte 1.845)
+2026-12-05 12:16,HAFNI.OL,2022-11-24,utbytte_close_rettet,C 52.8 -> 55.58 (utbytte 2.776)
+2026-12-05 12:16,HAFNI.OL,2023-03-02,utbytte_close_rettet,C 58.8 -> 61.93 (utbytte 3.129)
+2026-12-05 12:16,HAFNI.OL,2023-05-24,utbytte_close_rettet,C 51.95 -> 54.97 (utbytte 3.017)
+2026-12-05 12:16,HAFNI.OL,2023-08-30,utbytte_close_rettet,C 61.4 -> 63.91 (utbytte 2.506)
+2026-12-05 12:16,HAFNI.OL,2023-11-22,utbytte_close_rettet,C 69.1 -> 71.11 (utbytte 2.014)
+2026-12-05 12:16,HAFNI.OL,2024-05-21,utbytte_close_rettet,C 86.8 -> 90.21 (utbytte 3.412)
+2026-12-05 12:16,HAUTO.OL,2024-02-20,utbytte_close_rettet,C 106.6 -> 126.5 (utbytte 19.92)
+2026-12-05 12:16,HELG.OL,2022-03-31,utbytte_close_rettet,C 131 -> 134.2 (utbytte 3.19)
+2026-12-05 12:16,HELG.OL,2023-03-29,utbytte_close_rettet,C 122 -> 132.3 (utbytte 10.26)
+2026-12-05 12:16,HELG.OL,2024-03-20,utbytte_close_rettet,C 130 -> 140.8 (utbytte 10.77)
+2026-12-05 12:16,HSPG.OL,2022-03-10,utbytte_close_rettet,C 162 -> 169 (utbytte 7)
+2026-12-05 12:16,HSPG.OL,2023-03-09,utbytte_close_rettet,C 147 -> 154 (utbytte 7)
+2026-12-05 12:16,HSPG.OL,2024-03-14,utbytte_close_rettet,C 123 -> 130 (utbytte 7)
+2026-12-05 12:16,HUNT.OL,2021-02-01,utbytte_close_rettet,C 52.3 -> 69.98 (utbytte 17.68)
+2026-12-05 12:16,ITERA.OL,2021-05-25,utbytte_close_rettet,C 12.8 -> 13.05 (utbytte 0.25)
+2026-12-05 12:16,ITERA.OL,2022-10-26,utbytte_close_rettet,C 12.15 -> 12.45 (utbytte 0.3)
+2026-12-05 12:16,ITERA.OL,2024-05-22,utbytte_close_rettet,C 11.65 -> 12.05 (utbytte 0.4)
+2026-12-05 12:16,JAREN.OL,2021-03-25,utbytte_close_rettet,C 168 -> 175.5 (utbytte 7.5)
+2026-12-05 12:16,JAREN.OL,2022-03-31,utbytte_close_rettet,C 254 -> 265 (utbytte 11)
+2026-12-05 12:16,JAREN.OL,2023-03-30,utbytte_close_rettet,C 254 -> 266.5 (utbytte 12.5)
+2026-12-05 12:16,JAREN.OL,2024-04-04,utbytte_close_rettet,C 267 -> 283 (utbytte 16)
+2026-12-05 12:16,JIN.OL,2022-08-29,utbytte_close_rettet,C 8.8 -> 9.097 (utbytte 0.2973)
+2026-12-05 12:16,JIN.OL,2023-05-24,utbytte_close_rettet,C 7.16 -> 7.556 (utbytte 0.3964)
+2026-12-05 12:16,KCC.OL,2021-10-27,utbytte_close_rettet,C 53.5 -> 53.88 (utbytte 0.376)
+2026-12-05 12:16,KCC.OL,2022-02-22,utbytte_close_rettet,C 48.6 -> 49.49 (utbytte 0.891)
+2026-12-05 12:16,KCC.OL,2022-08-30,utbytte_close_rettet,C 65.8 -> 68.03 (utbytte 2.227)
+2026-12-05 12:16,KCC.OL,2022-11-07,utbytte_close_rettet,C 67.8 -> 70.98 (utbytte 3.177)
+2026-12-05 12:16,KCC.OL,2023-02-20,utbytte_close_rettet,C 78.8 -> 81.9 (utbytte 3.095)
+2026-12-05 12:16,KCC.OL,2023-05-09,utbytte_close_rettet,C 74 -> 78.25 (utbytte 4.245)
+2026-12-05 12:16,KCC.OL,2023-08-28,utbytte_close_rettet,C 66.4 -> 69.06 (utbytte 2.662)
+2026-12-05 12:16,KCC.OL,2023-11-02,utbytte_close_rettet,C 77.2 -> 79.98 (utbytte 2.785)
+2026-12-05 12:16,KCC.OL,2024-02-20,utbytte_close_rettet,C 100.5 -> 104.2 (utbytte 3.69)
+2026-12-05 12:16,KID.OL,2021-05-27,utbytte_close_rettet,C 119 -> 123.4 (utbytte 4.4)
+2026-12-05 12:16,KID.OL,2021-11-09,utbytte_close_rettet,C 111.4 -> 116 (utbytte 4.6)
+2026-12-05 12:16,KID.OL,2022-05-12,utbytte_close_rettet,C 93.6 -> 97.6 (utbytte 4)
+2026-12-05 12:16,KID.OL,2022-11-23,utbytte_close_rettet,C 69.5 -> 72 (utbytte 2.5)
+2026-12-05 12:16,KID.OL,2023-05-11,utbytte_close_rettet,C 88.5 -> 91.5 (utbytte 3)
+2026-12-05 12:16,KID.OL,2023-11-15,utbytte_close_rettet,C 102 -> 104.8 (utbytte 2.75)
+2026-12-05 12:16,KIT.OL,2021-10-04,utbytte_close_rettet,C 17.36 -> 17.71 (utbytte 0.35)
+2026-12-05 12:16,KOG.OL,2021-05-06,utbytte_close_rettet,C 41.76 -> 43.36 (utbytte 1.6)
+2026-12-05 12:16,KOG.OL,2022-05-11,utbytte_close_rettet,C 62.56 -> 65.62 (utbytte 3.06)
+2026-12-05 12:16,KOG.OL,2023-05-11,utbytte_close_rettet,C 91.8 -> 94.2 (utbytte 2.4)
+2026-12-05 12:16,KRAB.OL,2022-05-18,utbytte_close_rettet,C 10.6 -> 10.85 (utbytte 0.25)
+2026-12-05 12:16,LSG.OL,2022-05-23,utbytte_close_rettet,C 74.7 -> 77.2 (utbytte 2.5)
+2026-12-05 12:16,LSG.OL,2023-05-23,utbytte_close_rettet,C 48.06 -> 50.56 (utbytte 2.5)
+2026-12-05 12:16,LSG.OL,2024-05-28,utbytte_close_rettet,C 46.92 -> 49.42 (utbytte 2.5)
+2026-12-05 12:16,MAS.OL,2022-09-05,utbytte_close_rettet,C 42.8 -> 43.8 (utbytte 1)
+2026-12-05 12:16,MAS.OL,2023-06-14,utbytte_close_rettet,C 31.5 -> 32 (utbytte 0.5)
+2026-12-05 12:16,MAS.OL,2024-06-04,utbytte_close_rettet,C 33 -> 33.5 (utbytte 0.5)
+2026-12-05 12:16,MEDI.OL,2021-04-27,utbytte_close_rettet,C 259 -> 262 (utbytte 3)
+2026-12-05 12:16,MEDI.OL,2022-04-27,utbytte_close_rettet,C 259 -> 262.8 (utbytte 3.75)
+2026-12-05 12:16,MELG.OL,2022-03-10,utbytte_close_rettet,C 165 -> 175.5 (utbytte 10.5)
+2026-12-05 12:16,MELG.OL,2023-03-16,utbytte_close_rettet,C 164 -> 175 (utbytte 11)
+2026-12-05 12:16,MELG.OL,2024-03-21,utbytte_close_rettet,C 156 -> 168.5 (utbytte 12.5)
+2026-12-05 12:16,MGN.OL,2023-08-16,utbytte_close_rettet,C 30.3 -> 30.49 (utbytte 0.187)
+2026-12-05 12:16,MING.OL,2021-03-25,utbytte_close_rettet,C 106.4 -> 107.7 (utbytte 1.3)
+2026-12-05 12:16,MING.OL,2021-11-01,utbytte_close_rettet,C 136 -> 139.1 (utbytte 3.1)
+2026-12-05 12:16,MING.OL,2022-03-24,utbytte_close_rettet,C 143.2 -> 150.7 (utbytte 7.5)
+2026-12-05 12:16,MING.OL,2023-03-28,utbytte_close_rettet,C 116.6 -> 123.1 (utbytte 6.5)
+2026-12-05 12:16,MING.OL,2024-03-21,utbytte_close_rettet,C 135 -> 147 (utbytte 12)
+2026-12-05 12:16,MORG.OL,2021-03-23,utbytte_close_rettet,C 63.6 -> 64.5 (utbytte 0.9)
+2026-12-05 12:16,MORG.OL,2022-03-30,utbytte_close_rettet,C 89.8 -> 93 (utbytte 3.2)
+2026-12-05 12:16,MORG.OL,2023-03-29,utbytte_close_rettet,C 75 -> 79 (utbytte 4)
+2026-12-05 12:16,MORG.OL,2024-04-03,utbytte_close_rettet,C 85 -> 92.5 (utbytte 7.5)
+2026-12-05 12:16,MOWI.OL,2021-05-27,utbytte_close_rettet,C 210.9 -> 211.7 (utbytte 0.77)
+2026-12-05 12:16,MOWI.OL,2023-02-23,utbytte_close_rettet,C 170.1 -> 171.8 (utbytte 1.7)
+2026-12-05 12:16,MOWI.OL,2023-11-16,utbytte_close_rettet,C 186.1 -> 187.6 (utbytte 1.5)
+2026-12-05 12:16,MOWI.OL,2024-02-22,utbytte_close_rettet,C 200.9 -> 202.8 (utbytte 1.9)
+2026-12-05 12:16,MOWI.OL,2024-05-15,utbytte_close_rettet,C 197.1 -> 198.6 (utbytte 1.5)
+2026-12-05 12:16,MPCC.OL,2022-03-23,utbytte_close_rettet,C 28.45 -> 29.4 (utbytte 0.9489)
+2026-12-05 12:16,MPCC.OL,2022-06-22,utbytte_close_rettet,C 21.08 -> 22.68 (utbytte 1.595)
+2026-12-05 12:16,MPCC.OL,2022-09-21,utbytte_close_rettet,C 18.92 -> 20.81 (utbytte 1.883)
+2026-12-05 12:16,MPCC.OL,2022-12-19,utbytte_close_rettet,C 16.54 -> 18.41 (utbytte 1.872)
+2026-12-05 12:16,MPCC.OL,2023-03-22,utbytte_close_rettet,C 17.67 -> 19.24 (utbytte 1.577)
+2026-12-05 12:16,MPCC.OL,2023-06-20,utbytte_close_rettet,C 18.59 -> 20.19 (utbytte 1.596)
+2026-12-05 12:16,MPCC.OL,2023-09-19,utbytte_close_rettet,C 17.59 -> 19.2 (utbytte 1.612)
+2026-12-05 12:16,MPCC.OL,2023-12-12,utbytte_close_rettet,C 12.21 -> 13.73 (utbytte 1.522)
+2026-12-05 12:16,MPCC.OL,2024-03-18,utbytte_close_rettet,C 12.22 -> 13.59 (utbytte 1.373)
+2026-12-05 12:16,MPCC.OL,2024-06-19,utbytte_close_rettet,C 19.66 -> 21.03 (utbytte 1.373)
+2026-12-05 12:16,MULTI.OL,2021-04-19,utbytte_close_rettet,C 175 -> 183 (utbytte 8)
+2026-12-05 12:16,MULTI.OL,2022-04-07,utbytte_close_rettet,C 141.8 -> 147.8 (utbytte 6)
+2026-12-05 12:16,MULTI.OL,2023-04-13,utbytte_close_rettet,C 149.5 -> 158.5 (utbytte 9)
+2026-12-05 12:16,MULTI.OL,2024-04-11,utbytte_close_rettet,C 136.5 -> 144.5 (utbytte 8)
+2026-12-05 12:16,NHY.OL,2021-05-06,utbytte_close_rettet,C 54.12 -> 55.37 (utbytte 1.25)
+2026-12-05 12:16,NHY.OL,2022-05-10,utbytte_close_rettet,C 64.94 -> 70.34 (utbytte 5.4)
+2026-12-05 12:16,NHY.OL,2022-09-20,utbytte_close_rettet,C 60.7 -> 62.15 (utbytte 1.45)
+2026-12-05 12:16,NHY.OL,2023-05-10,utbytte_close_rettet,C 69.46 -> 75.11 (utbytte 5.65)
+2026-12-05 12:16,NHY.OL,2024-05-07,utbytte_close_rettet,C 67.56 -> 70.06 (utbytte 2.5)
+2026-12-05 12:16,NISB.OL,2022-03-24,utbytte_close_rettet,C 126 -> 131.9 (utbytte 5.86)
+2026-12-05 12:16,NISB.OL,2023-03-23,utbytte_close_rettet,C 108 -> 116.6 (utbytte 8.6)
+2026-12-05 12:16,NISB.OL,2024-03-21,utbytte_close_rettet,C 103 -> 108.7 (utbytte 5.67)
+2026-12-05 12:16,NONG.OL,2021-03-25,utbytte_close_rettet,C 81.4 -> 82.67 (utbytte 1.27)
+2026-12-05 12:16,NONG.OL,2022-03-24,utbytte_close_rettet,C 107 -> 114 (utbytte 7)
+2026-12-05 12:16,NONG.OL,2022-09-05,utbytte_close_rettet,C 87.8 -> 91.2 (utbytte 3.4)
+2026-12-05 12:16,NONG.OL,2023-03-30,utbytte_close_rettet,C 87.3 -> 95.5 (utbytte 8.2)
+2026-12-05 12:16,NONG.OL,2024-03-14,utbytte_close_rettet,C 96.2 -> 103.2 (utbytte 7)
+2026-12-05 12:16,NORAM.OL,2023-01-12,utbytte_close_rettet,C 55.42 -> 56.42 (utbytte 1)
+2026-12-05 12:16,NORAM.OL,2023-05-11,utbytte_close_rettet,C 53.7 -> 54.87 (utbytte 1.175)
+2026-12-05 12:16,NORAM.OL,2023-06-12,utbytte_close_rettet,C 53 -> 54.19 (utbytte 1.187)
+2026-12-05 12:16,NORAM.OL,2023-07-13,utbytte_close_rettet,C 47.9 -> 48.8 (utbytte 0.9)
+2026-12-05 12:16,NORAM.OL,2023-12-11,utbytte_close_rettet,C 40.5 -> 40.94 (utbytte 0.4384)
+2026-12-05 12:16,NORAM.OL,2024-02-12,utbytte_close_rettet,C 39.15 -> 39.68 (utbytte 0.525)
+2026-12-05 12:16,NORAM.OL,2024-05-13,utbytte_close_rettet,C 40.8 -> 41.23 (utbytte 0.433)
+2026-12-05 12:16,NORAM.OL,2024-06-13,utbytte_close_rettet,C 39 -> 39.42 (utbytte 0.425)
+2026-12-05 12:16,NORBT.OL,2024-05-06,utbytte_close_rettet,C 72.5 -> 75.05 (utbytte 2.55)
+2026-12-05 12:16,NORCO.OL,2024-05-13,utbytte_close_rettet,C 27.7 -> 28.9 (utbytte 1.2)
+2026-12-05 12:16,NORTH.OL,2021-04-14,utbytte_close_rettet,C 3.15 -> 3.6 (utbytte 0.45)
+2026-12-05 12:16,NORTH.OL,2023-06-01,utbytte_close_rettet,C 2.08 -> 2.18 (utbytte 0.1)
+2026-12-05 12:16,NORTH.OL,2024-04-10,utbytte_close_rettet,C 2.39 -> 2.49 (utbytte 0.1)
+2026-12-05 12:16,ODF.OL,2022-05-05,utbytte_close_rettet,C 45.9 -> 46.9 (utbytte 1)
+2026-12-05 12:16,ODF.OL,2024-02-12,utbytte_close_rettet,C 131 -> 137.7 (utbytte 6.67)
+2026-12-05 12:16,ODFB.OL,2022-05-05,utbytte_close_rettet,C 44.6 -> 45.6 (utbytte 1)
+2026-12-05 12:16,ODFB.OL,2024-02-12,utbytte_close_rettet,C 121.5 -> 128.2 (utbytte 6.67)
+2026-12-05 12:16,ODL.OL,2023-08-31,utbytte_close_rettet,C 35.45 -> 36.04 (utbytte 0.5947)
+2026-12-05 12:16,OET.OL,2021-02-23,utbytte_close_rettet,C 65.6 -> 66.48 (utbytte 0.88)
+2026-12-05 12:16,OET.OL,2021-12-13,utbytte_close_rettet,C 72 -> 74.77 (utbytte 2.77)
+2026-12-05 12:16,OET.OL,2023-03-09,utbytte_close_rettet,C 254.5 -> 268 (utbytte 13.46)
+2026-12-05 12:16,OET.OL,2023-05-31,utbytte_close_rettet,C 226 -> 243.5 (utbytte 17.53)
+2026-12-05 12:16,OET.OL,2023-08-30,utbytte_close_rettet,C 253 -> 269 (utbytte 16.01)
+2026-12-05 12:16,OET.OL,2023-11-13,utbytte_close_rettet,C 291.5 -> 297.9 (utbytte 6.4)
+2026-12-05 12:16,OET.OL,2024-03-07,utbytte_close_rettet,C 307.5 -> 314.8 (utbytte 7.27)
+2026-12-05 12:16,OET.OL,2024-06-03,utbytte_close_rettet,C 363.5 -> 374.4 (utbytte 10.9)
+2026-12-05 12:16,OKEA.OL,2023-03-01,utbytte_close_rettet,C 31.15 -> 32.15 (utbytte 1)
+2026-12-05 12:16,OKEA.OL,2023-06-01,utbytte_close_rettet,C 30.72 -> 31.72 (utbytte 1)
+2026-12-05 12:16,OKEA.OL,2023-08-31,utbytte_close_rettet,C 38.14 -> 39.14 (utbytte 1)
+2026-12-05 12:16,OKEA.OL,2023-11-30,utbytte_close_rettet,C 35.72 -> 36.72 (utbytte 1)
+2026-12-05 12:16,ORK.OL,2021-04-15,utbytte_close_rettet,C 81.46 -> 84.21 (utbytte 2.75)
+2026-12-05 12:16,ORK.OL,2022-04-20,utbytte_close_rettet,C 75.84 -> 78.84 (utbytte 3)
+2026-12-05 12:16,ORK.OL,2023-04-13,utbytte_close_rettet,C 73.32 -> 76.32 (utbytte 3)
+2026-12-05 12:16,ORK.OL,2024-04-18,utbytte_close_rettet,C 73 -> 79 (utbytte 6)
+2026-12-05 12:16,OTEC.OL,2022-08-08,utbytte_close_rettet,C 7.5 -> 28.5 (utbytte 21)
+2026-12-05 12:16,OTL.OL,2023-05-22,utbytte_close_rettet,C 47.5 -> 48.77 (utbytte 1.267)
+2026-12-05 12:16,OTL.OL,2024-02-22,utbytte_close_rettet,C 62.9 -> 63.53 (utbytte 0.633)
+2026-12-05 12:16,PARB.OL,2021-11-25,utbytte_close_rettet,C 61 -> 64 (utbytte 3)
+2026-12-05 12:16,PARB.OL,2022-03-31,utbytte_close_rettet,C 62.2 -> 65.7 (utbytte 3.5)
+2026-12-05 12:16,PARB.OL,2023-03-30,utbytte_close_rettet,C 52.7 -> 56.56 (utbytte 3.86)
+2026-12-05 12:16,PARB.OL,2024-04-04,utbytte_close_rettet,C 57.1 -> 61 (utbytte 3.9)
+2026-12-05 12:16,PEN.OL,2023-12-06,utbytte_close_rettet,C 26.08 -> 26.42 (utbytte 0.342)
+2026-12-05 12:16,PEN.OL,2024-03-07,utbytte_close_rettet,C 26.1 -> 26.53 (utbytte 0.427)
+2026-12-05 12:16,PEN.OL,2024-06-03,utbytte_close_rettet,C 35.6 -> 36.03 (utbytte 0.427)
+2026-12-05 12:16,POL.OL,2022-05-02,utbytte_close_rettet,C 77 -> 80 (utbytte 3)
+2026-12-05 12:16,POL.OL,2023-05-04,utbytte_close_rettet,C 46 -> 47.5 (utbytte 1.5)
+2026-12-05 12:16,POL.OL,2024-05-07,utbytte_close_rettet,C 72 -> 73 (utbytte 1)
+2026-12-05 12:16,PPG.OL,2021-03-30,utbytte_close_rettet,C 101 -> 103.1 (utbytte 2.125)
+2026-12-05 12:16,PPG.OL,2021-06-29,utbytte_close_rettet,C 100 -> 102.1 (utbytte 2.125)
+2026-12-05 12:16,PPG.OL,2021-09-29,utbytte_close_rettet,C 101 -> 103.4 (utbytte 2.375)
+2026-12-05 12:16,PPG.OL,2021-12-29,utbytte_close_rettet,C 103 -> 105.4 (utbytte 2.375)
+2026-12-05 12:16,PPG.OL,2022-03-30,utbytte_close_rettet,C 102 -> 104.4 (utbytte 2.375)
+2026-12-05 12:16,PPG.OL,2022-06-29,utbytte_close_rettet,C 101.5 -> 103.9 (utbytte 2.375)
+2026-12-05 12:16,PPG.OL,2022-09-29,utbytte_close_rettet,C 100.5 -> 103 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2022-12-29,utbytte_close_rettet,C 95.6 -> 98.1 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2023-03-30,utbytte_close_rettet,C 93.6 -> 96.1 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2023-06-29,utbytte_close_rettet,C 90.2 -> 92.7 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2023-09-28,utbytte_close_rettet,C 89.2 -> 91.7 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2023-12-28,utbytte_close_rettet,C 92.4 -> 94.9 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2024-03-26,utbytte_close_rettet,C 92 -> 94.5 (utbytte 2.5)
+2026-12-05 12:16,PPG.OL,2024-06-27,utbytte_close_rettet,C 95 -> 97.5 (utbytte 2.5)
+2026-12-05 12:16,PROT.OL,2021-04-08,utbytte_close_rettet,C 88 -> 91 (utbytte 3)
+2026-12-05 12:16,PROT.OL,2021-11-02,utbytte_close_rettet,C 95.5 -> 97.17 (utbytte 1.67)
+2026-12-05 12:16,PROT.OL,2022-02-08,utbytte_close_rettet,C 117.2 -> 120.2 (utbytte 3)
+2026-12-05 12:16,PROT.OL,2022-04-07,utbytte_close_rettet,C 113 -> 120 (utbytte 7)
+2026-12-05 12:16,PROT.OL,2023-02-07,utbytte_close_rettet,C 141.6 -> 147.6 (utbytte 6)
+2026-12-05 12:16,PROT.OL,2023-07-12,utbytte_close_rettet,C 161.4 -> 163.4 (utbytte 2)
+2026-12-05 12:16,REACH.OL,2022-05-30,utbytte_close_rettet,C 3.723 -> 3.902 (utbytte 0.1792)
+2026-12-05 12:16,REACH.OL,2023-05-31,utbytte_close_rettet,C 4.08 -> 4.26 (utbytte 0.18)
+2026-12-05 12:16,RING.OL,2021-03-22,utbytte_close_rettet,C 256 -> 258.2 (utbytte 2.2)
+2026-12-05 12:16,RING.OL,2023-03-27,utbytte_close_rettet,C 316 -> 329.1 (utbytte 13.1)
+2026-12-05 12:16,RING.OL,2024-03-20,utbytte_close_rettet,C 282 -> 302 (utbytte 20)
+2026-12-05 12:16,ROGS.OL,2022-03-23,utbytte_close_rettet,C 106 -> 111.3 (utbytte 5.35)
+2026-12-05 12:16,ROGS.OL,2023-03-28,utbytte_close_rettet,C 88.8 -> 94.85 (utbytte 6.05)
+2026-12-05 12:16,ROGS.OL,2024-04-10,utbytte_close_rettet,C 99.48 -> 107 (utbytte 7.5)
+2026-12-05 12:16,ROMER.OL,2021-03-25,utbytte_close_rettet,C 132.5 -> 139.2 (utbytte 6.761)
+2026-12-05 12:16,ROMER.OL,2023-03-29,utbytte_close_rettet,C 117 -> 123.7 (utbytte 6.7)
+2026-12-05 12:16,ROMER.OL,2024-03-20,utbytte_close_rettet,C 121 -> 130.5 (utbytte 9.5)
+2026-12-05 12:16,SAGA.OL,2021-09-08,utbytte_close_rettet,C 2.92 -> 3.02 (utbytte 0.1)
+2026-12-05 12:16,SAGA.OL,2022-09-05,utbytte_close_rettet,C 2.204 -> 2.304 (utbytte 0.1)
+2026-12-05 12:16,SALM.OL,2021-06-08,utbytte_close_rettet,C 631 -> 651 (utbytte 20)
+2026-12-05 12:16,SALM.OL,2022-06-08,utbytte_close_rettet,C 665 -> 685 (utbytte 20)
+2026-12-05 12:16,SALM.OL,2023-06-08,utbytte_close_rettet,C 454 -> 474 (utbytte 20)
+2026-12-05 12:16,SALM.OL,2024-06-06,utbytte_close_rettet,C 591.5 -> 626.5 (utbytte 35)
+2026-12-05 12:16,SB1NO.OL,2021-03-11,utbytte_close_rettet,C 103.5 -> 109 (utbytte 5.5)
+2026-12-05 12:16,SB1NO.OL,2021-10-05,utbytte_close_rettet,C 119.5 -> 122.6 (utbytte 3.1)
+2026-12-05 12:16,SB1NO.OL,2022-04-28,utbytte_close_rettet,C 118.2 -> 124.2 (utbytte 6)
+2026-12-05 12:16,SB1NO.OL,2023-04-13,utbytte_close_rettet,C 117.2 -> 124.2 (utbytte 7)
+2026-12-05 12:16,SB1NO.OL,2024-04-18,utbytte_close_rettet,C 127 -> 134.5 (utbytte 7.5)
+2026-12-05 12:16,SB68.OL,2021-11-03,utbytte_close_rettet,C 167.5 -> 170 (utbytte 2.5)
+2026-12-05 12:16,SB68.OL,2024-03-21,utbytte_close_rettet,C 160 -> 172 (utbytte 12)
+2026-12-05 12:16,SBNOR.OL,2021-03-24,utbytte_close_rettet,C 79.4 -> 81.6 (utbytte 2.2)
+2026-12-05 12:16,SBNOR.OL,2022-03-23,utbytte_close_rettet,C 102.8 -> 107.3 (utbytte 4.5)
+2026-12-05 12:16,SBNOR.OL,2023-03-22,utbytte_close_rettet,C 89.5 -> 95 (utbytte 5.5)
+2026-12-05 12:16,SBNOR.OL,2023-10-25,utbytte_close_rettet,C 101.8 -> 104.8 (utbytte 3)
+2026-12-05 12:16,SBNOR.OL,2024-03-21,utbytte_close_rettet,C 114.2 -> 121.7 (utbytte 7.5)
+2026-12-05 12:16,SBO.OL,2021-04-29,utbytte_close_rettet,C 63 -> 66 (utbytte 3)
+2026-12-05 12:16,SBO.OL,2022-04-26,utbytte_close_rettet,C 45.5 -> 48.5 (utbytte 3)
+2026-12-05 12:16,SBO.OL,2023-04-26,utbytte_close_rettet,C 36.55 -> 38.55 (utbytte 2)
+2026-12-05 12:16,SBO.OL,2023-08-14,utbytte_close_rettet,C 32.3 -> 33.3 (utbytte 1)
+2026-12-05 12:16,SBO.OL,2024-04-25,utbytte_close_rettet,C 33.5 -> 34.5 (utbytte 1)
+2026-12-05 12:16,SCANA.OL,2024-03-20,utbytte_close_rettet,C 2.15 -> 2.2 (utbytte 0.05)
+2026-12-05 12:16,SCATC.OL,2023-04-18,utbytte_close_rettet,C 72.05 -> 73.99 (utbytte 1.94)
+2026-12-05 12:16,SKUE.OL,2021-03-24,utbytte_close_rettet,C 172 -> 178 (utbytte 6)
+2026-12-05 12:16,SKUE.OL,2022-03-24,utbytte_close_rettet,C 232 -> 243 (utbytte 11)
+2026-12-05 12:16,SKUE.OL,2024-03-20,utbytte_close_rettet,C 234 -> 251 (utbytte 17)
+2026-12-05 12:16,SNI.OL,2021-04-20,utbytte_close_rettet,C 127.8 -> 130.3 (utbytte 2.478)
+2026-12-05 12:16,SNI.OL,2022-04-25,utbytte_close_rettet,C 165.4 -> 170.4 (utbytte 4.955)
+2026-12-05 12:16,SNI.OL,2022-11-22,utbytte_close_rettet,C 244.5 -> 254.4 (utbytte 9.911)
+2026-12-05 12:16,SNI.OL,2023-04-24,utbytte_close_rettet,C 322.5 -> 334.9 (utbytte 12.39)
+2026-12-05 12:16,SNI.OL,2023-11-21,utbytte_close_rettet,C 322.5 -> 332.4 (utbytte 9.911)
+2026-12-05 12:16,SNI.OL,2024-04-23,utbytte_close_rettet,C 465.5 -> 480.4 (utbytte 14.87)
+2026-12-05 12:16,SNOR.OL,2022-04-05,utbytte_close_rettet,C 133 -> 138 (utbytte 5)
+2026-12-05 12:16,SNOR.OL,2024-04-03,utbytte_close_rettet,C 118 -> 125 (utbytte 7)
+2026-12-05 12:16,SOAG.OL,2021-10-28,utbytte_close_rettet,C 326 -> 329.5 (utbytte 3.5)
+2026-12-05 12:16,SOAG.OL,2022-03-29,utbytte_close_rettet,C 364 -> 380.2 (utbytte 16.2)
+2026-12-05 12:16,SOAG.OL,2023-03-30,utbytte_close_rettet,C 312 -> 329.8 (utbytte 17.8)
+2026-12-05 12:16,SOAG.OL,2024-03-21,utbytte_close_rettet,C 314 -> 335.5 (utbytte 21.5)
+2026-12-05 12:16,SOGN.OL,2021-04-28,utbytte_close_rettet,C 110 -> 116.5 (utbytte 6.5)
+2026-12-05 12:16,SOGN.OL,2022-04-27,utbytte_close_rettet,C 148 -> 153.5 (utbytte 5.5)
+2026-12-05 12:16,SOGN.OL,2023-04-20,utbytte_close_rettet,C 158 -> 168 (utbytte 10)
+2026-12-05 12:16,SOGN.OL,2024-04-17,utbytte_close_rettet,C 190.9 -> 205.9 (utbytte 15)
+2026-12-05 12:16,SPOG.OL,2021-03-25,utbytte_close_rettet,C 51.2 -> 54.7 (utbytte 3.5)
+2026-12-05 12:16,SPOG.OL,2022-03-24,utbytte_close_rettet,C 57.8 -> 61.65 (utbytte 3.85)
+2026-12-05 12:16,SPOG.OL,2024-03-21,utbytte_close_rettet,C 52 -> 57.4 (utbytte 5.4)
+2026-12-05 12:16,SPOL.OL,2021-03-25,utbytte_close_rettet,C 108.2 -> 109.9 (utbytte 1.75)
+2026-12-05 12:16,SPOL.OL,2021-11-01,utbytte_close_rettet,C 136.4 -> 139.4 (utbytte 3.04)
+2026-12-05 12:16,SPOL.OL,2022-03-29,utbytte_close_rettet,C 138.4 -> 144.4 (utbytte 6)
+2026-12-05 12:16,SPOL.OL,2023-03-30,utbytte_close_rettet,C 113.6 -> 120.4 (utbytte 6.8)
+2026-12-05 12:16,SPOL.OL,2024-03-21,utbytte_close_rettet,C 122.8 -> 130.6 (utbytte 7.8)
+2026-12-05 12:16,STB.OL,2021-04-08,utbytte_close_rettet,C 83.88 -> 87.13 (utbytte 3.25)
+2026-12-05 12:16,STB.OL,2022-04-06,utbytte_close_rettet,C 83.02 -> 86.52 (utbytte 3.5)
+2026-12-05 12:16,STB.OL,2023-04-13,utbytte_close_rettet,C 79.54 -> 83.24 (utbytte 3.7)
+2026-12-05 12:16,STB.OL,2024-04-04,utbytte_close_rettet,C 94.7 -> 98.8 (utbytte 4.1)
+2026-12-05 12:16,STRO.OL,2022-04-28,utbytte_close_rettet,C 22.65 -> 23.45 (utbytte 0.8)
+2026-12-05 12:16,STRO.OL,2023-04-27,utbytte_close_rettet,C 23.5 -> 24.4 (utbytte 0.9)
+2026-12-05 12:16,STST.OL,2024-02-21,utbytte_close_rettet,C 55.15 -> 57.51 (utbytte 2.363)
+2026-12-05 12:16,STST.OL,2024-06-03,utbytte_close_rettet,C 63.4 -> 66.03 (utbytte 2.631)
+2026-12-05 12:16,SUBC.OL,2023-04-19,utbytte_close_rettet,C 117.2 -> 121.2 (utbytte 4)
+2026-12-05 12:16,TEL.OL,2021-05-27,utbytte_close_rettet,C 145.1 -> 150.1 (utbytte 5)
+2026-12-05 12:16,TEL.OL,2021-10-06,utbytte_close_rettet,C 140.4 -> 144.4 (utbytte 4)
+2026-12-05 12:16,TEL.OL,2022-05-11,utbytte_close_rettet,C 123.3 -> 128.3 (utbytte 5)
+2026-12-05 12:16,TEL.OL,2022-10-05,utbytte_close_rettet,C 96.6 -> 100.9 (utbytte 4.3)
+2026-12-05 12:16,TEL.OL,2023-05-10,utbytte_close_rettet,C 124.9 -> 129.9 (utbytte 5)
+2026-12-05 12:16,TEL.OL,2023-10-18,utbytte_close_rettet,C 115.6 -> 120 (utbytte 4.4)
+2026-12-05 12:16,TEL.OL,2024-05-07,utbytte_close_rettet,C 124.4 -> 129.4 (utbytte 5)
+2026-12-05 12:16,TGS.OL,2021-02-17,utbytte_close_rettet,C 134.1 -> 135.3 (utbytte 1.18)
+2026-12-05 12:16,TGS.OL,2021-07-28,utbytte_close_rettet,C 100.2 -> 101.5 (utbytte 1.25)
+2026-12-05 12:16,TGS.OL,2023-07-26,utbytte_close_rettet,C 132.8 -> 134.2 (utbytte 1.41)
+2026-12-05 12:16,TGS.OL,2024-02-21,utbytte_close_rettet,C 99.15 -> 100.6 (utbytte 1.47)
+2026-12-05 12:16,TGS.OL,2024-05-15,utbytte_close_rettet,C 115.5 -> 117 (utbytte 1.52)
+2026-12-05 12:16,TINDE.OL,2022-03-30,utbytte_close_rettet,C 129.7 -> 137.5 (utbytte 7.744)
+2026-12-05 12:16,TINDE.OL,2023-03-29,utbytte_close_rettet,C 124.9 -> 133.2 (utbytte 8.373)
+2026-12-05 12:16,TINDE.OL,2024-03-20,utbytte_close_rettet,C 109 -> 116.6 (utbytte 7.63)
+2026-12-05 12:16,TOM.OL,2021-05-04,utbytte_close_rettet,C 201.9 -> 203.4 (utbytte 1.5)
+2026-12-05 12:16,TOM.OL,2022-04-28,utbytte_close_rettet,C 198 -> 201 (utbytte 3)
+2026-12-05 12:16,TOM.OL,2024-04-25,utbytte_close_rettet,C 146.3 -> 148.3 (utbytte 1.95)
+2026-12-05 12:16,VAR.OL,2022-08-03,utbytte_close_rettet,C 37.83 -> 38.86 (utbytte 1.025)
+2026-12-05 12:16,VAR.OL,2022-11-01,utbytte_close_rettet,C 34.78 -> 36 (utbytte 1.225)
+2026-12-05 12:16,VAR.OL,2023-02-23,utbytte_close_rettet,C 28.57 -> 29.79 (utbytte 1.226)
+2026-12-05 12:16,VAR.OL,2023-05-02,utbytte_close_rettet,C 26.09 -> 27.24 (utbytte 1.148)
+2026-12-05 12:16,VAR.OL,2023-08-03,utbytte_close_rettet,C 29.58 -> 30.67 (utbytte 1.091)
+2026-12-05 12:16,VAR.OL,2023-11-02,utbytte_close_rettet,C 36.93 -> 38.13 (utbytte 1.204)
+2026-12-05 12:16,VEI.OL,2021-05-05,utbytte_close_rettet,C 121.4 -> 127.2 (utbytte 5.75)
+2026-12-05 12:16,VEI.OL,2022-05-11,utbytte_close_rettet,C 109 -> 116 (utbytte 7)
+2026-12-05 12:16,VEI.OL,2023-05-10,utbytte_close_rettet,C 109.6 -> 117.3 (utbytte 7.75)
+2026-12-05 12:16,VEI.OL,2024-05-07,utbytte_close_rettet,C 110 -> 117.9 (utbytte 7.9)
+2026-12-05 12:16,VEND.OL,2021-05-06,utbytte_close_rettet,C 361 -> 363 (utbytte 2)
+2026-12-05 12:16,VEND.OL,2022-05-04,utbytte_close_rettet,C 166.1 -> 168.1 (utbytte 2)
+2026-12-05 12:16,VEND.OL,2024-05-29,utbytte_close_rettet,C 280.2 -> 357.3 (utbytte 77.1)
+2026-12-05 12:16,VISTN.OL,2021-05-20,utbytte_close_rettet,C 23.4 -> 23.9 (utbytte 0.5)
+2026-12-05 12:16,VISTN.OL,2024-01-22,utbytte_close_rettet,C 23.3 -> 24.05 (utbytte 0.75)
+2026-12-05 12:16,VVL.OL,2021-04-29,utbytte_close_rettet,C 175 -> 185.3 (utbytte 10.3)
+2026-12-05 12:16,VVL.OL,2022-04-26,utbytte_close_rettet,C 258 -> 268.1 (utbytte 10.05)
+2026-12-05 12:16,VVL.OL,2024-04-25,utbytte_close_rettet,C 256 -> 270.1 (utbytte 14.1)
+2026-12-05 12:16,WAWI.OL,2023-04-26,utbytte_close_rettet,C 76.2 -> 81.25 (utbytte 5.055)
+2026-12-05 12:16,WAWI.OL,2024-05-21,utbytte_close_rettet,C 109.7 -> 117.1 (utbytte 7.432)
+2026-12-05 12:16,WEST.OL,2022-04-26,utbytte_close_rettet,C 47.6 -> 51.84 (utbytte 4.24)
+2026-12-05 12:16,WEST.OL,2022-08-16,utbytte_close_rettet,C 49 -> 52.85 (utbytte 3.85)
+2026-12-05 12:16,WEST.OL,2023-02-13,utbytte_close_rettet,C 42.9 -> 45.9 (utbytte 3)
+2026-12-05 12:16,WSTEP.OL,2021-04-28,utbytte_close_rettet,C 31.8 -> 33.4 (utbytte 1.6)
+2026-12-05 12:16,WSTEP.OL,2022-04-28,utbytte_close_rettet,C 29.6 -> 31.3 (utbytte 1.7)
+2026-12-05 12:16,WSTEP.OL,2023-05-04,utbytte_close_rettet,C 29.5 -> 31.2 (utbytte 1.7)
+2026-12-05 12:16,WWI.OL,2022-04-27,utbytte_close_rettet,C 226 -> 230 (utbytte 4)
+2026-12-05 12:16,WWI.OL,2024-05-02,utbytte_close_rettet,C 380 -> 390 (utbytte 10)
+2026-12-05 12:16,WWIB.OL,2021-11-17,utbytte_close_rettet,C 202 -> 205 (utbytte 3)
+2026-12-05 12:16,WWIB.OL,2022-04-27,utbytte_close_rettet,C 224 -> 228 (utbytte 4)
+2026-12-05 12:16,WWIB.OL,2024-05-02,utbytte_close_rettet,C 361 -> 371 (utbytte 10)
+2026-12-05 12:16,YAR.OL,2021-05-06,utbytte_close_rettet,C 423.2 -> 443.2 (utbytte 20)
+2026-12-05 12:16,YAR.OL,2021-09-06,utbytte_close_rettet,C 422 -> 442 (utbytte 20)
+2026-12-05 12:16,YAR.OL,2022-05-10,utbytte_close_rettet,C 444.7 -> 474.7 (utbytte 30)
+2026-12-05 12:16,YAR.OL,2022-12-06,utbytte_close_rettet,C 442.2 -> 452.2 (utbytte 10)
+2026-12-05 12:16,YAR.OL,2023-06-12,utbytte_close_rettet,C 378 -> 433 (utbytte 55)
+2026-12-05 12:16,YAR.OL,2024-05-28,utbytte_close_rettet,C 329.3 -> 334.3 (utbytte 5)
+2026-12-05 12:16,2020.OL,2021-12-15,ohlc_rettet,H=109.0 L=106.5 C=109.4688501
+2026-12-05 12:16,2020.OL,2023-07-20,ohlc_rettet,H=100.0 L=97.75 C=97.74643847412109
+2026-12-05 12:16,AASB.OL,2021-03-18,ohlc_rettet,H=140.19607543945312 L=140.19607543945312 C=134.58824157714844
+2026-12-05 12:16,AASB.OL,2021-11-30,ohlc_rettet,H=130.84967041015625 L=130.84967041015625 C=129.9150390625
+2026-12-05 12:16,AASB.OL,2022-03-17,ohlc_rettet,H=168.23529052734375 L=168.23529052734375 C=168.23529405859375
+2026-12-05 12:16,AASB.OL,2022-09-28,ohlc_rettet,H=130.84967041015625 L=130.84967041015625 C=117.76470184326172
+2026-12-05 12:16,ABS.OL,2021-09-29,ohlc_rettet,H=18.606000900268555 L=18.5 C=18.993999481201172
+2026-12-05 12:16,ABS.OL,2022-01-26,ohlc_rettet,H=16.486000061035156 L=15.600000381469727 C=16.49799919128418
+2026-12-05 12:16,ABTEC.OL,2018-02-12,ohlc_rettet,H=372.6629943847656 L=372.6629943847656 C=367.69415283203125
+2026-12-05 12:16,AFK.OL,2020-02-03,ohlc_rettet,H=100.74646759033203 L=98.79402160644531 C=101.136962890625
+2026-12-05 12:16,AFK.OL,2022-11-14,ohlc_rettet,H=240.0 L=233.0 C=232.95
+2026-12-05 12:16,AFK.OL,2023-02-13,ohlc_rettet,H=253.0 L=243.5 C=243.45
+2026-12-05 12:16,AIX.OL,2021-07-08,ohlc_rettet,H=11.985452651977539 L=11.825647354125977 C=12.384967803955078
+2026-12-05 12:16,AKER.OL,2022-01-10,ohlc_rettet,H=853.0 L=830.5 C=829.5
+2026-12-05 12:16,AKRBP.OL,2022-02-14,ohlc_rettet,H=285.0 L=271.3999938964844 C=271.37821220703125
+2026-12-05 12:16,AKVA.OL,2018-12-10,ohlc_rettet,H=67.0 L=66.19999694824219 C=67.80000305175781
+2026-12-05 12:16,ALNG.OL,2017-03-21,ohlc_rettet,H=5.472126007080078 L=5.472126007080078 C=5.590229034423828
+2026-12-05 12:16,ANDF.OL,2021-11-29,ohlc_rettet,H=40.95000076293945 L=39.849998474121094 C=39.79999923706055
+2026-12-05 12:16,ANDF.OL,2022-01-11,ohlc_rettet,H=42.04999923706055 L=41.79999923706055 C=42.349998474121094
+2026-12-05 12:16,ANDF.OL,2022-01-24,ohlc_rettet,H=39.900001525878906 L=38.54999923706055 C=38.0
+2026-12-05 12:16,AQUA.OL,2021-06-02,ohlc_rettet,H=9.34000015258789 L=9.199999809265137 C=9.350000381469727
+2026-12-05 12:16,AURG.OL,2024-03-20,ohlc_rettet,H=232.0 L=228.0 C=233.0
+2026-12-05 12:16,B2I.OL,2022-05-24,ohlc_rettet,H=8.670000076293945 L=8.529999732971191 C=8.529999656677246
+2026-12-05 12:16,BALT.OL,2021-06-14,ohlc_rettet,H=50.0 L=50.0 C=50.09578647412109
+2026-12-05 12:16,BALT.OL,2022-08-01,ohlc_rettet,H=50.5 L=50.5 C=50.495788
+2026-12-05 12:16,BIEN.OL,2023-03-29,ohlc_rettet,H=91.30000305175781 L=91.0 C=87.30000305175781
+2026-12-05 12:16,BIEN.OL,2024-03-21,ohlc_rettet,H=87.4000015258789 L=87.0 C=86.92
+2026-12-05 12:16,BINT.OL,2016-12-23,ohlc_rettet,H=24.092998504638672 L=24.092998504638672 C=23.53913688659668
+2026-12-05 12:16,BINT.OL,2026-08-10,ohlc_rettet,H=23.700000762939453 L=22.5 C=23.799999237060547
+2026-12-05 12:16,BMA.OL,2024-05-03,ohlc_rettet,H=18.600000381469727 L=18.200000762939453 C=18.75
+2026-12-05 12:16,BNOR.OL,2018-01-30,ohlc_rettet,H=285.5 L=281.0 C=280.5
+2026-12-05 12:16,BNOR.OL,2018-02-02,ohlc_rettet,H=278.0 L=275.0 C=282.5
+2026-12-05 12:16,BNOR.OL,2022-01-10,ohlc_rettet,H=159.0 L=152.8000030517578 C=152.0
+2026-12-05 12:16,BONHR.OL,2022-01-10,ohlc_rettet,H=365.0 L=343.0 C=341.5
+2026-12-05 12:16,BOR.OL,2018-02-02,ohlc_rettet,H=505.7598571777344 L=497.6676940917969 C=509.8059387207031
+2026-12-05 12:16,BOR.OL,2022-01-25,ohlc_rettet,H=94.73217010498047 L=90.41635131835938 C=88.90581512451172
+2026-12-05 12:16,BOR.OL,2026-02-13,ohlc_rettet,H=17.799999237060547 L=17.799999237060547 C=18.0
+2026-12-05 12:16,BORR.OL,2021-12-13,ohlc_rettet,H=15.520000457763672 L=14.800000190734863 C=29.760000228881836
+2026-12-05 12:16,BSP.OL,2018-02-12,ohlc_rettet,H=3.1594130992889404 L=3.1594130992889404 C=3.1791601181030273
+2026-12-05 12:16,BSP.OL,2019-08-01,ohlc_rettet,H=0.04534099996089935 L=0.04534099996089935 C=0.07556899636983871
+2026-12-05 12:16,BWO.OL,2022-11-21,ohlc_rettet,H=24.950735092163086 L=23.606651306152344 C=23.51812866760254
+2026-12-05 12:16,BWO.OL,2023-05-25,ohlc_rettet,H=26.170665740966797 L=25.108388900756836 C=24.625534057617188
+2026-12-05 12:16,CAMBI.OL,2022-01-10,ohlc_rettet,H=9.39900016784668 L=8.899999618530273 C=8.800999641418457
+2026-12-05 12:16,CONTX.OL,2019-08-07,ohlc_rettet,H=7.400000095367432 L=7.349999904632568 C=7.449999809265137
+2026-12-05 12:16,CONTX.OL,2021-02-10,ohlc_rettet,H=20.979999542236328 L=20.270000457763672 C=20.040000915527344
+2026-12-05 12:16,CONTX.OL,2021-10-06,ohlc_rettet,H=23.5 L=22.5049991607666 C=22.100000381469727
+2026-12-05 12:16,CONTX.OL,2022-02-07,ohlc_rettet,H=14.739999771118164 L=14.380000114440918 C=14.331999778747559
+2026-12-05 12:16,CONTX.OL,2024-05-03,ohlc_rettet,H=5.940000057220459 L=5.760000228881836 C=6.0
+2026-12-05 12:16,CRNA.OL,2021-11-25,ohlc_rettet,H=91.02484893798828 L=83.66435241699219 C=63.66832733154297
+2026-12-05 12:16,CRNA.OL,2023-10-03,ohlc_rettet,H=11.699999809265137 L=10.800000190734863 C=324.0
+2026-12-05 12:16,DDRIL.OL,2026-08-07,ohlc_rettet,H=2.5 L=2.440000057220459 C=2.430000066757202
+2026-12-05 12:16,DFENS.OL,2022-01-27,ohlc_rettet,H=13.800000190734863 L=13.031999588012695 C=14.855999946594238
+2026-12-05 12:16,EIOF.OL,2024-05-30,ohlc_rettet,H=17.1200008392334 L=16.979999542236328 C=17.1299991607666
+2026-12-05 12:16,ELABS.OL,2021-09-29,ohlc_rettet,H=24.299999237060547 L=23.700000762939453 C=2.390000104904175
+2026-12-05 12:16,ENH.OL,2023-01-16,ohlc_rettet,H=3.4017090797424316 L=3.3247859477996826 C=2.8504269123077393
+2026-12-05 12:16,EQNR.OL,2023-05-10,ohlc_rettet,H=313.6000061035156 L=308.0 C=307.9199
+2026-12-05 12:16,EQVA.OL,2021-12-14,ohlc_rettet,H=2.632416009902954 L=2.4028871059417725 C=1.2911030054092407
+2026-12-05 12:16,EQVA.OL,2024-03-07,ohlc_rettet,H=2.9800000190734863 L=2.819999933242798 C=3.069999933242798
+2026-12-05 12:16,EQVA.OL,2024-04-15,ohlc_rettet,H=3.369999885559082 L=3.3299999237060547 C=3.3700000762939455
+2026-12-05 12:16,GENT.OL,2018-02-06,ohlc_rettet,H=40.0 L=40.0 C=41.79999923706055
+2026-12-05 12:16,GIGA.OL,2021-12-08,ohlc_rettet,H=4.746118068695068 L=4.74562406539917 C=4.795557022094727
+2026-12-05 12:16,GRONG.OL,2022-03-15,ohlc_rettet,H=144.6891632080078 L=141.2026824951172 C=144.68916697460938
+2026-12-05 12:16,GRONG.OL,2022-04-20,ohlc_rettet,H=141.2026824951172 L=138.5878143310547 C=128.99998474121094
+2026-12-05 12:16,HAFNI.OL,2023-08-30,ohlc_rettet,H=65.1500015258789 L=64.0 C=63.905502325878906
+2026-12-05 12:16,HBC.OL,2021-07-19,ohlc_rettet,H=7.760000228881836 L=7.599999904632568 C=7.840000152587891
+2026-12-05 12:16,HELG.OL,2017-03-13,ohlc_rettet,H=84.9675064086914 L=84.9675064086914 C=84.47061920166016
+2026-12-05 12:16,HELG.OL,2021-03-25,ohlc_rettet,H=106.33361053466797 L=104.34606170654297 C=101.36474609375
+2026-12-05 12:16,HELG.OL,2022-01-27,ohlc_rettet,H=136.0 L=133.0 C=137.0
+2026-12-05 12:16,HELG.OL,2022-03-31,ohlc_rettet,H=134.0 L=132.0 C=134.19
+2026-12-05 12:16,HELG.OL,2024-03-20,ohlc_rettet,H=144.0 L=141.0 C=140.77
+2026-12-05 12:16,HSPG.OL,2017-01-13,ohlc_rettet,H=108.0 L=108.0 C=104.0
+2026-12-05 12:16,HSPG.OL,2017-02-07,ohlc_rettet,H=108.0 L=108.0 C=106.0
+2026-12-05 12:16,HSPG.OL,2021-07-20,ohlc_rettet,H=130.0 L=126.0 C=125.0
+2026-12-05 12:16,HUNT.OL,2021-02-01,ohlc_rettet,H=72.5999984741211 L=70.0 C=69.98314523706054
+2026-12-05 12:16,HUNT.OL,2021-03-04,ohlc_rettet,H=57.5 L=55.5 C=55.400001525878906
+2026-12-05 12:16,HUNT.OL,2022-08-23,ohlc_rettet,H=72.69999694824219 L=71.0 C=42.20000076293945
+2026-12-05 12:16,IDEX.OL,2024-01-08,ohlc_rettet,H=135.43020629882812 L=128.32899475097656 C=641.6449584960938
+2026-12-05 12:16,INDCT.OL,2018-01-25,ohlc_rettet,H=11.791956901550293 L=10.792638778686523 C=11.891888618469238
+2026-12-05 12:16,INDCT.OL,2021-08-19,ohlc_rettet,H=7.0 L=7.0 C=7.179999828338623
+2026-12-05 12:16,INIFY.OL,2024-04-10,ohlc_rettet,H=9.0 L=9.0 C=9.850000381469727
+2026-12-05 12:16,IOX.OL,2024-05-03,ohlc_rettet,H=1.899999976158142 L=1.8509999513626099 C=1.9747999906539917
+2026-12-05 12:16,IWS.OL,2022-01-13,ohlc_rettet,H=36.0 L=36.0 C=37.5
+2026-12-05 12:16,IWS.OL,2026-04-30,ohlc_rettet,H=59.20000076293945 L=59.0 C=59.599998474121094
+2026-12-05 12:16,JAREN.OL,2021-03-25,ohlc_rettet,H=175.0 L=175.0 C=175.5
+2026-12-05 12:16,JAREN.OL,2023-03-30,ohlc_rettet,H=266.0 L=262.0 C=266.5
+2026-12-05 12:16,JAREN.OL,2026-09-10,ohlc_rettet,H=338.0 L=337.0 C=336.0
+2026-12-05 12:16,KCC.OL,2021-10-27,ohlc_rettet,H=56.0 L=54.0 C=53.876
+2026-12-05 12:16,KCC.OL,2022-01-25,ohlc_rettet,H=46.0 L=44.400001525878906 C=46.599998474121094
+2026-12-05 12:16,KIT.OL,2021-11-30,ohlc_rettet,H=19.18000030517578 L=18.760000228881836 C=19.219999313354492
+2026-12-05 12:16,KRAB.OL,2022-05-18,ohlc_rettet,H=10.800000190734863 L=10.800000190734863 C=10.850000381469727
+2026-12-05 12:16,LUMI.OL,2021-09-28,ohlc_rettet,H=51.61040115356445 L=51.61040115356445 C=50.839515686035156
+2026-12-05 12:16,LYTIX.OL,2024-04-11,ohlc_rettet,H=5.900000095367432 L=5.619999885559082 C=5.559999942779541
+2026-12-05 12:16,MELG.OL,2017-01-16,ohlc_rettet,H=123.56554412841797 L=123.56554412841797 C=124.56204223632812
+2026-12-05 12:16,MELG.OL,2017-01-19,ohlc_rettet,H=123.56554412841797 L=123.56554412841797 C=124.56204223632812
+2026-12-05 12:16,MELG.OL,2021-03-11,ohlc_rettet,H=155.0 L=150.0 C=143.0
+2026-12-05 12:16,MELG.OL,2022-03-10,ohlc_rettet,H=175.0 L=173.0 C=175.5
+2026-12-05 12:16,MGN.OL,2020-03-20,ohlc_rettet,H=7.949999809265137 L=7.199999809265137 C=6.699999809265137
+2026-12-05 12:16,MORG.OL,2022-03-30,ohlc_rettet,H=93.0 L=91.5999984741211 C=93.00000305175782
+2026-12-05 12:16,MOWI.OL,2021-05-27,ohlc_rettet,H=217.10000610351562 L=211.6999969482422 C=211.66999389648439
+2026-12-05 12:16,MPCES.OL,2026-09-10,ohlc_rettet,H=2.0 L=1.965000033378601 C=1.9600000381469727
+2026-12-05 12:16,MVW.OL,2022-01-27,ohlc_rettet,H=9.89900016784668 L=9.41100025177002 C=9.899999618530273
+2026-12-05 12:16,MVW.OL,2026-05-28,ohlc_rettet,H=5.150000095367432 L=5.150000095367432 C=5.25
+2026-12-05 12:16,NAVA.OL,2018-02-01,ohlc_rettet,H=9.597237586975098 L=9.098180770874023 C=9.674015998840332
+2026-12-05 12:16,NAVA.OL,2022-01-27,ohlc_rettet,H=33.0 L=31.600000381469727 C=31.299999237060547
+2026-12-05 12:16,NCOD.OL,2024-02-22,ohlc_rettet,H=14.649999618530273 L=13.800000190734863 C=13.75
+2026-12-05 12:16,NISB.OL,2023-03-23,ohlc_rettet,H=118.0 L=117.0 C=116.6
+2026-12-05 12:16,NISB.OL,2024-03-21,ohlc_rettet,H=109.0 L=109.0 C=108.67
+2026-12-05 12:16,NKR.OL,2017-03-24,ohlc_rettet,H=3.5999999046325684 L=3.5999999046325684 C=3.740000009536743
+2026-12-05 12:16,NKR.OL,2021-02-10,ohlc_rettet,H=7.480000019073486 L=7.340000152587891 C=7.320000171661377
+2026-12-05 12:16,NOAP.OL,2023-08-16,ohlc_rettet,H=80.0 L=72.0 C=81.0
+2026-12-05 12:16,NOFIN.OL,2021-09-30,ohlc_rettet,H=39.31454086303711 L=35.62055587768555 C=31.596752166748047
+2026-12-05 12:16,NOL.OL,2022-01-25,ohlc_rettet,H=7.361292839050293 L=6.494671821594238 C=6.484711170196533
+2026-12-05 12:16,NONG.OL,2022-09-05,ohlc_rettet,H=91.19999694824219 L=89.19999694824219 C=91.20000305175782
+2026-12-05 12:16,NORAM.OL,2023-05-11,ohlc_rettet,H=56.400001525878906 L=54.900001525878906 C=54.874500762939455
+2026-12-05 12:16,NORBT.OL,2021-01-27,ohlc_rettet,H=19.75 L=19.200000762939453 C=18.799999237060547
+2026-12-05 12:16,NORBT.OL,2021-07-21,ohlc_rettet,H=19.100000381469727 L=19.100000381469727 C=18.799999237060547
+2026-12-05 12:16,NORTH.OL,2023-06-01,ohlc_rettet,H=2.2300000190734863 L=2.180000066757202 C=2.1799999237060548
+2026-12-05 12:16,NTI.OL,2021-10-06,ohlc_rettet,H=7.092316150665283 L=6.777854919433594 C=6.699042797088623
+2026-12-05 12:16,NTI.OL,2024-01-09,ohlc_rettet,H=1.9703060388565063 L=1.733868956565857 C=1.1191339492797852
+2026-12-05 12:16,OBSRV.OL,2023-11-22,ohlc_rettet,H=6.418398857116699 L=4.505715847015381 C=3.799691915512085
+2026-12-05 12:16,OCEAN.OL,2026-05-28,ohlc_rettet,H=0.75 L=0.75 C=0.7450000047683716
+2026-12-05 12:16,ODF.OL,2019-05-15,ohlc_rettet,H=29.5 L=29.0 C=28.399999618530273
+2026-12-05 12:16,ODF.OL,2021-09-30,ohlc_rettet,H=28.700000762939453 L=28.200000762939453 C=29.0
+2026-12-05 12:16,ODFB.OL,2018-02-02,ohlc_rettet,H=29.600000381469727 L=29.600000381469727 C=29.399999618530273
+2026-12-05 12:16,ODL.OL,2022-01-26,ohlc_rettet,H=18.90961456298828 L=17.937219619750977 C=18.961706161499023
+2026-12-05 12:16,ODL.OL,2022-03-24,ohlc_rettet,H=24.153602600097656 L=23.25066566467285 C=19.499996185302734
+2026-12-05 12:16,ODL.OL,2023-08-31,ohlc_rettet,H=36.54999923706055 L=36.04999923706055 C=36.04466076293945
+2026-12-05 12:16,OET.OL,2021-12-13,ohlc_rettet,H=76.5999984741211 L=74.80000305175781 C=74.77
+2026-12-05 12:16,OMDA.OL,2021-12-16,ohlc_rettet,H=82.5 L=79.9000015258789 C=83.0
+2026-12-05 12:16,ONCIN.OL,2023-05-22,ohlc_rettet,H=6816.3837890625 L=4758.18994140625 C=761.3103637695312
+2026-12-05 12:16,OTOVO.OL,2026-02-03,ohlc_rettet,H=15.0 L=12.923999786376953 C=1.559999942779541
+2026-12-05 12:16,PARB.OL,2018-02-06,ohlc_rettet,H=37.824275970458984 L=36.12767028808594 C=37.924076080322266
+2026-12-05 12:16,PARB.OL,2022-01-24,ohlc_rettet,H=59.20000076293945 L=56.400001525878906 C=56.29999923706055
+2026-12-05 12:16,PEN.OL,2022-08-04,ohlc_rettet,H=29.014902114868164 L=27.84808349609375 C=27.34246253967285
+2026-12-05 12:16,PEN.OL,2024-06-03,ohlc_rettet,H=37.150001525878906 L=36.04999923706055 C=36.02699847412109
+2026-12-05 12:16,PLT.OL,2019-05-22,ohlc_rettet,H=2.984941005706787 L=2.595599889755249 C=2.4102001190185547
+2026-12-05 12:16,PLT.OL,2023-04-11,ohlc_rettet,H=16.440370559692383 L=14.822668075561523 C=14.013816833496094
+2026-12-05 12:16,PLT.OL,2024-04-18,ohlc_rettet,H=3.8607680797576904 L=3.4789340496063232 C=2.783147096633911
+2026-12-05 12:16,POL.OL,2021-12-02,ohlc_rettet,H=97.0 L=96.0 C=98.5999984741211
+2026-12-05 12:16,POL.OL,2023-05-04,ohlc_rettet,H=47.400001525878906 L=47.400001525878906 C=47.5
+2026-12-05 12:16,POL.OL,2026-05-28,ohlc_rettet,H=58.0 L=58.0 C=57.79999923706055
+2026-12-05 12:16,PPG.OL,2021-03-30,ohlc_rettet,H=103.0 L=102.0 C=103.125
+2026-12-05 12:16,PPG.OL,2021-12-29,ohlc_rettet,H=105.0 L=104.0 C=105.375
+2026-12-05 12:16,PPG.OL,2022-03-30,ohlc_rettet,H=104.0 L=103.0 C=104.375
+2026-12-05 12:16,PPG.OL,2023-03-30,ohlc_rettet,H=96.0 L=95.19999694824219 C=96.0999984741211
+2026-12-05 12:16,PPG.OL,2023-09-28,ohlc_rettet,H=91.5999984741211 L=91.0 C=91.69999694824219
+2026-12-05 12:16,PPG.OL,2024-03-26,ohlc_rettet,H=94.4000015258789 L=93.80000305175781 C=94.5
+2026-12-05 12:16,PROXI.OL,2022-01-24,ohlc_rettet,H=6.817039966583252 L=6.2278900146484375 C=6.182431221008301
+2026-12-05 12:16,PROXI.OL,2026-08-03,ohlc_rettet,H=0.44999998807907104 L=0.42500001192092896 C=0.45899999141693115
+2026-12-05 12:16,REACH.OL,2022-05-30,ohlc_rettet,H=4.051816940307617 L=3.90248703956604 C=3.9024869202575685
+2026-12-05 12:16,REACH.OL,2023-05-31,ohlc_rettet,H=4.400000095367432 L=4.260000228881836 C=4.259999923706054
+2026-12-05 12:16,RING.OL,2017-03-21,ohlc_rettet,H=198.1471710205078 L=198.1471710205078 C=194.16432189941406
+2026-12-05 12:16,RING.OL,2022-03-28,ohlc_rettet,H=372.0 L=358.0 C=342.0
+2026-12-05 12:16,ROGS.OL,2021-10-14,ohlc_rettet,H=108.0 L=108.0 C=102.0
+2026-12-05 12:16,ROGS.OL,2023-03-28,ohlc_rettet,H=94.80000305175781 L=93.5999984741211 C=94.85000305175781
+2026-12-05 12:16,ROM.OL,2016-12-05,ohlc_rettet,H=2.0 L=2.0 C=2.0399999618530273
+2026-12-05 12:16,ROM.OL,2017-01-13,ohlc_rettet,H=2.75 L=2.75 C=2.7100000381469727
+2026-12-05 12:16,ROM.OL,2021-12-16,ohlc_rettet,H=1.7200000286102295 L=1.7000000476837158 C=1.9900000095367432
+2026-12-05 12:16,ROMER.OL,2021-03-25,ohlc_rettet,H=138.86859130859375 L=138.86859130859375 C=139.23403563671874
+2026-12-05 12:16,ROMER.OL,2022-03-31,ohlc_rettet,H=150.74551391601562 L=145.2638702392578 C=116.02836608886719
+2026-12-05 12:16,ROMER.OL,2023-03-29,ohlc_rettet,H=124.0 L=124.0 C=123.7
+2026-12-05 12:16,ROMER.OL,2024-03-20,ohlc_rettet,H=130.0 L=130.0 C=130.5
+2026-12-05 12:16,SAGA.OL,2016-12-16,ohlc_rettet,H=2.418236017227173 L=2.418236017227173 C=2.2764780521392822
+2026-12-05 12:16,SB68.OL,2022-03-30,ohlc_rettet,H=194.0 L=193.0 C=185.0
+2026-12-05 12:16,SCANA.OL,2022-01-24,ohlc_rettet,H=1.4299999475479126 L=1.3300000429153442 C=1.3200000524520874
+2026-12-05 12:16,SCATC.OL,2022-01-10,ohlc_rettet,H=141.64999389648438 L=137.35000610351562 C=137.0
+2026-12-05 12:16,SDSD.OL,2023-10-02,ohlc_rettet,H=1.909999966621399 L=1.8700000047683716 C=1.8600000143051147
+2026-12-05 12:16,SEA1.OL,2020-03-17,ohlc_rettet,H=80.5 L=76.0 C=87.5
+2026-12-05 12:16,SEA1.OL,2021-06-01,ohlc_rettet,H=5.300000190734863 L=4.800000190734863 C=500.0
+2026-12-05 12:16,SEA1.OL,2022-01-25,ohlc_rettet,H=3.740000009536743 L=3.4860000610351562 C=3.4605000019073486
+2026-12-05 12:16,SKUE.OL,2021-11-23,ohlc_rettet,H=208.0 L=208.0 C=210.0
+2026-12-05 12:16,SKUE.OL,2023-03-23,ohlc_rettet,H=240.0 L=232.0 C=222.0
+2026-12-05 12:16,SKUE.OL,2024-03-20,ohlc_rettet,H=250.0 L=246.0 C=251.0
+2026-12-05 12:16,SMOP.OL,2024-04-10,ohlc_rettet,H=20.0 L=19.0 C=18.950000762939453
+2026-12-05 12:16,SMOP.OL,2024-06-18,ohlc_rettet,H=18.975000381469727 L=18.600000381469727 C=19.0
+2026-12-05 12:16,SNI.OL,2021-11-08,ohlc_rettet,H=136.60000610351562 L=133.1999969482422 C=132.39999389648438
+2026-12-05 12:16,SNI.OL,2021-11-30,ohlc_rettet,H=126.0 L=121.80000305175781 C=128.60000610351562
+2026-12-05 12:16,SNOR.OL,2021-03-24,ohlc_rettet,H=128.0 L=125.0 C=122.0
+2026-12-05 12:16,SNOR.OL,2021-10-06,ohlc_rettet,H=127.0 L=125.0 C=124.0
+2026-12-05 12:16,SNOR.OL,2023-03-29,ohlc_rettet,H=128.0 L=126.0 C=120.0
+2026-12-05 12:16,SOFTX.OL,2021-03-08,ohlc_rettet,H=58.5 L=57.5 C=59.0
+2026-12-05 12:16,SOFTX.OL,2022-01-24,ohlc_rettet,H=49.0 L=42.45000076293945 C=42.0
+2026-12-05 12:16,SOGN.OL,2017-01-13,ohlc_rettet,H=80.0 L=80.0 C=80.5
+2026-12-05 12:16,SOGN.OL,2022-01-27,ohlc_rettet,H=161.0 L=158.0 C=162.0
+2026-12-05 12:16,SOGN.OL,2022-04-27,ohlc_rettet,H=153.0 L=151.0 C=153.5
+2026-12-05 12:16,SPOG.OL,2023-03-23,ohlc_rettet,H=49.900001525878906 L=48.099998474121094 C=44.79999923706055
+2026-12-05 12:16,SPOG.OL,2024-03-21,ohlc_rettet,H=58.400001525878906 L=57.400001525878906 C=57.4
+2026-12-05 12:16,SPOL.OL,2018-02-12,ohlc_rettet,H=93.10624694824219 L=90.91316986083984 C=93.30561828613281
+2026-12-05 12:16,SPOL.OL,2021-02-10,ohlc_rettet,H=100.19999694824219 L=99.0999984741211 C=99.0
+2026-12-05 12:16,SPOL.OL,2021-03-25,ohlc_rettet,H=111.0 L=110.0 C=109.94999694824219
+2026-12-05 12:16,STB.OL,2024-04-04,ohlc_rettet,H=99.8499984741211 L=98.80000305175781 C=98.79999694824218
+2026-12-05 12:16,TINDE.OL,2022-03-30,ohlc_rettet,H=140.36166381835938 L=137.4576416015625 C=137.45763875292968
+2026-12-05 12:16,TINDE.OL,2023-03-29,ohlc_rettet,H=133.58558654785156 L=133.58558654785156 C=133.24678175048828
+2026-12-05 12:16,TINDE.OL,2024-03-20,ohlc_rettet,H=119.0 L=117.0 C=116.63
+2026-12-05 12:16,VAR.OL,2023-05-02,ohlc_rettet,H=28.239999771118164 L=27.239999771118164 C=27.23800015258789
+2026-12-05 12:16,VEI.OL,2021-11-30,ohlc_rettet,H=129.8000030517578 L=126.0 C=130.0
+2026-12-05 12:16,VEND.OL,2021-02-10,ohlc_rettet,H=289.0 L=284.3999938964844 C=283.20001220703125
+2026-12-05 12:16,VEND.OL,2022-01-25,ohlc_rettet,H=244.1999969482422 L=226.60000610351562 C=226.39999389648438
+2026-12-05 12:16,VISTN.OL,2021-09-28,ohlc_rettet,H=19.84000015258789 L=19.299999237060547 C=20.0
+2026-12-05 12:16,VISTN.OL,2024-04-10,ohlc_rettet,H=23.0 L=23.0 C=23.5
+2026-12-05 12:16,VVL.OL,2021-04-29,ohlc_rettet,H=185.0 L=181.0 C=185.3
+2026-12-05 12:16,VVL.OL,2021-10-05,ohlc_rettet,H=186.0 L=186.0 C=187.0
+2026-12-05 12:16,VVL.OL,2023-04-26,ohlc_rettet,H=250.0 L=242.0 C=232.0
+2026-12-05 12:16,WSTEP.OL,2021-12-01,ohlc_rettet,H=35.29999923706055 L=34.599998474121094 C=35.900001525878906
+2026-12-05 12:16,WWI.OL,2018-02-14,ohlc_rettet,H=249.0 L=240.5 C=240.0
+2026-12-05 12:16,WWI.OL,2021-03-08,ohlc_rettet,H=169.5 L=165.0 C=170.0
+2026-12-05 12:16,WWI.OL,2021-04-22,ohlc_rettet,H=182.0 L=179.0 C=175.0
+2026-12-05 12:16,WWI.OL,2022-11-09,ohlc_rettet,H=278.0 L=261.0 C=258.0
+2026-12-05 12:16,WWIB.OL,2018-02-06,ohlc_rettet,H=239.0 L=235.0 C=244.0
+2026-12-05 12:16,WWIB.OL,2021-04-22,ohlc_rettet,H=180.0 L=177.0 C=172.0
+2026-12-05 12:16,WWIB.OL,2021-09-15,ohlc_rettet,H=178.0 L=177.0 C=180.0
+2026-12-05 12:16,ZLNA.OL,2021-03-04,ohlc_rettet,H=684.0 L=668.0 C=662.0
+2026-12-05 12:16,BORR.OL,2021-12-13,spike_fjernet,close=29.76 endring=+101%
+2026-12-05 12:16,BSP.OL,2019-03-21,spike_fjernet,close=1.7 endring=-36%
+2026-12-05 12:16,BSP.OL,2019-12-27,spike_fjernet,close=1.295 endring=-47%
+2026-12-05 12:16,BSP.OL,2024-01-11,spike_fjernet,close=0.1082 endring=-39%
+2026-12-05 12:16,CODE.OL,2024-01-26,spike_fjernet,close=15 endring=-34%
+2026-12-05 12:16,CRNA.OL,2023-10-03,spike_fjernet,close=324 endring=+2742%
+2026-12-05 12:16,ELABS.OL,2021-09-29,spike_fjernet,close=2.39 endring=-90%
+2026-12-05 12:16,EQVA.OL,2021-12-14,spike_fjernet,close=1.291 endring=-49%
+2026-12-05 12:16,IDEX.OL,2024-01-08,spike_fjernet,close=641.6 endring=+388%
+2026-12-05 12:16,ONCIN.OL,2023-05-24,spike_fjernet,close=1666 endring=-37%
+2026-12-05 12:16,OSUN.OL,2025-04-04,spike_fjernet,close=1.99 endring=+83%
+2026-12-05 12:16,SEA1.OL,2021-06-01,spike_fjernet,close=500 endring=+9228%
+2026-12-05 12:16,TRMED.OL,2023-06-12,spike_fjernet,close=1.45 endring=-35%
+2026-12-05 12:16,ZENA.OL,2019-01-21,spike_fjernet,close=2.2 endring=-36%

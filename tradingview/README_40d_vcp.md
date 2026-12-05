@@ -1,0 +1,62 @@
+# TradingView-skript
+
+## `breakout_40d_vcp.pine` – Breakout 40D-base & VCP (Pine v6)
+
+Port av `motor/vcp.py` til en TradingView-indikator.
+
+**Bruk:** Pine Editor → lim inn → *Add to chart*. Dagsgraf.
+
+| Type | Farge | Hvordan det vises |
+|---|---|---|
+| 40D-brudd | cyan | «40D»-merke under baren + boks rundt de 40 dagene før bruddet (topp = motstand, bunn = stopp) |
+| VCP-brudd | fiolett | «VCP»-merke + sikksakk over kontraksjonene + pivotlinje. Svak farge (av som standard) = kryss som ikke er signal |
+| Exit | × over baren | Stopp truffet eller close under SMA50. Farge = gevinst/tap, tooltip viser % og R |
+| Begge samme dag | fiolett | «VCP+40D» |
+| Pågående setup | stiplet linje | Pivot/motstand og stopp forlenget til høyre, med pris og risiko % |
+
+Tabellen viser status per type (*Setup – venter*, *Ferskt brudd*, *Svakt brudd, ikke signal*, *Forlenget – ikke jag*, *Falt under pivot*), åpen posisjon og trend template.
+
+### Pine Screener
+De ti første plottene er laget som screener-kolonner (vises ikke på grafen):
+`Setup (1=40D 2=VCP 3=begge)`, `VCP status`, `40D status`, `VCP % under pivot`, `VCP kontraksjoner`,
+`VCP siste kontraksjon %`, `VCP risiko %`, `Trend template (0–7)`, `40D % under motstand`, `RVol`.
+Statuskoder: 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 svakt brudd, ikke signal · 4 forlenget · 5 falt under pivot.
+Varsler: 40D-brudd, VCP-brudd, ny VCP-setup, ny 40D-setup.
+Pine Screener regner bare på de siste 500 barene, noe som holder for 120 d VCP-vindu.
+
+### Terskler (kalibrert)
+Standardverdiene kommer fra backtesten på Oslo Børs 2017–2026 (se prosjektets `backtest/`). Repo-verdien står i tooltip.
+
+| Regel | Kalibrert | Repo |
+|---|---|---|
+| 40D volum | ≥ 3,0 × snitt 50 d | 1,4 × |
+| 40D basedybde | ≤ 20 % | ingen |
+| 40D trend | Close > SMA50 > SMA200 | ingen |
+| 40D maks over pivot ved kjøp | 3 % | 10 % (forlenget) |
+| VCP siste kontraksjon | ≤ 10 % | ≤ 15 % |
+| VCP trend template | ≥ 6/7 | ingen |
+| VCP stopp | siste kontraksjons bunn | basens bunn |
+| Stopp maks under kjøp | 7 % | ingen |
+| Exit | stopp eller close < SMA50 | – |
+| Likviditet | snittomsetning 20 d ≥ 500 000 | samme |
+
+Ikke testet: «setup innen 5 % under motstand» og «vis status i 20 dager» (bare visning).
+
+### Verifisert mot Python
+Pine-logikken er speilet bar for bar i Python og sammenlignet med `finn_vcp` / `historiske_brudd`
+på 40 tilfeldige Oslo-tickere: VCP 2559/2559 like (pivot, stopp, antall kontraksjoner),
+40D-brudd 490/493 like (avvikene er helt i starten av historikken der 50-dagers volumsnitt mangler).
+
+De kalibrerte reglene ble også speilet i Python med backtestens konvensjoner (kjøp/salg på åpning dagen etter,
+0,3 % kost, R kappet på 10): 40D 295 handler / +0,50R og VCP 593 / +0,32R, mot backtestens 299 / +0,55R og 603 / +0,35R.
+Resten av avviket skyldes trolig backtestens filter for datafeil. I Pine brukes close på bruddagen som kjøpskurs.
+
+### Live-brudd (børsen åpen, dagsgraf)
+Dagens volum er ufullstendig før close. Indikatoren projiserer dagsvolumet: volum så langt / normal andel av
+dagsvolumet som er handlet ved dette klokkeslettet. Andelen måles per aksje fra 5-minuttersdata de siste 20 dagene
+(`request.security_lower_tf`), fordi Oslo har U-formet volumkurve (mye ved åpning og i sluttauksjonen).
+Tidspunktet tas fra siste 5-min-bar, så forsinkede kurser håndteres automatisk.
+Live-brudd vises med ⏳ og svak farge til dagen er lukket. Første 30 min gir ingen live-signal (GJETNING).
+Varsler: velg «Once per bar» for live, «Once per bar close» for bekreftet.
+Backtest: kjøp på close +0,65R, kjøp intradag ved pivot +0,53R når dagens endelige volum blir ≥ 3×, intradag uten
+volumkrav +0,27R. 41 % av intradagbrudd lukker under pivot igjen. Selve prognosen er ikke testet (ingen intradagdata).

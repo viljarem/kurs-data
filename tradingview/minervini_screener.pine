@@ -1,0 +1,439 @@
+//@version=6
+// ============================================================================
+// Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
+// ----------------------------------------------------------------------------
+// Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
+// legges inn automatisk i screeneren, resten kan legges til manuelt.
+//
+// Regler:
+//   Trend template: motor/minervini.py (7 kriterier, terskler fra konfig.py)
+//   40D-brudd og VCP: SAMME logikk og statuskoder som breakout_40d_vcp.pine
+//   (som er verifisert bar for bar mot motor/vcp.py), så graf og screener er enige.
+//
+// Statuskoder (både 40D og VCP):
+//   0 ingen · 1 setup (nær pivot) · 2 ferskt brudd (kjøpssignal)
+//   3 svakt brudd (kryss som feiler volum/trend/likviditet – ikke signal)
+//   4 forlenget · 5 falt tilbake under pivot
+// Standardverdier er de kalibrerte fra backtesten (se README). «GJETNING» = ikke testet.
+// ============================================================================
+indicator("Minervini Screener – TT + 40D + VCP", shorttitle = "MV Screener", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+
+// ---------------------------------------------------------------- Inputs
+grpTT = "Trend template (minervini.py)"
+overLav     = input.float(30.0, "Min % over 52u lav", minval = 0, group = grpTT) / 100
+underHoy    = input.float(25.0, "Maks % under 52u høy", minval = 0, group = grpTT) / 100
+sma200Dager = input.int(22, "SMA200 stigende: sammenlign med N dager siden", minval = 1, group = grpTT)
+vindu52     = input.int(252, "52 uker (handelsdager)", minval = 20, group = grpTT)
+
+grpB = "40D-base (historiske_brudd)"
+baseLen     = input.int(40, "Basens lengde (dager)", minval = 10, maxval = 250, group = grpB)
+volFak40    = input.float(3.0, "Volum ≥ x · snitt 50 d (kalibrert 3,0; repo 1,4)", minval = 0.5, step = 0.1, group = grpB)
+dybde40     = input.float(20.0, "Basedybde maks % (kalibrert 20; 100 = av)", minval = 1, step = 1, group = grpB) / 100
+trend40     = input.bool(true, "Krev Close > SMA50 > SMA200 (kalibrert)", group = grpB)
+over40      = input.float(3.0, "Signal bare hvis close maks % over pivot (kalibrert 3)", minval = 0.5, step = 0.5, group = grpB) / 100
+naerMot     = input.float(5.0, "Setup når kurs er maks % under motstand (GJETNING)", minval = 0.5, step = 0.5, group = grpB) / 100
+
+grpV = "VCP (finn_vcp)"
+vcpLook     = input.int(120, "Lookback (dager)", minval = 30, maxval = 400, group = grpV)
+svingV      = input.int(5, "Svingpunkt-vindu ±", minval = 2, maxval = 15, group = grpV)
+stoy        = input.float(3.0, "Ignorer kontraksjoner under %", minval = 0.5, step = 0.5, group = grpV) / 100
+toleranse   = input.float(1.15, "Toleranse «stadig strammere»", minval = 1.0, step = 0.05, group = grpV)
+minKontr    = input.int(2, "Min antall kontraksjoner", minval = 2, maxval = 6, group = grpV)
+maksKontr   = input.int(6, "Maks antall kontraksjoner", minval = 2, maxval = 10, group = grpV)
+forsteMaks  = input.float(40.0, "Første (dypeste) maks %", minval = 5, group = grpV) / 100
+sisteMaks   = input.float(10.0, "Siste (strammeste) maks % (kalibrert 10; repo 15)", minval = 1, group = grpV) / 100
+underPivot  = input.float(12.0, "Klar: maks % under pivot", minval = 1, group = grpV) / 100
+minTT       = input.int(6, "Trend template minst (av 7) (kalibrert 6; 0 = av)", minval = 0, maxval = 7, group = grpV)
+stopMet     = input.string("Siste kontraksjons bunn", "Stopp for VCP", options = ["Siste kontraksjons bunn", "Basens bunn"], group = grpV)
+
+grpS = "Brudd og status"
+volFaktor   = input.float(1.4, "VCP: volum ≥ x · snitt 50 d", minval = 0.5, step = 0.1, group = grpS)
+maksStop    = input.float(7.0, "Stopp maks % under kjøp (kalibrert 7)", minval = 1, step = 0.5, group = grpS) / 100
+ferskDager  = input.int(5, "Brudd regnes som ferskt i (dager)", minval = 1, group = grpS)
+forlenget   = input.float(10.0, "VCP forlenget når kurs er mer enn % over pivot", minval = 1, group = grpS) / 100
+statusD     = input.int(20, "Brudd-status vises i (dager)", minval = 1, group = grpS)
+
+grpL = "Likviditet / visning"
+minOms      = input.float(0.5, "Min snitt dagsomsetning 20d (MNOK)", group = grpL)
+visSMA      = input.bool(true, "Vis SMA 50/150/200", group = grpL)
+visTT       = input.bool(true, "Grønn bakgrunn ved 7/7 trend", group = grpL)
+visBrudd    = input.bool(false, "Vis brudd/setup-markører (av: bruk 40D/VCP-indikatoren)", group = grpL)
+visTabell   = input.bool(true, "Vis statustabell", group = grpL)
+
+grpLive = "Live-brudd (i løpet av dagen)"
+brukLive    = input.bool(true, "Projiser dagens volum mens børsen er åpen", group = grpLive,
+     tooltip = "Volum så langt skaleres opp med normal andel av dagsvolumet handlet på dette klokkeslettet (5-min-data, aksjen selv). Samme metode som 40D/VCP-indikatoren.")
+profDager   = input.int(20, "Dager i volumprofilen", minval = 5, maxval = 60, group = grpLive)
+minLive     = input.int(30, "Tidligste live-signal (min etter åpning) (GJETNING)", minval = 0, maxval = 300, group = grpLive)
+
+// ---------------------------------------------------------------- Trend template
+sma50  = ta.sma(close, 50)
+sma150 = ta.sma(close, 150)
+sma200 = ta.sma(close, 200)
+len52  = math.max(1, math.min(vindu52, bar_index + 1))   // Python: min_periods=20
+hi52   = ta.highest(high, len52)
+lo52   = ta.lowest(low, len52)
+
+k1 = close > sma150 and close > sma200
+k2 = sma150 > sma200
+k3 = sma200 > sma200[sma200Dager]
+k4 = sma50 > sma150 and sma150 > sma200
+k5 = close > sma50
+k6 = close >= lo52 * (1 + overLav)
+k7 = close >= hi52 * (1 - underHoy)
+b2i(bool b) => b ? 1 : 0
+ttScore = b2i(k1) + b2i(k2) + b2i(k3) + b2i(k4) + b2i(k5) + b2i(k6) + b2i(k7)
+tt7     = ttScore == 7
+
+// RS: vektet avkastning (IBD-vekter fra konfig). Python rangerer dette som
+// persentil mot hele børsen; i Pine Screener gjør du det ved å SORTERE kolonnen.
+perf(int n) => close / close[n] - 1
+rsRaw = (0.40 * perf(63) + 0.20 * perf(126) + 0.20 * perf(189) + 0.20 * perf(252)) * 100
+
+oms20 = ta.sma(close * nz(volume), 20) / 1e6
+likvid = minOms == 0 or oms20 >= minOms
+ttOk   = minTT == 0 or ttScore >= minTT
+
+// Åpne posisjoner (én per type, som i backtesten: nye signaler ignoreres mens en handel er åpen)
+var bool  pos40     = false
+var float pos40Stop = na
+var int   pos40Bar  = -1
+var bool  posV      = false
+var float posVStop  = na
+var int   posVBar   = -1
+
+// ---------------------------------------------------------------- Volum
+snittVol = ta.sma(nz(volume), 50)[1]          // forutgående 50 d (shift 1)
+
+// Live: projisert dagsvolum = volum så langt / normal andel handlet ved dette klokkeslettet.
+// Samme kode som breakout_40d_vcp.pine, men «live» = siste bar før dagens close (ikke
+// barstate.isrealtime), siden Pine Screener regner på historiske bars.
+BOTTE = 5 * 60 * 1000          // 5 min i ms
+NB    = 120                    // maks 10 timer handelsdag
+[ltT, ltV] = request.security_lower_tf(syminfo.tickerid, "5", [time, volume], ignore_invalid_timeframe = true)
+var matrix<float> volProfil = matrix.new<float>(0, NB, 0.0)
+live = brukLive and barstate.islast and timenow < time_close
+
+if not live and ltT.size() > 0 and last_bar_index - bar_index <= profDager + 1
+    tot = ltV.sum()
+    if tot > 0
+        rad = array.new<float>(NB, 1.0)
+        kum = 0.0
+        j = 0
+        for b = 0 to NB - 1
+            grense = time + (b + 1) * BOTTE
+            while j < ltT.size() and ltT.get(j) < grense
+                kum += nz(ltV.get(j))
+                j += 1
+            rad.set(b, kum / tot)
+        volProfil.add_row(volProfil.rows(), rad)
+        if volProfil.rows() > profDager
+            volProfil.remove_row(0)
+
+float andelDag = 1.0
+float minutterInn = na
+if live
+    if ltT.size() > 0 and volProfil.rows() >= 5
+        inne = ltT.last() + BOTTE - time
+        minutterInn := inne / 60000
+        b = math.min(NB - 1, math.max(0, math.floor(inne / BOTTE) - 1))
+        andelDag := volProfil.col(b).avg()
+    else
+        // Reserve uten 5-min-data: lineær andel av handelsdagen (grovt).
+        minutterInn := (timenow - time) / 60000
+        andelDag := (timenow - time) / (time_close - time)
+    andelDag := math.max(0.02, math.min(1.0, andelDag))
+liveTidlig = live and minutterInn < minLive
+volProj  = nz(volume) / andelDag
+rvol     = liveTidlig ? na : snittVol > 0 ? volProj / snittVol : na
+volOk    = not na(rvol) and rvol >= volFaktor
+
+// ---------------------------------------------------------------- 40D-base
+motstand = ta.highest(high, baseLen)[1]
+baseLav  = ta.lowest(low, baseLen)[1]          // basens bunn, uten bruddagen
+filt40   = (motstand - baseLav) / motstand <= dybde40 and (not trend40 or (close > sma50 and sma50 > sma200))
+kryss40  = close > motstand and close[1] <= motstand[1]
+er40Brudd = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= motstand * (1 + over40)
+stop40   = math.max(baseLav, close * (1 - maksStop))
+
+var int   b40Bar  = -1
+var float b40Piv  = na
+var float b40Stop = na
+if er40Brudd
+    b40Bar  := bar_index
+    b40Piv  := motstand
+    b40Stop := stop40
+baseLavNaa = ta.lowest(low, baseLen)           // pågående base: til og med i dag
+setup40 = not na(motstand) and close <= motstand and close >= motstand * (1 - naerMot) and
+     (motstand - baseLavNaa) / motstand <= dybde40 and (not trend40 or (close > sma50 and sma50 > sma200)) and likvid and not pos40
+avst40  = (motstand - close) / motstand * 100      // positiv = under motstand
+
+// ---------------------------------------------------------------- VCP
+// Svingpunkt som _svingpunkter(): High[N] == høyeste i ±N (ta.pivothigh behandler like topper annerledes).
+var array<int>   pType  = array.new<int>()     // 1 = topp, -1 = bunn
+var array<int>   pIdx   = array.new<int>()
+var array<float> pPris  = array.new<float>()
+
+erTopp = high[svingV] == ta.highest(high, 2 * svingV + 1)
+erBunn = low[svingV]  == ta.lowest(low, 2 * svingV + 1)
+if erTopp and bar_index >= 2 * svingV
+    pType.push(1)
+    pIdx.push(bar_index - svingV)
+    pPris.push(high[svingV])
+if erBunn and bar_index >= 2 * svingV
+    pType.push(-1)
+    pIdx.push(bar_index - svingV)
+    pPris.push(low[svingV])
+foersteGyldig = bar_index - vcpLook + 1 + svingV
+while pIdx.size() > 0 and pIdx.first() < foersteGyldig
+    pType.shift()
+    pIdx.shift()
+    pPris.shift()
+
+finnVcp() =>
+    // 1) flett til vekslende topp/bunn (_alternerende)
+    mT = array.new<int>()
+    mI = array.new<int>()
+    mP = array.new<float>()
+    n = pType.size()
+    if n > 0
+        for i = 0 to n - 1
+            t = pType.get(i)
+            pr = pPris.get(i)
+            if mT.size() > 0 and mT.last() == t
+                if (t == 1 and pr > mP.last()) or (t == -1 and pr < mP.last())
+                    mI.set(mI.size() - 1, pIdx.get(i))
+                    mP.set(mP.size() - 1, pr)
+            else
+                mT.push(t)
+                mI.push(pIdx.get(i))
+                mP.push(pr)
+    // 2) kontraksjoner topp -> neste bunn, over støygrensen
+    kTopI = array.new<int>()
+    kTop  = array.new<float>()
+    kDyp  = array.new<float>()
+    m = mT.size()
+    if m > 1
+        for i = 0 to m - 2
+            if mT.get(i) == 1 and mT.get(i + 1) == -1 and mP.get(i) > 0
+                d = (mP.get(i) - mP.get(i + 1)) / mP.get(i)
+                if d >= stoy
+                    kTopI.push(mI.get(i))
+                    kTop.push(mP.get(i))
+                    kDyp.push(d)
+    har = false
+    pivot = float(na)
+    stop = float(na)
+    avst = float(na)
+    antall = 0
+    sisteD = float(na)
+    uttork = false
+    kval = 0
+    gyldig = false
+    startI = int(na)
+    pivI = -1
+    kn = kDyp.size()
+    if kn >= minKontr
+        // 3) nyeste serie med stadig strammere kontraksjoner
+        fi = kn - 1
+        nyere = kDyp.get(kn - 1)
+        if kn > 1
+            for i = kn - 2 to 0
+                if kDyp.get(i) >= nyere / toleranse
+                    fi := i
+                    nyere := kDyp.get(i)
+                else
+                    break
+        fi := math.max(fi, kn - maksKontr)
+        antall := kn - fi
+        if antall >= minKontr and kDyp.get(fi) <= forsteMaks and kDyp.get(kn - 1) <= sisteMaks
+            har    := true
+            pivot  := kTop.get(kn - 1)
+            startI := kTopI.get(fi)
+            pivI   := kTopI.get(kn - 1)
+            sisteD := kDyp.get(kn - 1)
+            len = bar_index - startI + 1
+            fraI = stopMet == "Basens bunn" ? startI : pivI
+            lo = low
+            for j = 0 to bar_index - fraI
+                lo := math.min(lo, low[j])
+            stop := lo
+            avst := (pivot - close) / pivot
+            // volumuttørking: snitt 2. halvdel < 1. halvdel av basen
+            h = int(len / 2)
+            if h > 0
+                v1 = 0.0
+                v2 = 0.0
+                for j = 0 to len - 1
+                    // j teller bakover; eldste halvdel = de første h dagene fra start
+                    if len - 1 - j < h
+                        v1 += nz(volume[j])
+                    else
+                        v2 += nz(volume[j])
+                v1 /= h
+                v2 /= (len - h)
+                uttork := v1 > 0 and v2 < v1
+            // kvalitetsscore (_kvalitetsscore)
+            s = math.min(antall, 4) / 4.0 * 30
+            s += uttork ? 25 : 0
+            s += math.max(0.0, (sisteMaks - sisteD) / sisteMaks) * 25
+            s += math.max(0.0, 1 - math.max(avst, 0) / underPivot) * 20
+            kval := int(math.round(math.min(100, math.max(0, s))))
+            gyldig := avst <= underPivot
+    [har, pivot, stop, avst, antall, sisteD, uttork, kval, gyldig, startI, pivI]
+
+[vcpHar, vcpPivot, vcpStop, vcpAvst, vcpAntall, vcpSiste, vcpUttork, vcpKval, vcpGyldig, vcpStart, vcpPivI] = finnVcp()
+
+// VCP-brudd: close krysser opp gjennom GÅRSDAGENS gyldige pivot.
+vcpKryss   = vcpHar[1] and vcpGyldig[1] and close >= vcpPivot[1] and close[1] < vcpPivot[1]
+erVcpBrudd = vcpKryss and volOk and ttOk and likvid and not posV     // kjøpssignal
+vcpSvak    = vcpKryss and not erVcpBrudd and not posV                // kryss som ikke er signal
+var int   bVcpBar  = -1
+var float bVcpPiv  = na
+var float bVcpStop = na
+var int   bSvakBar = -1
+var float bSvakPiv = na
+if erVcpBrudd
+    bVcpBar  := bar_index
+    bVcpPiv  := vcpPivot[1]
+    bVcpStop := math.max(vcpStop[1], close * (1 - maksStop))
+if vcpSvak
+    bSvakBar := bar_index
+    bSvakPiv := vcpPivot[1]
+vcpSetup   = vcpHar and vcpGyldig and close < vcpPivot and ttOk and likvid
+vcpStopNaa = vcpHar ? math.max(vcpStop, vcpPivot * (1 - maksStop)) : na
+
+// Exit som backtesten: stopp intradag, ellers close < SMA50. Deretter nye posisjoner.
+if pos40 and bar_index > pos40Bar and (low <= pos40Stop or close < sma50)
+    pos40 := false
+if posV and bar_index > posVBar and (low <= posVStop or close < sma50)
+    posV := false
+if er40Brudd
+    pos40     := true
+    pos40Stop := stop40
+    pos40Bar  := bar_index
+if erVcpBrudd
+    posV     := true
+    posVStop := bVcpStop
+    posVBar  := bar_index
+
+// ---------------------------------------------------------------- Status
+statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float forl) =>
+    bool  svakSist = svakBar > bBar
+    int   bb = svakSist ? svakBar : bBar
+    float bp = svakSist ? svakPiv : bPiv
+    int d = bb >= 0 ? bar_index - bb : 1000000
+    int s = 0
+    if setup
+        s := 1
+    else if d <= statusD
+        if close < bp
+            s := 5
+        else if d <= ferskDager and close <= bp * (1 + forl)
+            s := svakSist ? 3 : 2
+        else
+            s := 4
+    s
+
+statusVcp = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, forlenget)
+status40  = statusKode(setup40, b40Bar, b40Piv, -1, na, over40)
+setupType = (setup40 ? 1 : 0) + (vcpSetup ? 2 : 0)
+dagerB40  = b40Bar  >= 0 ? bar_index - b40Bar  : na
+dagerVcp  = bVcpBar >= 0 ? bar_index - bVcpBar : na
+
+// ---------------------------------------------------------------- Screener-kolonner
+// Rekkefølgen betyr noe: de 10 første legges automatisk inn i Pine Screener.
+dw = display.data_window
+plot(ttScore,                      "TT score (0-7)",          display = dw)
+plot(b2i(tt7),                     "TT 7/7 (1=ja)",           display = dw)
+plot(setupType,                    "Setup (1=40D 2=VCP 3=begge)", display = dw)
+plot(statusVcp,                    "VCP status (0-5)",        display = dw)
+plot(status40,                     "40D status (0-5)",        display = dw)
+plot(rsRaw,                        "RS vektet avk. %",        display = dw)
+plot(b2i(likvid),                  "Likvid (1=ja)",           display = dw)
+plot(vcpHar ? vcpAvst * 100 : na,  "VCP % under pivot",       display = dw)
+plot(avst40,                       "40D % under motstand",    display = dw)
+plot(vcpHar ? (vcpPivot - vcpStopNaa) / vcpPivot * 100 : na, "VCP risiko %", display = dw)
+// --- ekstra kolonner (legg til manuelt ved behov)
+plot((hi52 - close) / hi52 * 100,  "Under 52u høy %",         display = dw)
+plot((close - lo52) / lo52 * 100,  "Over 52u lav %",          display = dw)
+plot(oms20,                        "Omsetning 20d MNOK",      display = dw)
+plot(rvol,                         "RVol (projisert live)",   display = dw)
+plot(b2i(live),                    "Live – ubekreftet (1=ja)", display = dw)
+plot(b2i(k1),                      "K1 Close>SMA150&200",     display = dw)
+plot(b2i(k2),                      "K2 SMA150>SMA200",        display = dw)
+plot(b2i(k3),                      "K3 SMA200 stiger",        display = dw)
+plot(b2i(k4),                      "K4 SMA50>150>200",        display = dw)
+plot(b2i(k5),                      "K5 Close>SMA50",          display = dw)
+plot(b2i(k6),                      "K6 Over 52u lav",         display = dw)
+plot(b2i(k7),                      "K7 Nær 52u høy",          display = dw)
+plot(vcpHar ? vcpAntall : na,      "VCP kontraksjoner",       display = dw)
+plot(vcpHar ? vcpSiste * 100 : na, "VCP siste kontr. %",      display = dw)
+plot(vcpHar ? vcpKval : na,        "VCP kvalitet (0-100)",    display = dw)
+plot(b2i(pos40),                   "40D åpen handel (1=ja)",  display = dw)
+plot(b2i(posV),                    "VCP åpen handel (1=ja)",  display = dw)
+plot(b2i(vcpHar and vcpUttork),    "VCP volumuttørking (1=ja)", display = dw)
+plot(dagerVcp,                     "VCP dager siden brudd",   display = dw)
+plot(dagerB40,                     "40D dager siden brudd",   display = dw)
+
+// ---------------------------------------------------------------- Chart (UI)
+c40  = #00B8D9          // 40D = cyan (samme som 40D/VCP-indikatoren)
+cVCP = #A66CFF          // VCP = fiolett
+
+plot(visSMA ? sma50  : na, "SMA50",  color.new(#2962FF, 0), 1)
+plot(visSMA ? sma150 : na, "SMA150", color.new(#FF9800, 0), 1)
+plot(visSMA ? sma200 : na, "SMA200", color.new(#E91E63, 0), 2)
+bgcolor(visTT and tt7 ? color.new(color.green, 92) : na, title = "Trend 7/7")
+
+plotshape(visBrudd and er40Brudd, "40D-brudd", shape.triangleup, location.belowbar, c40, text = "40D", textcolor = c40, size = size.small)
+plotshape(visBrudd and erVcpBrudd, "VCP-brudd (signal)", shape.diamond, location.belowbar, cVCP, text = "VCP", textcolor = cVCP, size = size.small)
+plotshape(visBrudd and vcpSvak, "VCP svakt brudd", shape.diamond, location.belowbar, color.new(cVCP, 60), text = "vcp", textcolor = color.new(cVCP, 40), size = size.tiny)
+
+var line l40  = na
+var line lPiv = na
+var line lStp = na
+if barstate.islast
+    line.delete(l40)
+    line.delete(lPiv)
+    line.delete(lStp)
+    if visBrudd and setup40
+        l40 := line.new(bar_index - baseLen, motstand, bar_index + 5, motstand, color = c40, style = line.style_dashed, width = 2)
+    if visBrudd and vcpSetup
+        lPiv := line.new(vcpPivI, vcpPivot, bar_index + 5, vcpPivot, color = cVCP, style = line.style_dashed, width = 2)
+        lStp := line.new(vcpPivI, vcpStopNaa, bar_index + 5, vcpStopNaa, color = color.new(#F23645, 30), style = line.style_dotted)
+
+statusTekst(int s) =>
+    switch s
+        1 => "Setup – nær pivot"
+        2 => "Ferskt brudd (signal)"
+        3 => "Svakt brudd – ikke signal"
+        4 => "Forlenget"
+        5 => "Falt under pivot"
+        => "–"
+statusFarge(int s) =>
+    switch s
+        1 => color.yellow
+        2 => color.lime
+        3 => color.orange
+        4 => color.gray
+        5 => color.red
+        => color.silver
+
+var table tb = table.new(position.bottom_right, 2, 5, bgcolor = color.new(#131722, 10), frame_color = color.new(color.gray, 70), frame_width = 1)
+if visTabell and barstate.islast
+    tb.cell(0, 0, "Trend template", text_color = color.silver, text_size = size.small, text_halign = text.align_left)
+    tb.cell(1, 0, str.tostring(ttScore) + "/7", text_color = tt7 ? color.lime : ttScore >= 5 ? color.yellow : color.red, text_size = size.small)
+    tb.cell(0, 1, "▲ 40D-base", text_color = c40, text_size = size.small, text_halign = text.align_left)
+    tb.cell(1, 1, statusTekst(status40), text_color = statusFarge(status40), text_size = size.small)
+    tb.cell(0, 2, "◆ VCP", text_color = cVCP, text_size = size.small, text_halign = text.align_left)
+    tb.cell(1, 2, statusTekst(statusVcp) + (vcpHar ? "  Q" + str.tostring(vcpKval) : ""), text_color = statusFarge(statusVcp), text_size = size.small)
+    tb.cell(0, 3, "RS (vektet avk.)", text_color = color.silver, text_size = size.small, text_halign = text.align_left)
+    tb.cell(1, 3, str.tostring(rsRaw, "#.#") + " %", text_color = rsRaw > 0 ? color.lime : color.red, text_size = size.small)
+    tb.cell(0, 4, "Omsetning 20d", text_color = color.silver, text_size = size.small, text_halign = text.align_left)
+    tb.cell(1, 4, str.tostring(oms20, "#.##") + " MNOK", text_color = likvid ? color.silver : color.red, text_size = size.small)
+
+// ---------------------------------------------------------------- Varsler
+alertcondition(tt7 and not tt7[1], "Ny 7/7 trend", "{{ticker}}: inn i full Minervini trend (7/7)")
+alertcondition(er40Brudd, "40D-brudd (signal)", "{{ticker}}: 40D-brudd med volum og trend")
+alertcondition(erVcpBrudd, "VCP-brudd (signal)", "{{ticker}}: VCP-brudd med volum og trend")
+alertcondition(tt7 and (vcpSetup or setup40), "Setup i 7/7 trend", "{{ticker}}: 40D- eller VCP-setup i full trend")

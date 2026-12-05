@@ -4,6 +4,8 @@ Hver del har sitt eget versjonsnummer. Versjonen står øverst i fila og i
 navnet på indikatoren i TradingView («… v1.0.0»), så du ser på grafen hvilken
 som er i bruk. Hver utgivelse får en git-tag (se tabellen), så en gammel
 versjon alltid kan hentes fram igjen: GitHub → *Tags* → velg tag → åpne fila.
+Taggene lages automatisk av Actions (`versjonstagger.yml`) når tabellen under
+endres og pushes.
 
 **Hvordan nummeret endres (MAJOR.MINOR.PATCH):**
 - **MAJOR**: ny eller endret regel-logikk (f.eks. ny brudd-type, ny exit-regel).

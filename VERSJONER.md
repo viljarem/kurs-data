@@ -50,7 +50,7 @@ Detaljer i `backtest/resultater/sammendrag.md`.
 
 - **2026-12-05** · Pine Screener 1.0.2: kurs og endring % i dag først. Nye
   ferdige filtre som kolonner (Intradag, Plan, Følges) og «Åpen handel % fra
-  kjøp». Kolonnenavn forklarer statuskodene. Ryddet fra 37 til 16 kolonner:
+  kjøp». Kolonnenavn forklarer statuskodene. Ryddet fra 42 til 16 kolonner:
   pivot, stopp, risiko og avstand vises for én «aktuell type» per aksje.
   SMA-linjer og markører er ikke lenger kolonner. Ingen endring i signaler.
 

@@ -2,6 +2,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Breakout 40D-base & VCP – port av motor/vcp.py (Minervinis) til Pine v6.
 //
+// VERSJON 1.0.0 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
+//
 //  • 40D-brudd  (cyan, boks rundt basen):  close krysser over høyeste High
 //    siste 40 dager på volum ≥ 3 × snitt 50 d, basedybde ≤ 20 %,
 //    Close > SMA50 > SMA200 og close maks 3 % over pivot.
@@ -19,7 +22,7 @@
 // Exit som i backtesten: stopp (Low ≤ stopp) eller close under SMA50.
 // Alt bygger på bekreftede svingpunkter (±N dager), så historikken repainter ikke.
 // ─────────────────────────────────────────────────────────────────────────────
-indicator("Breakout 40D-base & VCP", shorttitle = "40D/VCP", overlay = true, max_bars_back = 500,
+indicator("Breakout 40D-base & VCP v1.0.0", shorttitle = "40D/VCP v1.0.0", overlay = true, max_bars_back = 500,
      max_labels_count = 500, max_lines_count = 500, max_boxes_count = 500, max_polylines_count = 100)
 
 // ───── Inputs ────────────────────────────────────────────────────────────────

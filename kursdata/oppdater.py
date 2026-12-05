@@ -23,7 +23,7 @@ import sys
 
 import pandas as pd
 
-from . import konfig, kvalitet, lager, univers, yahoo
+from . import __version__, konfig, kvalitet, lager, univers, yahoo
 
 
 def _skriv_logg(bors: konfig.Bors, hendelser: list[dict], kjort: str) -> None:
@@ -111,6 +111,7 @@ def kjor(bors: konfig.Bors, full: list[str] | None = None, uten_univers: bool = 
     stille = kvalitet.stille_tickere(alt, aktive, siste_dag)
     status = {
         "bors": bors.navn,
+        "kursdata_versjon": __version__,
         "kjort": naa.strftime("%Y-%m-%d %H:%M"),
         "kjoredato": dag,
         "siste_handelsdag": str(siste_dag.date()),

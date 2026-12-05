@@ -3,6 +3,21 @@
 Kopiert fra Minervinis motor/konfig.py (5. des 2026) så kurs-data ikke er avhengig
 av det repoet. Det er disse "dagens verdier" kalibreringen sammenligner mot.
 """
+
+# ---------------------------------------------------------------------------
+# Regelsett K1 – anbefalte verdier fra kalibreringen 2026-12-05 (se VERSJONER.md).
+# Pine-scriptene v1.0.0 bruker disse som standard. Ny tuning = nytt regelsett
+# (K2, ...) her, i VERSJONER.md og i begge Pine-filene samtidig.
+# ---------------------------------------------------------------------------
+REGELSETT = "K1"
+K1 = {
+    "40D": {"lookback": 40, "volum_faktor": 3.0, "basedybde_maks": 0.20,
+            "trend": "Close > SMA50 > SMA200", "maks_over_pivot": 0.03},
+    "VCP": {"siste_kontraksjon_maks": 0.10, "tt_min": 6, "volum_faktor": 1.4},
+    "felles": {"min_omsetning20": 500_000, "stopp_maks": 0.07, "exit": "close < SMA50"},
+}
+
+# Utgangsverdier (Minervinis), det kalibreringen sammenligner mot:
 OMSETNING_VINDU = 20
 VINDU_52U = 252               # ~52 uker i handelsdager
 SMA200_STIGNING_DAGER = 22    # SMA200 i dag sammenlignes med for 22 dager siden

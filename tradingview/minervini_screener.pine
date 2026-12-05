@@ -1,6 +1,8 @@
 //@version=6
 // ============================================================================
 // Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
+// VERSJON 1.0.0 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 // ----------------------------------------------------------------------------
 // Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
 // legges inn automatisk i screeneren, resten kan legges til manuelt.
@@ -16,7 +18,7 @@
 //   4 forlenget · 5 falt tilbake under pivot
 // Standardverdier er de kalibrerte fra backtesten (se README). «GJETNING» = ikke testet.
 // ============================================================================
-indicator("Minervini Screener – TT + 40D + VCP", shorttitle = "MV Screener", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+indicator("Minervini Screener – TT + 40D + VCP v1.0.0", shorttitle = "MV Screener v1.0.0", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
 // ---------------------------------------------------------------- Inputs
 grpTT = "Trend template (minervini.py)"

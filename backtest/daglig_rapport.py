@@ -1,0 +1,119 @@
+"""
+daglig_rapport.py – daglig rapport for regelsett K1 (40D + VCP) fra kurs-data.
+
+Kjør fra roten av kurs-data:  python -m backtest.daglig_rapport [utmappe]   (standard: rapporter/)
+Kjøres automatisk av .github/workflows/daglig.yml rett etter datahentingen.
+Bruker UJUSTERTE (kun splittjusterte) kurser, slik TradingView viser dem.
+Skriver <utmappe>/YYYY-MM-DD.md (lesbar rapport) og <utmappe>/YYYY-MM-DD.csv
+(én rad per kandidat: kategori, aksje, type, pivot, kjøp_maks, stopp, close, ...).
+"""
+from __future__ import annotations
+import json, sys, warnings
+import numpy as np, pandas as pd
+warnings.filterwarnings("ignore")
+from backtest import forbered, signaler, sim
+
+UT = sys.argv[1] if len(sys.argv) > 1 else "rapporter"
+MIN_OMS = 500_000
+status = json.load(open("data/oslo/status.json"))
+data = forbered.forbered(forbered.last_priser(justert=False))
+data = {t: d for t, d in data.items() if t != "OSEBX.OL"}
+siste = max(d.index[-1] for d in data.values())
+naa = {t: d for t, d in data.items() if d.index[-1] == siste}
+
+def kr(x): return f"{x:,.2f}".replace(",", " ").replace(".", ",")
+def pst(x): return f"{x:+.1f} %".replace(".", ",")
+def tk(t): return t.replace(".OL", "")
+
+# --- signaler K1 siste 12 mnd, simulert med exit-regel ---
+b = signaler.brudd_hendelser(naa, vinduer=(40,))
+v = signaler.vcp_hendelser(naa)
+b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & b.over_sma50 & b.sma50_over_200 & (b.omsetning >= MIN_OMS)]
+v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.dybde <= .40) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
+fra = siste - pd.Timedelta(days=365)
+rader = []
+for typ, e in (("40D", b), ("VCP", v)):
+    e = e[e.dato >= fra]
+    if e.empty: continue
+    r = sim.simuler(naa, e, 0.07, "SMA50")
+    for _, x in r.sort_values("i").iterrows():
+        d = naa[x.ticker]; n = len(d)
+        apen = bool(x.aapen) or x.ut_i >= n - 1 or not np.isfinite(x.R)
+        if not apen: continue
+        c = d.Close.iloc[-1]
+        inn = d.Open.iloc[x.i + 1] if x.i + 1 < n else np.nan
+        ref = inn if np.isfinite(inn) else c
+        stopp = max(x.base_lav, ref * 0.93)
+        rader.append(dict(type=typ, t=tk(x.ticker), dato=x.dato, dager=n - 1 - int(x.i), piv=x.pivot,
+                          inn=inn, stopp=stopp, close=c, sma50=d.SMA50.iloc[-1], tt=int(d.TT.iloc[-1]),
+                          vr=x.volratio, under_sma50=c < d.SMA50.iloc[-1], stoppet=d.Low.iloc[-1] <= stopp and x.i + 1 < n))
+A = pd.DataFrame(rader)
+if not A.empty:
+    A = A.drop_duplicates(["type", "t"], keep="last")
+    A["type"] = A.t.map(A.groupby("t")["type"].agg(lambda x: " + ".join(sorted(set(x)))))
+    A = A.drop_duplicates("t", keep="last")
+
+# --- vaktliste ---
+vakt = []
+for t, d in naa.items():
+    c = d.Close.iloc[-1]; oms = d.Omsetning20.iloc[-1]; tt = int(d.TT.iloc[-1])
+    if oms < 5e6 or tt < 6: continue
+    mot = d.High.iloc[-40:].max(); bunn = d.Low.iloc[-40:].min()
+    if (mot - bunn) / mot <= .20 and 0 <= (mot - c) / mot <= .05 and c > d.SMA50.iloc[-1] > d.SMA200.iloc[-1]:
+        vakt.append(dict(t=tk(t), type="40D", piv=mot, close=c, stopp=max(bunn, mot * .93), tt=tt, oms=oms))
+    a, f, s, p, st, vr, sb = signaler._vcp_per_dag(d.High.to_numpy(), d.Low.to_numpy(), d.Volume.to_numpy().astype(float), 120, 5, .03, 1.15, 6)
+    if a[-1] >= 2 and f[-1] <= .40 and s[-1] <= .10 and 0 <= (p[-1] - c) / p[-1] <= .05:
+        vakt.append(dict(t=tk(t), type="VCP", piv=p[-1], close=c, stopp=max(sb[-1], p[-1] * .93), tt=tt, oms=oms))
+V = pd.DataFrame(vakt)
+if not V.empty:
+    V["under"] = (V["piv"] - V["close"]) / V["piv"] * 100
+    typer = V.groupby("t")["type"].agg(lambda x: " + ".join(sorted(set(x))))
+    V = V.sort_values(["under"]).drop_duplicates("t").assign(type=lambda x: x.t.map(typer)).head(12)
+
+# --- tekst ---
+L = [f"# Daglig rapport {siste:%d.%m.%Y} (regelsett K1)", ""]
+if status.get("siste_handelsdag") != f"{siste:%Y-%m-%d}" or not status.get("komplett", False):
+    L += [f"**OBS:** kursdata er ikke komplette for siste handelsdag (status: {status.get('siste_handelsdag')}, dekning {status.get('dekning')}).", ""]
+nye = A[(A.dager <= 5) & ((A.close / A.piv - 1) <= .03) & (A.close >= A.piv) & ~A.stoppet] if not A.empty else A
+L += ["## Kjøpbart i morgen (ferske brudd, maks 3 % over pivot)", ""]
+if nye.empty: L += ["Ingen.", ""]
+else:
+    L += ["| Aksje | Type | Bruddag | Pivot | Kjøp maks | Stopp ca. | Close |", "|---|---|---|---|---|---|---|"]
+    for _, x in nye.iterrows():
+        L.append(f"| {x.t} | {x.type} | {x.dato:%d.%m} | {kr(x.piv)} | {kr(x.piv*1.03)} | {kr(max(x.stopp, x.close*0.93))} | {kr(x.close)} |")
+    L.append("")
+selg = A[A.under_sma50 | A.stoppet] if not A.empty else A
+L += ["## Selg (close under SMA50 eller stopp truffet i dag)", ""]
+L += ["Ingen.", ""] if selg.empty else [", ".join(f"{x.t} ({x.type}, close {kr(x.close)}, SMA50 {kr(x.sma50)}{', STOPP' if x.stoppet else ''})" for _, x in selg.iterrows()), ""]
+L += ["## Åpne posisjoner", ""]
+hold = A[~(A.under_sma50 | A.stoppet)] if not A.empty else A
+if hold.empty: L += ["Ingen.", ""]
+else:
+    L += ["| Aksje | Type | Kjøpt | Kjøp | Close | Resultat | SMA50 (salg) | Avstand til SMA50 |", "|---|---|---|---|---|---|---|---|"]
+    for _, x in hold.sort_values("dato").iterrows():
+        res = (x.close / x.inn - 1) * 100 if np.isfinite(x.inn) else np.nan
+        avst = (x.close / x.sma50 - 1) * 100
+        L.append(f"| {x.t}{' ⚠️' if avst < 3 else ''} | {x.type} | {x.dato:%d.%m} | {kr(x.inn)} | {kr(x.close)} | {pst(res)} | {kr(x.sma50)} | {pst(avst)} |")
+    L.append("")
+L += ["## Vaktliste (maks 5 % under pivot, TT ≥ 6, omsetning ≥ 5 mill.)", ""]
+if V.empty: L += ["Ingen.", ""]
+else:
+    L += ["| Aksje | Type | Pivot | Kjøp maks | Close | Under pivot | Stopp | TT |", "|---|---|---|---|---|---|---|---|"]
+    for _, x in V.iterrows():
+        L.append(f"| {x.t} | {x.type} | {kr(x.piv)} | {kr(x.piv*1.03)} | {kr(x.close)} | {str(round(x.under,1)).replace('.',',')} % | {kr(x.stopp)} | {x.tt} |")
+    L.append("")
+L += ["Kjøp: siste halvtime før stengning, close over pivot og maks 3 % over, volumtempo ≥ 3× (40D) / ≥ 1,4× (VCP). Vaktlista er ikke backtestet."]
+tekst = "\n".join(L)
+import os; os.makedirs(UT, exist_ok=True)
+open(f"{UT}/{siste:%Y-%m-%d}.md", "w").write(tekst)
+csv = []
+for kat, df in (("kjopbart", nye), ("selg", selg), ("aapen", hold)):
+    for _, x in (df.iterrows() if not df.empty else []):
+        csv.append(dict(kategori=kat, aksje=x.t, type=x.type, bruddag=f"{x.dato:%Y-%m-%d}", pivot=round(x.piv, 2),
+                        kjop_maks=round(x.piv * 1.03, 2), kjopt=round(x.inn, 2) if np.isfinite(x.inn) else None,
+                        stopp=round(max(x.stopp, x.close * 0.93) if kat == "kjopbart" else x.stopp, 2), close=round(x.close, 2), sma50=round(x.sma50, 2), tt=x.tt))
+for _, x in (V.iterrows() if not V.empty else []):
+    csv.append(dict(kategori="vaktliste", aksje=x.t, type=x.type, pivot=round(x.piv, 2), kjop_maks=round(x.piv * 1.03, 2),
+                    stopp=round(x.stopp, 2), close=round(x.close, 2), under_pivot_pct=round(x.under, 1), tt=x.tt))
+pd.DataFrame(csv).to_csv(f"{UT}/{siste:%Y-%m-%d}.csv", index=False)
+print(tekst)

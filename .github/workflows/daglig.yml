@@ -64,6 +64,14 @@ jobs:
           FULL: ${{ inputs.full }}
         run: python -m kursdata.oppdater "${{ matrix.bors }}" --full $FULL
 
+      - name: Daglig rapport (regelsett K1, rapporter/YYYY-MM-DD.md + .csv)
+        if: >-
+          matrix.bors == 'oslo' && (
+          (github.event_name == 'schedule' && steps.vakt.outputs.kjor == 'ja') ||
+          (github.event_name == 'workflow_dispatch' && inputs.bors == matrix.bors))
+        continue-on-error: true   # en feil i rapporten skal aldri stoppe lagring av kursdata
+        run: python -m backtest.daglig_rapport rapporter
+
       - name: Lagre data tilbake til repoet
         if: >-
           (github.event_name == 'schedule' && steps.vakt.outputs.kjor == 'ja') ||
@@ -71,7 +79,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add data/ rapporter/ 2>/dev/null || git add data/
           dag=$(jq -r .siste_handelsdag data/${{ matrix.bors }}/status.json)
           dekn=$(jq -r '.dekning * 100 | floor' data/${{ matrix.bors }}/status.json)
           git commit -m "Kurser ${{ matrix.bors }} $dag (dekning $dekn %)" || { echo "Ingen endringer"; exit 0; }

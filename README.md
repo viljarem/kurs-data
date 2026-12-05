@@ -24,6 +24,13 @@ Det er det samme som TradingView viser som standard, så pivoter og brudd i
 Python stemmer med det du ser på grafen. `justert=True` gir utbyttejusterte
 priser (som Yahoo `auto_adjust` og Minervinis), regnet ut fra `Dividends`.
 
+## Daglig rapport
+
+Etter hver vellykket datahenting lager Actions `rapporter/YYYY-MM-DD.md` (lesbar)
+og `rapporter/YYYY-MM-DD.csv` (én rad per kandidat) med regelsett K1 på ujusterte
+kurser: kjøpbare ferske brudd, salgssignaler, åpne posisjoner og vaktliste.
+Kjør manuelt med `python -m backtest.daglig_rapport rapporter`.
+
 ## Mapper
 
 ```

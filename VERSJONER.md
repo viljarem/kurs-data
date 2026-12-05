@@ -21,7 +21,7 @@ bruke samme regelsett, ellers viser de ikke de samme signalene.
 | Del | Versjon | Regelsett | Dato | Git-tag |
 |---|---|---|---|---|
 | `tradingview/breakout_40d_vcp.pine` (graf) | **1.0.0** | K1 | 2026-12-05 | `pine-graf-v1.0.0` |
-| `tradingview/minervini_screener.pine` (Pine Screener) | **1.0.1** | K1 | 2026-12-05 | `pine-screener-v1.0.1` |
+| `tradingview/minervini_screener.pine` (Pine Screener) | **1.0.2** | K1 | 2026-12-05 | `pine-screener-v1.0.2` |
 | Regelsett / kalibrering | **K1** | – | 2026-12-05 | `regelsett-K1` |
 | `kursdata` (henting + kvalitet) | **1.1.0** | – | 2026-12-05 | `kursdata-v1.1.0` |
 
@@ -47,6 +47,11 @@ Resultat (kurs-data): 40D +0,58R på 277 handler, VCP +0,31R på 574 handler.
 Detaljer i `backtest/resultater/sammendrag.md`.
 
 ## Logg
+
+- **2026-12-05** · Pine Screener 1.0.2: kurs og endring % i dag først. Nye
+  ferdige filtre som kolonner (Intradag, Plan, Følges) og «Åpen handel % fra
+  kjøp». Kolonnenavn forklarer statuskodene. SMA-linjer er ikke lenger kolonner.
+  Ingen endring i signaler.
 
 - **2026-12-05** · Pine Screener 1.0.1: nye kolonner 40D risiko %, og pivot og
   stopp i kroner for begge typer. TT 7/7 flyttet ut av de 10 første (bruk TT

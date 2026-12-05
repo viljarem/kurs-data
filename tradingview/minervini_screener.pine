@@ -1,7 +1,7 @@
 //@version=6
 // ============================================================================
 // Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
-// VERSJON 1.0.1 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// VERSJON 1.0.2 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 // ----------------------------------------------------------------------------
 // Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
@@ -17,8 +17,14 @@
 //   3 svakt brudd (kryss som feiler volum/trend/likviditet – ikke signal)
 //   4 forlenget · 5 falt tilbake under pivot
 // Standardverdier er de kalibrerte fra backtesten (se README). «GJETNING» = ikke testet.
+//
+// Ferdige filtre (sett kolonnen = 1 i Pine Screener):
+//   «Intradag»  kandidater å følge mens børsen er åpen: setup nær pivot, eller
+//               ferskt/live brudd i dag (kjøpsregler fra backtesten).
+//   «Plan»      før/etter børs: alle setups + ferske signaler + åpne handler.
+//   «Følges»    åpne handler etter reglene (brudd tatt, ikke exit ennå).
 // ============================================================================
-indicator("Minervini Screener – TT + 40D + VCP v1.0.1", shorttitle = "MV Screener v1.0.1", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+indicator("Minervini Screener – TT + 40D + VCP v1.0.2", shorttitle = "MV Screener v1.0.2", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
 // ---------------------------------------------------------------- Inputs
 grpTT = "Trend template (minervini.py)"
@@ -57,7 +63,13 @@ statusD     = input.int(20, "Brudd-status vises i (dager)", minval = 1, group = 
 
 grpL = "Likviditet / visning"
 minOms      = input.float(0.5, "Min snitt dagsomsetning 20d (MNOK)", group = grpL)
-visSMA      = input.bool(true, "Vis SMA 50/150/200", group = grpL)
+visSMA      = input.bool(false, "Vis SMA 50/150/200 på chart (bruk helst grafindikatoren)", group = grpL)
+
+grpP = "Ferdige filtre (preset-kolonner)"
+naerIntra   = input.float(3.0, "Intradag: setup maks % under pivot (GJETNING)", minval = 0.5, step = 0.5, group = grpP,
+     tooltip = "Setup-kolonnene krever ellers maks 12 % (VCP) / 5 % (40D) under pivot. Intradag vil bare ha dem som kan bryte i dag.")
+intraDager  = input.int(1, "Intradag: ta med signaler fra siste N dager", minval = 0, maxval = 5, group = grpP,
+     tooltip = "0 = bare i dag. 1 = i dag og i går (brudd som kan følges opp neste dag).")
 visTT       = input.bool(true, "Grønn bakgrunn ved 7/7 trend", group = grpL)
 visBrudd    = input.bool(false, "Vis brudd/setup-markører (av: bruk 40D/VCP-indikatoren)", group = grpL)
 visTabell   = input.bool(true, "Vis statustabell", group = grpL)
@@ -99,9 +111,11 @@ ttOk   = minTT == 0 or ttScore >= minTT
 // Åpne posisjoner (én per type, som i backtesten: nye signaler ignoreres mens en handel er åpen)
 var bool  pos40     = false
 var float pos40Stop = na
+var float pos40Inn  = na
 var int   pos40Bar  = -1
 var bool  posV      = false
 var float posVStop  = na
+var float posVInn   = na
 var int   posVBar   = -1
 
 // ---------------------------------------------------------------- Volum
@@ -313,10 +327,12 @@ if posV and bar_index > posVBar and (low <= posVStop or close < sma50)
 if er40Brudd
     pos40     := true
     pos40Stop := stop40
+    pos40Inn  := close
     pos40Bar  := bar_index
 if erVcpBrudd
     posV     := true
     posVStop := bVcpStop
+    posVInn  := close
     posVBar  := bar_index
 
 // ---------------------------------------------------------------- Status
@@ -355,22 +371,41 @@ pivVVis   = posV ? bVcpPiv  : (vcpHar ? vcpPivot : na)
 stopVVis  = posV ? posVStop : vcpStopNaa
 riskV     = na(pivVVis) or na(stopVVis) ? na : (pivVVis - stopVVis) / pivVVis * 100
 
-plot(ttScore,                      "TT score (0-7)",          display = dw)
+// Ferdige filtre
+nyVcp  = statusVcp == 2 and dagerVcp <= intraDager
+ny40   = status40 == 2 and dagerB40 <= intraDager
+naerV  = vcpSetup and vcpAvst * 100 <= naerIntra
+naer40 = setup40 and avst40 <= naerIntra
+liveSvak = live and statusVcp == 3 and bSvakBar == bar_index     // kryss i dag, volum ikke nok ENNÅ
+folges = pos40 or posV
+presetIntra = likvid and (naerV or naer40 or nyVcp or ny40 or liveSvak)
+presetPlan  = likvid and (vcpSetup or setup40 or statusVcp == 2 or status40 == 2 or folges)
+endring  = (close / close[1] - 1) * 100
+innPris  = posV ? posVInn : pos40 ? pos40Inn : na
+fraKjop  = na(innPris) ? na : (close / innPris - 1) * 100
+
+plot(close,                        "Kurs",                    display = dw)
+plot(endring,                      "Endring % i dag",         display = dw)
+plot(b2i(presetIntra),             "Intradag (1=følg i dag: nær pivot / brudd)", display = dw)
+plot(b2i(presetPlan),              "Plan (1=setup, signal eller åpen handel)",  display = dw)
+plot(b2i(folges),                  "Følges (1=åpen handel, ikke exit)",        display = dw)
+plot(statusVcp,                    "VCP status (0 ingen 1 setup 2 brudd 3 svakt 4 forlenget 5 under pivot)", display = dw)
+plot(status40,                     "40D status (0 ingen 1 setup 2 brudd 4 forlenget 5 under pivot)",       display = dw)
+plot(ttScore,                      "TT score (0-7, 7 = full trend)", display = dw)
+plot(vcpHar ? vcpAvst * 100 : na,  "VCP % under pivot (negativ = over)", display = dw)
+plot(avst40,                       "40D % under motstand (negativ = over)", display = dw)
+// --- kolonne 11 og utover: legg til manuelt ved behov
+plot(riskV,                        "VCP risiko % (pivot til stopp)", display = dw)
+plot(risk40,                       "40D risiko % (pivot til stopp)", display = dw)
+plot(rsRaw,                        "RS vektet avk. % (sorter for rangering)", display = dw)
 plot(setupType,                    "Setup (1=40D 2=VCP 3=begge)", display = dw)
-plot(statusVcp,                    "VCP status (0-5)",        display = dw)
-plot(status40,                     "40D status (0-5)",        display = dw)
-plot(rsRaw,                        "RS vektet avk. %",        display = dw)
-plot(b2i(likvid),                  "Likvid (1=ja)",           display = dw)
-plot(vcpHar ? vcpAvst * 100 : na,  "VCP % under pivot",       display = dw)
-plot(avst40,                       "40D % under motstand",    display = dw)
-plot(riskV,                        "VCP risiko %",            display = dw)
-plot(risk40,                       "40D risiko %",            display = dw)
+plot(b2i(likvid),                  "Likvid (1=omsetning 20d ≥ grense)", display = dw)
+plot(fraKjop,                      "Åpen handel % fra kjøp",  display = dw)
 plot(pivVVis,                      "VCP pivot (kr)",          display = dw)
 plot(stopVVis,                     "VCP stopp (kr)",          display = dw)
 plot(piv40Vis,                     "40D pivot (kr)",          display = dw)
 plot(stop40Vis,                    "40D stopp (kr)",          display = dw)
 plot(b2i(tt7),                     "TT 7/7 (1=ja)",           display = dw)
-// --- ekstra kolonner (legg til manuelt ved behov)
 plot((hi52 - close) / hi52 * 100,  "Under 52u høy %",         display = dw)
 plot((close - lo52) / lo52 * 100,  "Over 52u lav %",          display = dw)
 plot(oms20,                        "Omsetning 20d MNOK",      display = dw)
@@ -396,9 +431,10 @@ plot(dagerB40,                     "40D dager siden brudd",   display = dw)
 c40  = #00B8D9          // 40D = cyan (samme som 40D/VCP-indikatoren)
 cVCP = #A66CFF          // VCP = fiolett
 
-plot(visSMA ? sma50  : na, "SMA50",  color.new(#2962FF, 0), 1)
-plot(visSMA ? sma150 : na, "SMA150", color.new(#FF9800, 0), 1)
-plot(visSMA ? sma200 : na, "SMA200", color.new(#E91E63, 0), 2)
+// SMA-linjene vises bare i grafen (display.pane), ikke som kolonner/datavindu.
+plot(visSMA ? sma50  : na, "SMA50",  color.new(#2962FF, 0), 1, display = display.pane)
+plot(visSMA ? sma150 : na, "SMA150", color.new(#FF9800, 0), 1, display = display.pane)
+plot(visSMA ? sma200 : na, "SMA200", color.new(#E91E63, 0), 2, display = display.pane)
 bgcolor(visTT and tt7 ? color.new(color.green, 92) : na, title = "Trend 7/7")
 
 plotshape(visBrudd and er40Brudd, "40D-brudd", shape.triangleup, location.belowbar, c40, text = "40D", textcolor = c40, size = size.small)
@@ -452,4 +488,5 @@ if visTabell and barstate.islast
 alertcondition(tt7 and not tt7[1], "Ny 7/7 trend", "{{ticker}}: inn i full Minervini trend (7/7)")
 alertcondition(er40Brudd, "40D-brudd (signal)", "{{ticker}}: 40D-brudd med volum og trend")
 alertcondition(erVcpBrudd, "VCP-brudd (signal)", "{{ticker}}: VCP-brudd med volum og trend")
+alertcondition(presetIntra and not presetIntra[1], "Intradag-kandidat", "{{ticker}}: ny intradag-kandidat (nær pivot eller brudd)")
 alertcondition(tt7 and (vcpSetup or setup40), "Setup i 7/7 trend", "{{ticker}}: 40D- eller VCP-setup i full trend")

@@ -26,59 +26,57 @@
 // ============================================================================
 indicator("Minervini Screener – TT + 40D + VCP v1.0.2", shorttitle = "MV Screener v1.0.2", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
-// ---------------------------------------------------------------- Inputs
-grpTT = "Trend template (minervini.py)"
-overLav     = input.float(30.0, "Min % over 52u lav", minval = 0, group = grpTT) / 100
-underHoy    = input.float(25.0, "Maks % under 52u høy", minval = 0, group = grpTT) / 100
-sma200Dager = input.int(22, "SMA200 stigende: sammenlign med N dager siden", minval = 1, group = grpTT)
-vindu52     = input.int(252, "52 uker (handelsdager)", minval = 20, group = grpTT)
+// ---------------------------------------------------------------- Regler (regelsett K1, låst)
+// Tersklene er faste (const), som i grafindikatoren, så screener og graf alltid
+// bruker samme regelsett. Ny tuning = nytt regelsett + ny versjon (VERSJONER.md).
+// Trend template (motor/minervini.py, Standard-preset)
+const float overLav     = 0.30     // close minst 30 % over 52u lav
+const float underHoy    = 0.25     // close maks 25 % under 52u høy
+const int   sma200Dager = 22       // SMA200 stigende vs 22 dager siden
+const int   vindu52     = 252
+// 40D-base
+const int   baseLen     = 40
+const float volFak40    = 3.0      // K1 (repo 1,4)
+const float dybde40     = 0.20     // K1: basedybde maks 20 %
+const bool  trend40     = true     // K1: Close > SMA50 > SMA200
+const float over40      = 0.03     // K1: signal bare hvis close maks 3 % over pivot
+const float naerMot     = 0.05     // GJETNING: setup maks 5 % under motstand
+// VCP (finn_vcp)
+const int   vcpLook     = 120
+const int   svingV      = 5
+const float stoy        = 0.03
+const float toleranse   = 1.15
+const int   minKontr    = 2
+const int   maksKontr   = 6
+const float forsteMaks  = 0.40
+const float sisteMaks   = 0.10     // K1 (repo 0,15)
+const float underPivot  = 0.12
+const int   minTT       = 6        // K1: trend template minst 6/7
+const string stopMet    = "Siste kontraksjons bunn"   // K1
+// Brudd, stopp og status
+const float volFaktor   = 1.4      // VCP-volum
+const float maksStop    = 0.07     // K1: stopp maks 7 % under kjøp
+const int   ferskDager  = 5
+const float forlenget   = 0.10     // VCP forlenget
+const int   statusD     = 20       // brudd-status vises i 20 dager (visning)
+const float minOms      = 0.5      // MNOK snittomsetning 20 d
+// Live-volum
+const int   profDager   = 20
+const int   minLive     = 30       // GJETNING: ingen live-signal første 30 min
 
-grpB = "40D-base (historiske_brudd)"
-baseLen     = input.int(40, "Basens lengde (dager)", minval = 10, maxval = 250, group = grpB)
-volFak40    = input.float(3.0, "Volum ≥ x · snitt 50 d (kalibrert 3,0; repo 1,4)", minval = 0.5, step = 0.1, group = grpB)
-dybde40     = input.float(20.0, "Basedybde maks % (kalibrert 20; 100 = av)", minval = 1, step = 1, group = grpB) / 100
-trend40     = input.bool(true, "Krev Close > SMA50 > SMA200 (kalibrert)", group = grpB)
-over40      = input.float(3.0, "Signal bare hvis close maks % over pivot (kalibrert 3)", minval = 0.5, step = 0.5, group = grpB) / 100
-naerMot     = input.float(5.0, "Setup når kurs er maks % under motstand (GJETNING)", minval = 0.5, step = 0.5, group = grpB) / 100
-
-grpV = "VCP (finn_vcp)"
-vcpLook     = input.int(120, "Lookback (dager)", minval = 30, maxval = 400, group = grpV)
-svingV      = input.int(5, "Svingpunkt-vindu ±", minval = 2, maxval = 15, group = grpV)
-stoy        = input.float(3.0, "Ignorer kontraksjoner under %", minval = 0.5, step = 0.5, group = grpV) / 100
-toleranse   = input.float(1.15, "Toleranse «stadig strammere»", minval = 1.0, step = 0.05, group = grpV)
-minKontr    = input.int(2, "Min antall kontraksjoner", minval = 2, maxval = 6, group = grpV)
-maksKontr   = input.int(6, "Maks antall kontraksjoner", minval = 2, maxval = 10, group = grpV)
-forsteMaks  = input.float(40.0, "Første (dypeste) maks %", minval = 5, group = grpV) / 100
-sisteMaks   = input.float(10.0, "Siste (strammeste) maks % (kalibrert 10; repo 15)", minval = 1, group = grpV) / 100
-underPivot  = input.float(12.0, "Klar: maks % under pivot", minval = 1, group = grpV) / 100
-minTT       = input.int(6, "Trend template minst (av 7) (kalibrert 6; 0 = av)", minval = 0, maxval = 7, group = grpV)
-stopMet     = input.string("Siste kontraksjons bunn", "Stopp for VCP", options = ["Siste kontraksjons bunn", "Basens bunn"], group = grpV)
-
-grpS = "Brudd og status"
-volFaktor   = input.float(1.4, "VCP: volum ≥ x · snitt 50 d", minval = 0.5, step = 0.1, group = grpS)
-maksStop    = input.float(7.0, "Stopp maks % under kjøp (kalibrert 7)", minval = 1, step = 0.5, group = grpS) / 100
-ferskDager  = input.int(5, "Brudd regnes som ferskt i (dager)", minval = 1, group = grpS)
-forlenget   = input.float(10.0, "VCP forlenget når kurs er mer enn % over pivot", minval = 1, group = grpS) / 100
-statusD     = input.int(20, "Brudd-status vises i (dager)", minval = 1, group = grpS)
-
-grpL = "Likviditet / visning"
-minOms      = input.float(0.5, "Min snitt dagsomsetning 20d (MNOK)", group = grpL)
-visSMA      = input.bool(false, "Vis SMA 50/150/200 på chart (bruk helst grafindikatoren)", group = grpL)
-
-grpP = "Ferdige filtre (preset-kolonner)"
+// ---------------------------------------------------------------- Innstillinger (bare filtre og visning)
+grpP = "Ferdige filtre"
 naerIntra   = input.float(3.0, "Intradag: setup maks % under pivot (GJETNING)", minval = 0.5, step = 0.5, group = grpP,
-     tooltip = "Setup-kolonnene krever ellers maks 12 % (VCP) / 5 % (40D) under pivot. Intradag vil bare ha dem som kan bryte i dag.")
+     tooltip = "Setup krever ellers maks 12 % (VCP) / 5 % (40D) under pivot. Intradag vil bare ha dem som kan bryte i dag.")
 intraDager  = input.int(1, "Intradag: ta med signaler fra siste N dager", minval = 0, maxval = 5, group = grpP,
-     tooltip = "0 = bare i dag. 1 = i dag og i går (brudd som kan følges opp neste dag).")
+     tooltip = "0 = bare i dag. 1 = i dag og i går.")
+brukLive    = input.bool(true, "Projiser dagens volum mens børsen er åpen", group = grpP,
+     tooltip = "Volum så langt skaleres opp med normal andel av dagsvolumet handlet på dette klokkeslettet (5-min-data). Samme metode som grafindikatoren.")
+grpL = "Visning på chart"
+visSMA      = input.bool(false, "SMA 50/150/200", group = grpL)
 visTT       = input.bool(true, "Grønn bakgrunn ved 7/7 trend", group = grpL)
-visBrudd    = input.bool(false, "Vis brudd/setup-markører (av: bruk 40D/VCP-indikatoren)", group = grpL)
-visTabell   = input.bool(true, "Vis statustabell", group = grpL)
-
-grpLive = "Live-brudd (i løpet av dagen)"
-brukLive    = input.bool(true, "Projiser dagens volum mens børsen er åpen", group = grpLive,
-     tooltip = "Volum så langt skaleres opp med normal andel av dagsvolumet handlet på dette klokkeslettet (5-min-data, aksjen selv). Samme metode som 40D/VCP-indikatoren.")
-profDager   = input.int(20, "Dager i volumprofilen", minval = 5, maxval = 60, group = grpLive)
-minLive     = input.int(30, "Tidligste live-signal (min etter åpning) (GJETNING)", minval = 0, maxval = 300, group = grpLive)
+visBrudd    = input.bool(false, "Brudd/setup-markører (bruk helst grafindikatoren)", group = grpL)
+visTabell   = input.bool(true, "Statustabell", group = grpL)
 
 // ---------------------------------------------------------------- Trend template
 sma50  = ta.sma(close, 50)

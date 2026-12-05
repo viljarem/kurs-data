@@ -46,7 +46,9 @@ SMA-linjene vises ikke lenger som kolonner. På chartet er de av som standard (b
 ## Felles logikk med grafindikatoren
 40D- og VCP-logikk, farger og statuskoder er de samme som i `breakout_40d_vcp.pine` (verifisert bar for bar mot `motor/vcp.py`). Markører/linjer er derfor **av** som standard her; bruk 40D/VCP-indikatoren på chartet, og denne til screening og trend template.
 
-## Kalibrerte standardverdier (fra backtest-tråden, samme som grafindikatoren)
+## Regelsett K1 (låst i koden, samme som grafindikatoren)
+Tersklene kan ikke endres i innstillingene. Der finnes bare Intradag-grensene, live-volum av/på og visning. Ny tuning gir et nytt regelsett og en ny versjon.
+
 - 40D: volum ≥ 3,0x snitt 50 d, basedybde ≤ 20 %, Close > SMA50 > SMA200, signal bare hvis close ≤ 3 % over pivot.
 - VCP: siste kontraksjon ≤ 10 %, trend template ≥ 6/7, volum ≥ 1,4x, stopp = siste kontraksjons bunn.
 - Begge: omsetning 20 d ≥ 0,5 MNOK, stopp = max(basebunn, kjøp × 0,93), én åpen handel per type (exit ved Low ≤ stopp eller close < SMA50).

@@ -42,6 +42,10 @@ def grunnrens(df: pd.DataFrame, naa: pd.Timestamp, stenger: str = "16:45") -> tu
         framtid |= df["Date"] == idag
     df = df[~framtid]
 
+    df = df.sort_values(["Ticker", "Date"]).reset_index(drop=True)
+    df, h = rett_close_for_utbytte(df)
+    hend += h
+
     # Manglende O/H/L fylles med Close (skjer på dager uten handel)
     for k in ("Open", "High", "Low"):
         df[k] = df[k].where(df[k] > 0, df["Close"])
@@ -57,6 +61,26 @@ def grunnrens(df: pd.DataFrame, naa: pd.Timestamp, stenger: str = "16:45") -> tu
 
     df = df.sort_values(["Ticker", "Date"]).drop_duplicates(["Ticker", "Date"], keep="last")
     return df.reset_index(drop=True), hend
+
+
+def rett_close_for_utbytte(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    """Retter Yahoo-feil der Close dagen FØR ex-dato allerede er trukket for utbyttet.
+
+    Mønster i Oslo-data (eks. 2020.OL 15.04.2024: H 173,2 L 167,4 C 152,2, utbytte
+    17,74 neste dag): Close ligger under dagens Low med omtrent utbyttebeløpet.
+    Hvis Close + utbytte havner innenfor dagens Low–High, settes Close til det.
+    Uten rettingen gir slike dager falske brudd ned og feil 40d-pivoter.
+    """
+    df = df.sort_values(["Ticker", "Date"]).reset_index(drop=True)
+    neste_utb = df.groupby("Ticker")["Dividends"].shift(-1).fillna(0)
+    rettet = df["Close"] + neste_utb
+    treff = ((neste_utb > 0) & (df["Close"] < df["Low"] - 1e-9)
+             & (rettet >= df["Low"] * 0.995) & (rettet <= df["High"] * 1.005))
+    hend = [_hendelse(r.Ticker, r.Date, "utbytte_close_rettet",
+                      f"C {r.Close:.4g} -> {r.Close + u:.4g} (utbytte {u:.4g})")
+            for r, u in zip(df[treff].itertuples(), neste_utb[treff])]
+    df.loc[treff, "Close"] = rettet[treff]
+    return df, hend
 
 
 def fjern_spikes(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:

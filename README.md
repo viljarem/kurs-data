@@ -44,7 +44,7 @@ repoet vokser med noen hundre kB om dagen i stedet for 15+ MB.
 tid, deretter backup hver time til ca. 22:40. Vakta (`kursdata/vakt.py`)
 stopper videre forsøk når dagens data er komplett. Manuell kjøring: fanen
 *Actions*, velg *Daglig kursdata* og trykk *Run workflow*. Feltet *full* henter
-hele historikken på nytt for de tickerne du skriver inn.
+hele historikken på nytt for de tickerne du skriver inn (eller `alle`).
 
 Hver kjøring:
 
@@ -60,8 +60,9 @@ Hver kjøring:
 |---|---|---|
 | Ugyldige rader | Close mangler eller ≤ 0, helgedatoer, framtidige datoer | Yahoo-støy |
 | Ufullstendig dag | Dagens bar droppes hvis kjørt før 16:45 | Børsen stenger 16:20, auksjon til ~16:25 |
+| Utbyttefeil | Close dagen før ex-dato ligger under Low med omtrent utbyttet: utbyttet legges tilbake | Yahoo-feil på Oslo-aksjer. 429 tilfeller 2016–2026 (f.eks. 2020.OL 15.04.2024: C 152,2 mot riktig ~170). Gir ellers falske brudd ned og feil pivoter |
 | OHLC | High/Low settes til maks/min av O, H, L, C. Manglende O/H/L fylles med Close | Yahoo leverer av og til High < Close |
-| Bad ticks | Endring ≥ +50 % eller ≤ −33 % som reverserer til innenfor 10 % neste dag, fjernes | Fanger feil som CRNA ×27 (2023) og IDEX ×3,9 (2024). 16 slike i 10 års Oslo-data |
+| Bad ticks | Endring ≥ +50 % eller ≤ −33 % som reverserer til innenfor 10 % neste dag, fjernes | Fanger feil som CRNA ×27 (2023) og IDEX ×3,9 (2024). 14 slike i 10 års Oslo-data |
 | Endret historikk | Avviker lagret Close > 0,5 % fra Yahoo på overlappende dager, hentes hele historikken på nytt | Splitter og spleiser justerer all historikk bakover |
 | Dekning | Andel tickere som handlet siste 5 dager og har bar i dag. Under 80 %: avbryt uten å skrive. Under 98 %: lagre, men prøv igjen senere | 2017–2026: median 100 %, 1-persentil 99,3 %. 4. des 2026 kl. 17 manglet 8 % hos Yahoo |
 | Stille tickere | Aktive tickere uten bar på 5 handelsdager listes i status.json | Suspenderte og illikvide aksjer |

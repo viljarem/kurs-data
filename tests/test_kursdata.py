@@ -181,3 +181,15 @@ def test_vakt(tmp_path, monkeypatch):
     assert vakt.skal_kjore(b, pd.Timestamp("2026-12-07 18:40"))[0]       # ufullstendig -> prøv igjen
     b.status.write_text('{"kjoredato": "2026-12-07", "komplett": true}')
     assert not vakt.skal_kjore(b, pd.Timestamp("2026-12-07 19:40"))[0]
+
+
+def test_close_dagen_for_ex_dato_rettes():
+    # 2020.OL rundt 15.04.2024 slik Yahoo leverer det
+    df = pd.DataFrame({"Date": pd.to_datetime(["2024-04-12", "2024-04-15", "2024-04-16"]),
+                       "Ticker": "2020.OL", "Open": [169.0, 171.0, 151.9],
+                       "High": [170.9, 173.2, 151.9], "Low": [165.2, 167.4, 146.2],
+                       "Close": [170.0, 152.2, 148.0], "Volume": 1.0,
+                       "Dividends": [0, 0, 17.74069], "Splits": 0.0})
+    ut, h = kvalitet.grunnrens(df, pd.Timestamp("2024-04-17 18:00"))
+    assert ut["Close"].tolist() == pytest.approx([170.0, 169.94069, 148.0])
+    assert [x["type"] for x in h] == ["utbytte_close_rettet"]

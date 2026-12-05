@@ -2,6 +2,7 @@
 
     python -m kursdata.oppdater oslo              # vanlig daglig kjøring
     python -m kursdata.oppdater oslo --full EQNR.OL NHY.OL   # hent hele historikken på nytt
+    python -m kursdata.oppdater oslo --full alle             # ... for alle tickere
     python -m kursdata.oppdater oslo --uten-univers          # ikke spør Euronext
 
 Steg:
@@ -58,7 +59,10 @@ def kjor(bors: konfig.Bors, full: list[str] | None = None, uten_univers: bool = 
     # 2. Henting ---------------------------------------------------------------
     gammel = lager.les_priser(bors)
     kjente = set(gammel["Ticker"]) if not gammel.empty else set()
-    full_sett = set(full or []) | {t for t in aktive if t not in kjente}
+    full = set(full or [])
+    if "ALLE" in full:
+        full = set(aktive)
+    full_sett = full | {t for t in aktive if t not in kjente}
     korte = [t for t in aktive if t not in full_sett]
 
     print(f"   {len(korte)} kjente (siste {konfig.OPPDATERING}), {len(full_sett)} full historikk")
@@ -125,6 +129,7 @@ def kjor(bors: konfig.Bors, full: list[str] | None = None, uten_univers: bool = 
         "stille_tickere": stille,
         "spikes_fjernet": sum(1 for x in hendelser if x["type"] == "spike_fjernet"),
         "ohlc_rettet": sum(1 for x in hendelser if x["type"] == "ohlc_rettet"),
+        "utbytte_close_rettet": sum(1 for x in hendelser if x["type"] == "utbytte_close_rettet"),
         "endrede_maaneder": endret,
     }
     bors.status.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

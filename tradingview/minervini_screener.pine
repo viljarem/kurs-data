@@ -1,7 +1,7 @@
 //@version=6
 // ============================================================================
 // Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
-// VERSJON 1.0.0 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// VERSJON 1.0.1 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 // ----------------------------------------------------------------------------
 // Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
@@ -18,7 +18,7 @@
 //   4 forlenget · 5 falt tilbake under pivot
 // Standardverdier er de kalibrerte fra backtesten (se README). «GJETNING» = ikke testet.
 // ============================================================================
-indicator("Minervini Screener – TT + 40D + VCP v1.0.0", shorttitle = "MV Screener v1.0.0", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+indicator("Minervini Screener – TT + 40D + VCP v1.0.1", shorttitle = "MV Screener v1.0.1", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
 // ---------------------------------------------------------------- Inputs
 grpTT = "Trend template (minervini.py)"
@@ -346,8 +346,16 @@ dagerVcp  = bVcpBar >= 0 ? bar_index - bVcpBar : na
 // ---------------------------------------------------------------- Screener-kolonner
 // Rekkefølgen betyr noe: de 10 første legges automatisk inn i Pine Screener.
 dw = display.data_window
+// Pivot og stopp i kroner: ved åpen handel vises handelens pivot/stopp, ellers
+// pågående setup (kjøp ved pivot, stopp = max(basebunn, pivot × (1 − maks stopp))).
+piv40Vis  = pos40 ? b40Piv  : motstand
+stop40Vis = pos40 ? pos40Stop : (na(motstand) ? na : math.max(baseLavNaa, motstand * (1 - maksStop)))
+risk40    = na(piv40Vis) or na(stop40Vis) ? na : (piv40Vis - stop40Vis) / piv40Vis * 100
+pivVVis   = posV ? bVcpPiv  : (vcpHar ? vcpPivot : na)
+stopVVis  = posV ? posVStop : vcpStopNaa
+riskV     = na(pivVVis) or na(stopVVis) ? na : (pivVVis - stopVVis) / pivVVis * 100
+
 plot(ttScore,                      "TT score (0-7)",          display = dw)
-plot(b2i(tt7),                     "TT 7/7 (1=ja)",           display = dw)
 plot(setupType,                    "Setup (1=40D 2=VCP 3=begge)", display = dw)
 plot(statusVcp,                    "VCP status (0-5)",        display = dw)
 plot(status40,                     "40D status (0-5)",        display = dw)
@@ -355,7 +363,13 @@ plot(rsRaw,                        "RS vektet avk. %",        display = dw)
 plot(b2i(likvid),                  "Likvid (1=ja)",           display = dw)
 plot(vcpHar ? vcpAvst * 100 : na,  "VCP % under pivot",       display = dw)
 plot(avst40,                       "40D % under motstand",    display = dw)
-plot(vcpHar ? (vcpPivot - vcpStopNaa) / vcpPivot * 100 : na, "VCP risiko %", display = dw)
+plot(riskV,                        "VCP risiko %",            display = dw)
+plot(risk40,                       "40D risiko %",            display = dw)
+plot(pivVVis,                      "VCP pivot (kr)",          display = dw)
+plot(stopVVis,                     "VCP stopp (kr)",          display = dw)
+plot(piv40Vis,                     "40D pivot (kr)",          display = dw)
+plot(stop40Vis,                    "40D stopp (kr)",          display = dw)
+plot(b2i(tt7),                     "TT 7/7 (1=ja)",           display = dw)
 // --- ekstra kolonner (legg til manuelt ved behov)
 plot((hi52 - close) / hi52 * 100,  "Under 52u høy %",         display = dw)
 plot((close - lo52) / lo52 * 100,  "Over 52u lav %",          display = dw)

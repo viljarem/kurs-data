@@ -1,4 +1,4 @@
-# TradingView: Minervini Screener (Pine v6)
+# TradingView: Minervini Screener (Pine v6) · v1.0.1
 
 `minervini_screener.pine` er én indikator som brukes både på chart og i **Pine Screener** (krever Premium).
 
@@ -12,15 +12,19 @@ De 10 første legges automatisk inn i Pine Screener (rekkefølgen under). Resten
 
 | # | Kolonne | Betydning |
 |---|---|---|
-| 1–2 | TT score (0-7), TT 7/7 | Minervini trend template som `motor/minervini.py` |
-| 3 | Setup | 1 = 40D, 2 = VCP, 3 = begge |
-| 4–5 | VCP status, 40D status | 0 ingen · 1 setup · 2 ferskt brudd (kjøpssignal) · 3 svakt brudd, ikke signal · 4 forlenget · 5 falt under pivot |
-| 6 | RS vektet avk. % | 0,4·3m + 0,2·6m + 0,2·9m + 0,2·12m. Sorter kolonnen for å rangere mot børsen (Python bruker persentil) |
-| 7 | Likvid | Snitt omsetning 20 d ≥ 0,5 MNOK |
-| 8–10 | VCP % under pivot, 40D % under motstand, VCP risiko % | Risiko = pivot til stopp |
-| ekstra | K1–K7, 52u-avstander, omsetning, RVol, VCP-detaljer, dager siden brudd | |
+| 1 | TT score (0-7) | Minervini trend template. 7 = alle kriterier oppfylt |
+| 2 | Setup | 1 = 40D, 2 = VCP, 3 = begge |
+| 3–4 | VCP status, 40D status | 0 ingen · 1 setup · 2 ferskt brudd (kjøpssignal) · 3 svakt brudd, ikke signal · 4 forlenget · 5 falt under pivot |
+| 5 | RS vektet avk. % | 0,4·3m + 0,2·6m + 0,2·9m + 0,2·12m. Sorter for å rangere mot børsen |
+| 6 | Likvid | Snitt omsetning 20 d ≥ 0,5 MNOK |
+| 7–8 | VCP % under pivot, 40D % under motstand | Hvor langt kursen er fra bruddnivået |
+| 9–10 | VCP risiko %, 40D risiko % | Fra kjøp ved pivot ned til stopp. Bruk til posisjonsstørrelse: beløp du tåler å tape / risiko % |
+| ekstra | VCP pivot (kr), VCP stopp (kr), 40D pivot (kr), 40D stopp (kr) | Ved åpen handel: handelens pivot og stopp. Ellers: pågående setup |
+| ekstra | TT 7/7, K1–K7, 52u-avstander, omsetning, RVol, VCP-detaljer, dager siden brudd | |
 
-Eksempelfiltre: *TT 7/7 = 1*, *Likvid = 1*, *VCP status = 1* (klare VCP-er i trend), eller *40D status = 2* (ferske 40D-signaler).
+Stopp = max(basebunn, pivot × 0,93), samme som backtesten (VCP: siste kontraksjons bunn).
+
+Eksempelfiltre: *TT score = 7*, *Likvid = 1*, *VCP status = 1* (klare VCP-er i trend), eller *40D status = 2* (ferske 40D-signaler).
 
 ## Felles logikk med grafindikatoren
 40D- og VCP-logikk, farger og statuskoder er de samme som i `breakout_40d_vcp.pine` (verifisert bar for bar mot `motor/vcp.py`). Markører/linjer er derfor **av** som standard her; bruk 40D/VCP-indikatoren på chartet, og denne til screening og trend template.

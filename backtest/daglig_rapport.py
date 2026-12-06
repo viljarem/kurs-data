@@ -1,5 +1,5 @@
 """
-daglig_rapport.py – daglig rapport for regelsett K1 (40D + VCP) fra kurs-data.
+daglig_rapport.py – daglig rapport for regelsett K2 (40D + VCP) fra kurs-data.
 
 Kjør fra roten av kurs-data:  python -m backtest.daglig_rapport [utmappe]   (standard: rapporter/)
 Kjøres automatisk av .github/workflows/daglig.yml rett etter datahentingen.
@@ -25,11 +25,11 @@ def kr(x): return f"{x:,.2f}".replace(",", " ").replace(".", ",")
 def pst(x): return f"{x:+.1f} %".replace(".", ",")
 def tk(t): return t.replace(".OL", "")
 
-# --- signaler K1 siste 12 mnd, simulert med exit-regel ---
+# --- signaler K2 siste 12 mnd, simulert med exit-regel ---
 b = signaler.brudd_hendelser(naa, vinduer=(40,))
 v = signaler.vcp_hendelser(naa)
-b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & b.over_sma50 & b.sma50_over_200 & (b.omsetning >= MIN_OMS)]
-v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.dybde <= .40) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
+b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & (b.tt >= 6) & (b.omsetning >= MIN_OMS)]
+v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.ext <= .03) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
 fra = siste - pd.Timedelta(days=365)
 rader = []
 for typ, e in (("40D", b), ("VCP", v)):
@@ -59,10 +59,10 @@ for t, d in naa.items():
     c = d.Close.iloc[-1]; oms = d.Omsetning20.iloc[-1]; tt = int(d.TT.iloc[-1])
     if oms < 5e6 or tt < 6: continue
     mot = d.High.iloc[-40:].max(); bunn = d.Low.iloc[-40:].min()
-    if (mot - bunn) / mot <= .20 and 0 <= (mot - c) / mot <= .05 and c > d.SMA50.iloc[-1] > d.SMA200.iloc[-1]:
+    if (mot - bunn) / mot <= .20 and 0 <= (mot - c) / mot <= .05:
         vakt.append(dict(t=tk(t), type="40D", piv=mot, close=c, stopp=max(bunn, mot * .93), tt=tt, oms=oms))
     a, f, s, p, st, vr, sb = signaler._vcp_per_dag(d.High.to_numpy(), d.Low.to_numpy(), d.Volume.to_numpy().astype(float), 120, 5, .03, 1.15, 6)
-    if a[-1] >= 2 and f[-1] <= .40 and s[-1] <= .10 and 0 <= (p[-1] - c) / p[-1] <= .05:
+    if a[-1] >= 2 and s[-1] <= .10 and 0 <= (p[-1] - c) / p[-1] <= .05:
         vakt.append(dict(t=tk(t), type="VCP", piv=p[-1], close=c, stopp=max(sb[-1], p[-1] * .93), tt=tt, oms=oms))
 V = pd.DataFrame(vakt)
 if not V.empty:
@@ -71,7 +71,7 @@ if not V.empty:
     V = V.sort_values(["under"]).drop_duplicates("t").assign(type=lambda x: x.t.map(typer)).head(12)
 
 # --- tekst ---
-L = [f"# Daglig rapport {siste:%d.%m.%Y} (regelsett K1)", ""]
+L = [f"# Daglig rapport {siste:%d.%m.%Y} (regelsett K2)", ""]
 if status.get("siste_handelsdag") != f"{siste:%Y-%m-%d}" or not status.get("komplett", False):
     L += [f"**OBS:** kursdata er ikke komplette for siste handelsdag (status: {status.get('siste_handelsdag')}, dekning {status.get('dekning')}).", ""]
 nye = A[(A.dager <= 5) & ((A.close / A.piv - 1) <= .03) & (A.close >= A.piv) & ~A.stoppet] if not A.empty else A

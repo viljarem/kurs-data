@@ -25,7 +25,7 @@ Statuskoder: 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 svakt brudd, ikk
 Varsler: 40D-brudd, VCP-brudd, ny VCP-setup, ny 40D-setup.
 Pine Screener regner bare på de siste 500 barene, noe som holder for 120 d VCP-vindu.
 
-### Terskler (kalibrert, regelsett K1)
+### Terskler (kalibrert, regelsett K2)
 Tersklene er låste konstanter øverst i fila. Innstillingene i TradingView gjelder bare visning.
 Standardverdiene kommer fra backtesten på Oslo Børs 2017–2026 (se prosjektets `backtest/`). Repo-verdien står i tooltip.
 
@@ -33,10 +33,9 @@ Standardverdiene kommer fra backtesten på Oslo Børs 2017–2026 (se prosjektet
 |---|---|---|
 | 40D volum | ≥ 3,0 × snitt 50 d | 1,4 × |
 | 40D basedybde | ≤ 20 % | ingen |
-| 40D trend | Close > SMA50 > SMA200 | ingen |
-| 40D maks over pivot ved kjøp | 3 % | 10 % (forlenget) |
+| Trend (begge) | trend template ≥ 6/7 | ingen |
+| Maks over pivot ved kjøp (begge) | 3 % | 10 % (forlenget) |
 | VCP siste kontraksjon | ≤ 10 % | ≤ 15 % |
-| VCP trend template | ≥ 6/7 | ingen |
 | VCP stopp | siste kontraksjons bunn | basens bunn |
 | Stopp maks under kjøp | 7 % | ingen |
 | Exit | stopp eller close < SMA50 | – |

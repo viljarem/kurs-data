@@ -28,6 +28,6 @@ skript/ er arbeidsskript med hardkodede stier (/tmp/data.pkl, /tmp/ev_40d.parque
 - lag_grafer.py: PNG-grafer, chart(ticker, bruddato, fil, tittel)
 
 Resultater:
-- backtest/resultater/ = siste kjøring på kurs-data (5. des 2026: 40d anbefalt +0,58R, VCP anbefalt +0,31R).
+- backtest/resultater/ = siste kjøring på kurs-data (6. des 2026: 40d K2 +0,63R, VCP K2 +0,41R; K1 +0,58R / +0,31R).
 - backtest/resultater_2026-12-05_minervinis-data/ = første kjøring på Minervinis-data (+0,55R / +0,35R), til sammenligning.
   Færre handler i 2017 nå fordi kurs-data starter 2016-12 (mot 2016-07) og indikatorene trenger 260 dager oppvarming.

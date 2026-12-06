@@ -1,7 +1,7 @@
 //@version=6
 // ============================================================================
 // Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
-// VERSJON 1.0.2 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// VERSJON 1.1.0 · 2026-12-06 · regelsett K2 (kalibrering 2026-12-05, forenklet)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 // ----------------------------------------------------------------------------
 // Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
@@ -24,9 +24,9 @@
 //   «Plan»      før/etter børs: alle setups + ferske signaler + åpne handler.
 //   «Følges»    åpne handler etter reglene (brudd tatt, ikke exit ennå).
 // ============================================================================
-indicator("Minervini Screener – TT + 40D + VCP v1.0.2", shorttitle = "MV Screener v1.0.2", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+indicator("Minervini Screener – TT + 40D + VCP v1.1.0", shorttitle = "MV Screener v1.1.0", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
-// ---------------------------------------------------------------- Regler (regelsett K1, låst)
+// ---------------------------------------------------------------- Regler (regelsett K2, låst)
 // Tersklene er faste (const), som i grafindikatoren, så screener og graf alltid
 // bruker samme regelsett. Ny tuning = nytt regelsett + ny versjon (VERSJONER.md).
 // Trend template (motor/minervini.py, Standard-preset)
@@ -36,10 +36,9 @@ const int   sma200Dager = 22       // SMA200 stigende vs 22 dager siden
 const int   vindu52     = 252
 // 40D-base
 const int   baseLen     = 40
-const float volFak40    = 3.0      // K1 (repo 1,4)
-const float dybde40     = 0.20     // K1: basedybde maks 20 %
-const bool  trend40     = true     // K1: Close > SMA50 > SMA200
-const float over40      = 0.03     // K1: signal bare hvis close maks 3 % over pivot
+const float volFak40    = 3.0      // K2 (repo 1,4)
+const float dybde40     = 0.20     // K2: basedybde maks 20 %
+const float overPivot   = 0.03     // K2, begge: signal bare hvis close maks 3 % over pivot
 const float naerMot     = 0.05     // GJETNING: setup maks 5 % under motstand
 // VCP (finn_vcp)
 const int   vcpLook     = 120
@@ -48,16 +47,14 @@ const float stoy        = 0.03
 const float toleranse   = 1.15
 const int   minKontr    = 2
 const int   maksKontr   = 6
-const float forsteMaks  = 0.40
-const float sisteMaks   = 0.10     // K1 (repo 0,15)
+const float sisteMaks   = 0.10     // K2 (repo 0,15)
 const float underPivot  = 0.12
-const int   minTT       = 6        // K1: trend template minst 6/7
-const string stopMet    = "Siste kontraksjons bunn"   // K1
+const int   minTT       = 6        // K2, begge: trend template minst 6/7
+const string stopMet    = "Siste kontraksjons bunn"   // K2
 // Brudd, stopp og status
 const float volFaktor   = 1.4      // VCP-volum
-const float maksStop    = 0.07     // K1: stopp maks 7 % under kjøp
+const float maksStop    = 0.07     // K2: stopp maks 7 % under kjøp
 const int   ferskDager  = 5
-const float forlenget   = 0.10     // VCP forlenget
 const int   statusD     = 20       // brudd-status vises i 20 dager (visning)
 const float minOms      = 0.5      // MNOK snittomsetning 20 d
 // Live-volum
@@ -165,9 +162,9 @@ volOk    = not na(rvol) and rvol >= volFaktor
 // ---------------------------------------------------------------- 40D-base
 motstand = ta.highest(high, baseLen)[1]
 baseLav  = ta.lowest(low, baseLen)[1]          // basens bunn, uten bruddagen
-filt40   = (motstand - baseLav) / motstand <= dybde40 and (not trend40 or (close > sma50 and sma50 > sma200))
+filt40   = (motstand - baseLav) / motstand <= dybde40 and ttOk
 kryss40  = close > motstand and close[1] <= motstand[1]
-er40Brudd = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= motstand * (1 + over40)
+er40Brudd = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= motstand * (1 + overPivot)
 stop40   = math.max(baseLav, close * (1 - maksStop))
 
 var int   b40Bar  = -1
@@ -179,7 +176,7 @@ if er40Brudd
     b40Stop := stop40
 baseLavNaa = ta.lowest(low, baseLen)           // pågående base: til og med i dag
 setup40 = not na(motstand) and close <= motstand and close >= motstand * (1 - naerMot) and
-     (motstand - baseLavNaa) / motstand <= dybde40 and (not trend40 or (close > sma50 and sma50 > sma200)) and likvid and not pos40
+     (motstand - baseLavNaa) / motstand <= dybde40 and ttOk and likvid and not pos40
 avst40  = (motstand - close) / motstand * 100      // positiv = under motstand
 
 // ---------------------------------------------------------------- VCP
@@ -260,7 +257,7 @@ finnVcp() =>
                     break
         fi := math.max(fi, kn - maksKontr)
         antall := kn - fi
-        if antall >= minKontr and kDyp.get(fi) <= forsteMaks and kDyp.get(kn - 1) <= sisteMaks
+        if antall >= minKontr and kDyp.get(kn - 1) <= sisteMaks
             har    := true
             pivot  := kTop.get(kn - 1)
             startI := kTopI.get(fi)
@@ -300,7 +297,7 @@ finnVcp() =>
 
 // VCP-brudd: close krysser opp gjennom GÅRSDAGENS gyldige pivot.
 vcpKryss   = vcpHar[1] and vcpGyldig[1] and close >= vcpPivot[1] and close[1] < vcpPivot[1]
-erVcpBrudd = vcpKryss and volOk and ttOk and likvid and not posV     // kjøpssignal
+erVcpBrudd = vcpKryss and volOk and ttOk and likvid and not posV and close <= vcpPivot[1] * (1 + overPivot)    // kjøpssignal
 vcpSvak    = vcpKryss and not erVcpBrudd and not posV                // kryss som ikke er signal
 var int   bVcpBar  = -1
 var float bVcpPiv  = na
@@ -351,8 +348,8 @@ statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float f
             s := 4
     s
 
-statusVcp = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, forlenget)
-status40  = statusKode(setup40, b40Bar, b40Piv, -1, na, over40)
+statusVcp = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, overPivot)
+status40  = statusKode(setup40, b40Bar, b40Piv, -1, na, overPivot)
 setupType = (setup40 ? 1 : 0) + (vcpSetup ? 2 : 0)
 dagerB40  = b40Bar  >= 0 ? bar_index - b40Bar  : na
 dagerVcp  = bVcpBar >= 0 ? bar_index - bVcpBar : na

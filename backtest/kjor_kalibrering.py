@@ -81,10 +81,13 @@ def main():
     trend = b0.over_sma50 & b0.sma50_over_200
     regler = {
         "40d dagens": (b0[b0.volratio >= 1.4], 0.07),
-        "40d anbefalt": (b0[(b0.volratio >= 3.0) & (b0.dybde <= 0.20) & (b0.ext <= 0.03) & trend], 0.07),
+        "40d K1": (b0[(b0.volratio >= 3.0) & (b0.dybde <= 0.20) & (b0.ext <= 0.03) & trend], 0.07),
+        "40d K2 (gjeldende)": (b0[(b0.volratio >= 3.0) & (b0.dybde <= 0.20) & (b0.ext <= 0.03) & (b0.tt >= 6)], 0.07),
         "VCP dagens": (v0[(v0.dybde <= 0.40) & (v0.siste_dyp <= 0.15) & (v0.volratio >= 1.4)], 0.07),
-        "VCP anbefalt": (v0[(v0.dybde <= 0.40) & (v0.siste_dyp <= 0.10) & (v0.volratio >= 1.4)
-                            & (v0.tt >= 6)].assign(base_lav=lambda x: x.siste_bunn), 0.07),
+        "VCP K1": (v0[(v0.dybde <= 0.40) & (v0.siste_dyp <= 0.10) & (v0.volratio >= 1.4)
+                      & (v0.tt >= 6)].assign(base_lav=lambda x: x.siste_bunn), 0.07),
+        "VCP K2 (gjeldende)": (v0[(v0.siste_dyp <= 0.10) & (v0.volratio >= 1.4) & (v0.tt >= 6)
+                                  & (v0.ext <= 0.03)].assign(base_lav=lambda x: x.siste_bunn), 0.07),
     }
     with open(f"{UT}/sammendrag.md", "w") as f:
         for navn, (e, sp) in regler.items():

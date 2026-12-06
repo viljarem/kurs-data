@@ -1,4 +1,4 @@
-# TradingView: Minervini Screener (Pine v6) · v1.0.2
+# TradingView: Minervini Screener (Pine v6) · v1.1.0
 
 `minervini_screener.pine` er én indikator som brukes både på chart og i **Pine Screener** (krever Premium).
 
@@ -16,7 +16,7 @@
 
 Tips: sorter Intradag-lista på «VCP % under pivot» / «40D % under motstand» (minst først), og Plan-lista på «TT score».
 
-Kjøps- og exitreglene bak status 2 og «Følges» er backtestet (regelsett K1). Grensen 3 % for «nær pivot» i Intradag og 5 % for 40D-setup er gjetninger.
+Kjøps- og exitreglene bak status 2 og «Følges» er backtestet (regelsett K2). Grensen 3 % for «nær pivot» i Intradag og 5 % for 40D-setup er gjetninger.
 
 ## Kolonner
 De 10 første legges automatisk inn i Pine Screener. Resten legger du til selv (knappen øverst til høyre i tabellen).
@@ -26,8 +26,8 @@ De 10 første legges automatisk inn i Pine Screener. Resten legger du til selv (
 | 1 | Kurs | Siste kurs (live mens børsen er åpen) |
 | 2 | Endring % i dag | Mot gårsdagens close |
 | 3–5 | Intradag, Plan, Følges | Ferdige filtre, se over |
-| 6 | VCP status | **0** ingen · **1** setup: gyldig VCP, kurs maks 12 % under pivot, TT ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 1,4x, TT ≥ 6/7, likvid), maks 5 dager gammelt og maks 10 % over pivot · **3** svakt brudd: kryss over pivot som feiler volum/TT/likviditet, ikke signal · **4** forlenget: mer enn 10 % over pivot eller eldre enn 5 dager · **5** falt tilbake under pivot (innen 20 dager) |
-| 7 | 40D status | **0** ingen · **1** setup: kurs maks 5 % under 40-dagers motstand, base ≤ 20 % dyp, Close > SMA50 > SMA200 · **2** ferskt brudd = kjøpssignal (volum ≥ 3x, close maks 3 % over pivot) · **4** forlenget · **5** falt under pivot. (3 brukes ikke for 40D.) |
+| 6 | VCP status | **0** ingen · **1** setup: gyldig VCP, kurs maks 12 % under pivot, TT ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 1,4x, TT ≥ 6/7, likvid, close maks 3 % over pivot), maks 5 dager gammelt · **3** svakt brudd: kryss over pivot som feiler volum/TT/likviditet/3 %-grensen, ikke signal · **4** forlenget: mer enn 3 % over pivot eller eldre enn 5 dager · **5** falt tilbake under pivot (innen 20 dager) |
+| 7 | 40D status | **0** ingen · **1** setup: kurs maks 5 % under 40-dagers motstand, base ≤ 20 % dyp, trend template ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 3x, close maks 3 % over pivot) · **4** forlenget · **5** falt under pivot. (3 brukes ikke for 40D.) |
 | 8 | TT score | Minervini trend template, antall av 7 kriterier. 7 = full trend |
 | 9 | % under pivot | Avstand til bruddnivået for aktuell type. Negativ = over |
 | 10 | Risiko % | Fra kjøp ved pivot ned til stopp. Posisjonsstørrelse = beløp du tåler å tape / risiko % |
@@ -46,12 +46,12 @@ SMA-linjene vises ikke lenger som kolonner. På chartet er de av som standard (b
 ## Felles logikk med grafindikatoren
 40D- og VCP-logikk, farger og statuskoder er de samme som i `breakout_40d_vcp.pine` (verifisert bar for bar mot `motor/vcp.py`). Markører/linjer er derfor **av** som standard her; bruk 40D/VCP-indikatoren på chartet, og denne til screening og trend template.
 
-## Regelsett K1 (låst i koden, samme som grafindikatoren)
+## Regelsett K2 (låst i koden, samme som grafindikatoren)
 Tersklene kan ikke endres i innstillingene. Der finnes bare Intradag-grensene, live-volum av/på og visning. Ny tuning gir et nytt regelsett og en ny versjon.
 
-- 40D: volum ≥ 3,0x snitt 50 d, basedybde ≤ 20 %, Close > SMA50 > SMA200, signal bare hvis close ≤ 3 % over pivot.
-- VCP: siste kontraksjon ≤ 10 %, trend template ≥ 6/7, volum ≥ 1,4x, stopp = siste kontraksjons bunn.
-- Begge: omsetning 20 d ≥ 0,5 MNOK, stopp = max(basebunn, kjøp × 0,93), én åpen handel per type (exit ved Low ≤ stopp eller close < SMA50).
+- 40D: volum ≥ 3,0x snitt 50 d, basedybde ≤ 20 %.
+- VCP: siste kontraksjon ≤ 10 %, volum ≥ 1,4x, stopp = siste kontraksjons bunn.
+- Begge: trend template ≥ 6/7, signal bare hvis close ≤ 3 % over pivot, omsetning 20 d ≥ 0,5 MNOK, stopp = max(basebunn, kjøp × 0,93), én åpen handel per type (exit ved Low ≤ stopp eller close < SMA50).
 
 ## Live-brudd i løpet av dagen
 Mens børsen er åpen projiseres dagens volum (volum så langt / normal andel handlet på klokkeslettet, fra 5-min-data). Samme metode som grafindikatoren. Kolonnen «Live – ubekreftet» = 1 betyr at status kan endre seg før close. Ingen signal de første 30 min (GJETNING).

@@ -2,36 +2,34 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Breakout 40D-base & VCP – port av motor/vcp.py (Minervinis) til Pine v6.
 //
-// VERSJON 1.0.1 · 2026-12-05 · regelsett K1 (kalibrering 2026-12-05)
+// VERSJON 1.1.0 · 2026-12-06 · regelsett K2 (kalibrering 2026-12-05, forenklet)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 //
 //  • 40D-brudd  (cyan, boks rundt basen):  close krysser over høyeste High
-//    siste 40 dager på volum ≥ 3 × snitt 50 d, basedybde ≤ 20 %,
-//    Close > SMA50 > SMA200 og close maks 3 % over pivot.
+//    siste 40 dager på volum ≥ 3 × snitt 50 d og basedybde ≤ 20 %.
 //  • VCP-brudd  (fiolett, sikksakk):  close krysser opp gjennom pivot i en
-//    gyldig VCP (stadig strammere kontraksjoner, siste ≤ 10 %), volum ≥ 1,4 ×,
-//    trend template ≥ 6/7.
-//  • Begge: snittomsetning ≥ 500 000, stopp maks 7 % under kjøp, én åpen
+//    gyldig VCP (stadig strammere kontraksjoner, siste ≤ 10 %), volum ≥ 1,4 ×.
+//  • Begge: trend template ≥ 6/7, close maks 3 % over pivot,
+//    snittomsetning ≥ 500 000, stopp maks 7 % under kjøp, én åpen
 //    handel per type (nye brudd ignoreres til exit).
 //  • Pågående setups tegnes på siste bar: pivot (stiplet), stopp (rød) og
 //    VCP-mønsteret. Tabellen oppsummerer status for begge typer.
 //
-// Tersklene er regelsett K1, kalibrert med backtest på Oslo Børs 2017–2026
+// Tersklene er regelsett K2, kalibrert med backtest på Oslo Børs 2017–2026
 // (backtest/ i kurs-data). De er låst som konstanter; innstillingene er bare visning.
 // Exit som i backtesten: stopp (Low ≤ stopp) eller close under SMA50.
 // Alt bygger på bekreftede svingpunkter (±N dager), så historikken repainter ikke.
 // ─────────────────────────────────────────────────────────────────────────────
-indicator("Breakout 40D-base & VCP v1.0.1", shorttitle = "40D/VCP v1.0.1", overlay = true, max_bars_back = 500,
+indicator("Breakout 40D-base & VCP v1.1.0", shorttitle = "40D/VCP v1.1.0", overlay = true, max_bars_back = 500,
      max_labels_count = 500, max_lines_count = 500, max_boxes_count = 500, max_polylines_count = 100)
 
-// ───── Regelsett K1 (kalibrert, backtest/parametre.py) ───────────────────────
-// Låst som konstanter: endres bare ved nytt regelsett (K2 …), så graf, screener og
+// ───── Regelsett K2 (kalibrert, backtest/parametre.py) ───────────────────────
+// Låst som konstanter: endres bare ved nytt regelsett (K3 …), så graf, screener og
 // backtest alltid viser de samme signalene. Minervinis-verdien står i parentes.
 const int    len40      = 40       // 40D: basens lengde i dager
 const float  volFak40   = 3.0      // 40D: volum ≥ 3 × snitt 50 d (1,4)
 const float  dybde40Pct = 20.0     // 40D: basedybde maks % (ingen)
-const bool   trend40    = true     // 40D: Close > SMA50 > SMA200 (ingen)
-const float  over40Pct  = 3.0      // 40D: kjøp bare hvis close maks 3 % over pivot (10)
+const float  overPct    = 3.0      // begge: kjøp bare hvis close maks 3 % over pivot (10)
 const float  naer40Pct  = 5.0      // 40D: setup når kurs er maks 5 % under motstand (ikke testet)
 const int    vcpLook    = 120      // VCP: lookback
 const int    svingV     = 5        // VCP: svingpunkt ± dager
@@ -39,16 +37,14 @@ const float  stoyPct    = 3.0      // VCP: ignorer kontraksjoner under 3 %
 const float  tolF       = 1.15     // VCP: toleranse «stadig strammere»
 const int    minK       = 2        // VCP: min. antall kontraksjoner
 const int    maksK      = 6        // VCP: maks antall kontraksjoner
-const float  forsteMaks = 40.0     // VCP: første kontraksjon maks %
 const float  sisteMaks  = 10.0     // VCP: siste kontraksjon maks % (15)
 const float  underMaks  = 12.0     // VCP: kurs maks 12 % under pivot for «klar»
-const int    minTT      = 6        // VCP: trend template ≥ 6/7 (ingen)
+const int    minTT      = 6        // begge: trend template ≥ 6/7 (ingen)
 const string stopMet    = "Siste kontraksjons bunn"   // VCP-stopp (basens bunn)
 const float  volFak     = 1.4      // VCP: volum ≥ 1,4 × snitt 50 d
 const float  minOms     = 500000   // begge: snittomsetning 20 d
 const float  maksStop   = 7.0      // begge: stopp maks 7 % under kjøp
 const int    ferskD     = 5        // status: brudd er ferskt i 5 dager
-const float  forlPct    = 10.0     // status: VCP forlenget > 10 % over pivot
 const int    statusD    = 20       // status: vis brudd i tabellen i 20 dager
 const int    profDager  = 20       // live: dager i volumprofilen
 const int    minLive    = 30       // live: tidligste signal, min etter åpning (ikke testet)
@@ -61,7 +57,7 @@ bool   visHVcp   = input.bool(true, "VCP-brudd", group = GVIS, inline = "typer")
 bool   visExit   = input.bool(true, "Handler: kjøp, exit og resultat", group = GVIS)
 bool   visSetup  = input.bool(true, "Pågående setups (pivot og stopp)", group = GVIS)
 bool   visTT     = input.bool(true, "Trend template-stripe nederst", group = GVIS,
-     tooltip = "Grønn = 7/7, lys grønn = 6/7 (VCP-kravet). Ingen farge = under 6.")
+     tooltip = "Grønn = 7/7, lys grønn = 6/7 (minstekravet). Ingen farge = under 6.")
 bool   visSma    = input.bool(true, "SMA50 (exit-linjen)", group = GVIS)
 bool   brukLive  = input.bool(true, "Live: projiser dagens volum mens børsen er åpen", group = GVIS,
      tooltip = "Skalerer dagens volum opp ut fra hvor mye aksjen normalt har handlet på dette klokkeslettet (5-min-data siste 20 dager).")
@@ -166,9 +162,9 @@ var int   posVBar   = -1
 float mot      = ta.highest(high, len40)[1]      // motstand = forutgående N-dagers topp
 float baseLav  = ta.lowest(low, len40)[1]        // laveste Low i basen, uten bruddagen
 float dybde40  = (mot - baseLav) / mot
-bool  filt40   = dybde40 <= dybde40Pct / 100 and (not trend40 or (close > sma50 and sma50 > sma200))
+bool  filt40   = dybde40 <= dybde40Pct / 100 and ttOk
 bool  kryss40  = close > mot and close[1] <= mot[1]
-bool  brudd40  = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= mot * (1 + over40Pct / 100)
+bool  brudd40  = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= mot * (1 + overPct / 100)
 float stop40   = math.max(baseLav, close * (1 - maksStop / 100))
 
 var int   b40Bar  = -1
@@ -208,7 +204,7 @@ var int   bVcpBar  = -1
 var float bVcpPiv  = na
 var float bVcpStop = na
 bool vcpKryss = vcpOk[1] and vcpKlar[1] and close >= vcpPivot[1] and close[1] < vcpPivot[1]
-bool vcpBrudd = vcpKryss and volOk and ttOk and likvid and not posV          // kjøpssignal
+bool vcpBrudd = vcpKryss and volOk and ttOk and likvid and not posV and close <= vcpPivot[1] * (1 + overPct / 100)         // kjøpssignal
 bool vcpSvak  = vcpKryss and not vcpBrudd and not posV            // kryss uten volum / trend (bare visning)
 if vcpBrudd
     bVcpBar  := bar_index
@@ -293,7 +289,7 @@ if vNc >= minK
     if vNc - s0 > maksK
         s0 := vNc - maksK
     int ant = vNc - s0
-    if ant >= minK and kDyp.get(s0) <= forsteMaks / 100 and kDyp.get(vNc - 1) <= sisteMaks / 100
+    if ant >= minK and kDyp.get(vNc - 1) <= sisteMaks / 100
         vS0       := s0
         vcpOk     := true
         vcpAnt    := ant
@@ -318,7 +314,7 @@ float vcpStopNaa = vcpOk ? math.max(vcpStop, vcpPivot * (1 - maksStop / 100)) : 
 float baseLavNaa = ta.lowest(low, len40)
 float stop40Naa  = math.max(baseLavNaa, mot * (1 - maksStop / 100))
 bool setup40 = not na(mot) and close <= mot and close >= mot * (1 - naer40Pct / 100) and
-     (mot - baseLavNaa) / mot <= dybde40Pct / 100 and (not trend40 or (close > sma50 and sma50 > sma200)) and likvid and not pos40
+     (mot - baseLavNaa) / mot <= dybde40Pct / 100 and ttOk and likvid and not pos40
 
 // ───── Historiske markører ───────────────────────────────────────────────────
 bool visVcpMerke = visHVcp and (vcpBrudd or (vcpSvak and visVcpUv))
@@ -491,8 +487,8 @@ statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float f
             s := 4
     s
 
-int vcpStatus = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, forlPct)
-int s40Status = statusKode(setup40, b40Bar, b40Piv, -1, na, over40Pct)
+int vcpStatus = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, overPct)
+int s40Status = statusKode(setup40, b40Bar, b40Piv, -1, na, overPct)
 
 // ───── Screener-kolonner (Pine Screener bruker de 10 første plottene) ─────────
 plot((vcpSetup ? 2 : 0) + (setup40 ? 1 : 0), "Setup (1=40D 2=VCP 3=begge)", display = display.data_window)
@@ -506,7 +502,7 @@ plot(tt, "Trend template (0–7)", display = display.data_window)
 plot(na(mot) ? na : (mot - close) / mot * 100, "40D % under motstand", display = display.data_window)
 plot(rvol, "RVol", display = display.data_window)
 plot(visSma ? sma50 : na, "SMA50", color = color.new(#787B86, 30), linewidth = 1)
-// Trend template-stripe: lys grønn = 6/7 (VCP-kravet i K1), grønn = 7/7.
+// Trend template-stripe: lys grønn = 6/7 (minstekravet i K2), grønn = 7/7.
 plotshape(visTT and tt >= 6, "Trend template ≥ 6", shape.square, location.bottom,
      color = tt == 7 ? color.new(#22AB94, 0) : color.new(#22AB94, 60), size = size.tiny, display = display.pane)
 

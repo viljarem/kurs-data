@@ -9,12 +9,21 @@ av det repoet. Det er disse "dagens verdier" kalibreringen sammenligner mot.
 # Pine-scriptene v1.0.0 bruker disse som standard. Ny tuning = nytt regelsett
 # (K2, ...) her, i VERSJONER.md og i begge Pine-filene samtidig.
 # ---------------------------------------------------------------------------
-REGELSETT = "K1"
+REGELSETT = "K2"   # gjeldende (2026-12-06). K1 beholdes for sammenligning.
 K1 = {
     "40D": {"lookback": 40, "volum_faktor": 3.0, "basedybde_maks": 0.20,
             "trend": "Close > SMA50 > SMA200", "maks_over_pivot": 0.03},
     "VCP": {"siste_kontraksjon_maks": 0.10, "tt_min": 6, "volum_faktor": 1.4},
     "felles": {"min_omsetning20": 500_000, "stopp_maks": 0.07, "exit": "close < SMA50"},
+}
+
+# Regelsett K2 – forenklet K1 (2026-12-06): samme trendkrav (TT >= 6) og samme
+# «ikke jag»-grense (3 %) for begge typer; VCP-kravet til første kontraksjon er fjernet.
+K2 = {
+    "40D": {"lookback": 40, "volum_faktor": 3.0, "basedybde_maks": 0.20},
+    "VCP": {"siste_kontraksjon_maks": 0.10, "volum_faktor": 1.4},
+    "felles": {"tt_min": 6, "maks_over_pivot": 0.03, "min_omsetning20": 500_000,
+               "stopp_maks": 0.07, "exit": "close < SMA50"},
 }
 
 # Utgangsverdier (Minervinis), det kalibreringen sammenligner mot:

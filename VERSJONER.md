@@ -20,12 +20,31 @@ bruke samme regelsett, ellers viser de ikke de samme signalene.
 
 | Del | Versjon | Regelsett | Dato | Git-tag |
 |---|---|---|---|---|
-| `tradingview/breakout_40d_vcp.pine` (graf) | **1.0.1** | K1 | 2026-12-05 | `pine-graf-v1.0.1` |
-| `tradingview/minervini_screener.pine` (Pine Screener) | **1.0.2** | K1 | 2026-12-05 | `pine-screener-v1.0.2` |
-| Regelsett / kalibrering | **K1** | – | 2026-12-05 | `regelsett-K1` |
+| `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.0** | K2 | 2026-12-06 | `pine-graf-v1.1.0` |
+| `tradingview/minervini_screener.pine` (Pine Screener) | **1.1.0** | K2 | 2026-12-06 | `pine-screener-v1.1.0` |
+| Regelsett / kalibrering | **K2** | – | 2026-12-06 | `regelsett-K2` |
 | `kursdata` (henting + kvalitet) | **1.1.0** | – | 2026-12-05 | `kursdata-v1.1.0` |
 
 ## Regelsett
+
+### K2 · 2026-12-06 (gjeldende)
+K1 forenklet etter test der hvert filter ble fjernet ett om gangen (kurs-data,
+utbyttejustert, 2017–2026). Færre innstillinger, samme eller bedre resultat.
+
+| Regel | K2 | Endring fra K1 |
+|---|---|---|
+| Trend (begge) | trend template ≥ 6/7 | 40D brukte Close > SMA50 > SMA200 |
+| Maks over pivot ved kjøp (begge) | 3 % | VCP hadde ingen grense (status «forlenget» ved 10 %) |
+| 40D volum | ≥ 3,0 × snitt 50 d | – |
+| 40D basedybde | ≤ 20 % | – |
+| VCP siste kontraksjon | ≤ 10 % | – |
+| VCP første kontraksjon | ingen grense | var ≤ 40 % (hadde ingen effekt) |
+| VCP volum | ≥ 1,4 × | – |
+| Stopp, exit, likviditet | som K1 | – |
+
+Resultat (kurs-data): 40D +0,63R på 249 handler (K1 +0,58R / 277),
+VCP +0,41R på 436 handler (K1 +0,31R / 574). K2 er valgt etter å ha sett på
+de samme dataene, så forbedringen er litt optimistisk; gevinsten er enklere regler.
 
 ### K1 · 2026-12-05
 Kalibrert på Oslo Børs 2017–2026, sjekket på nytt med kurs-data (utbyttejustert).
@@ -47,6 +66,12 @@ Resultat (kurs-data): 40D +0,58R på 277 handler, VCP +0,31R på 574 handler.
 Detaljer i `backtest/resultater/sammendrag.md`.
 
 ## Logg
+
+- **2026-12-06** · Regelsett K2. Pine graf 1.1.0 og Pine Screener 1.1.0:
+  40D-trendkravet er nå trend template ≥ 6/7 (som VCP), VCP-signal krever
+  close maks 3 % over pivot (som 40D) og status «forlenget» over 3 % for begge,
+  VCP-kravet til første kontraksjon er fjernet. Daglig rapport og backtest
+  (`parametre.py`, `kjor_kalibrering.py`) bruker K2.
 
 - **2026-12-05** · Pine graf 1.0.1: tersklene i K1 er låst som konstanter, så
   innstillingene bare gjelder visning (fra ~35 til 12 valg). Nytt: hver handel

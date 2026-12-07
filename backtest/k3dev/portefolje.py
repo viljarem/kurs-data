@@ -51,7 +51,7 @@ def k2_signaler(data):
 
 def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
          min_handel=3000, kost=.0015, min_kurt=0.0, kap0=50_000, start=None, slutt=None,
-         exit="sma50", kal="OSEBX.OL", pyramide=0.0, pyr_andel=0.5, maks_gap=None, dag3_pivot=False, tid_dag=0):
+         exit="sma50", kal="OSEBX.OL", pyramide=0.0, pyr_andel=0.5, maks_gap=None, dag3_pivot=False, tid_dag=0, fast_belop=None):
     start = START if start is None else pd.Timestamp(start)
     slutt = SLUTT if slutt is None else pd.Timestamp(slutt)
     datoer = data[kal].index
@@ -151,7 +151,7 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             c = data[t].at[dato, "Close"]
             stoppavst = max(1 - rad.stopp_ref / c, 0.0) if np.isfinite(rad.stopp_ref) else .07
             stoppavst = min(max(stoppavst, 0.01), .07)
-            onsket = min(float(getattr(rad, "risiko", risiko)) * ek / stoppavst, maks_andel * ek)
+            onsket = fast_belop if fast_belop else min(float(getattr(rad, "risiko", risiko)) * ek / stoppavst, maks_andel * ek)
             if ledige <= 0 or kont_fri < min_handel:
                 if not bytter: continue
                 kand = []

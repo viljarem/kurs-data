@@ -4,7 +4,7 @@
 # til dagens data er komplett. Tidene under dekker både sommer- og vintertid.
 #
 # Oslo: første forsøk ca. 17:40 norsk tid (børsen stenger 16:20). Mangler mer
-# enn 2 % av tickerne dagens bar (Yahoo henger etter), prøves det igjen ved
+# enn 5 % av tickerne dagens bar (Yahoo henger etter), prøves det igjen ved
 # neste tidspunkt, siste gang ca. 21:40/22:40.
 
 name: Daglig kursdata

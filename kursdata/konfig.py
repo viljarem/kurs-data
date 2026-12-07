@@ -77,7 +77,10 @@ BUNT = 40                  # tickere per Yahoo-kall
 # ofte etter for noen tickere rett etter børsslutt: 4. des 2026 manglet 8 %
 # kl. 17).
 MIN_DEKNING = 0.80
-MAL_DEKNING = 0.98
+# Justert 2026-12-07 fra 98 % til 95 %: første kveld lå dekningen på 97 % fra
+# 17:44 til 21:42 (de samme illikvide tickerne manglet hele kvelden), så
+# nye forsøk ga ingenting. Manglende barer fylles uansett inn neste dag.
+MAL_DEKNING = 0.95
 # "Bad tick": hopp på >= +50 % eller <= -33 % som reverserer til innenfor 10 % av
 # forrige close neste dag. Fanger f.eks. CRNA 27x (2023) og IDEX 3,9x (2024).
 SPIKE_OPP = 0.50

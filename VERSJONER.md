@@ -96,7 +96,7 @@ Detaljer i `backtest/resultater/sammendrag.md`.
 - **2026-12-07** · kursdata 1.1.1: dekning teller bare tickere som har handlet
   siste 5 dager (illikvide manglet bar og ga 97 %, så alle 5 kveldskjøringene
   gikk). Utbytte i utenlandsk valuta som vandrer med dagskursen, gir ikke lenger
-  ny skriving av månedsfila hver kjøring.
+  ny skriving av månedsfila hver kjøring. Komplett-grensen senket fra 98 % til 95 %.
 - **2026-12-05** · kursdata 1.1.0: retter Yahoo-feil med utbytte trukket fra
   Close dagen før ex-dato. Versjon skrives til `status.json`.
 - **2026-12-05** · kursdata 1.0.0: første daglige henting av Oslo Børs.

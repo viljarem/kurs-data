@@ -71,7 +71,7 @@ Hver kjøring:
 | OHLC | High/Low settes til maks/min av O, H, L, C. Manglende O/H/L fylles med Close | Yahoo leverer av og til High < Close |
 | Bad ticks | Endring ≥ +50 % eller ≤ −33 % som reverserer til innenfor 10 % neste dag, fjernes | Fanger feil som CRNA ×27 (2023) og IDEX ×3,9 (2024). 14 slike i 10 års Oslo-data |
 | Endret historikk | Avviker lagret Close > 0,5 % fra Yahoo på overlappende dager, hentes hele historikken på nytt | Splitter og spleiser justerer all historikk bakover |
-| Dekning | Andel tickere som handlet siste 5 dager og har bar i dag. Under 80 %: avbryt uten å skrive. Under 98 %: lagre, men prøv igjen senere | 2017–2026: median 100 %, 1-persentil 99,3 %. 4. des 2026 kl. 17 manglet 8 % hos Yahoo |
+| Dekning | Andel tickere som handlet siste 5 dager og har bar i dag. Under 80 %: avbryt uten å skrive. Under 95 %: lagre, men prøv igjen senere | 2017–2026: median 100 %, 1-persentil 99,3 %. 4. des 2026 kl. 17 manglet 8 % hos Yahoo |
 | Stille tickere | Aktive tickere uten bar på 5 handelsdager listes i status.json | Suspenderte og illikvide aksjer |
 
 Alt som fjernes eller rettes logges i `kvalitet_logg.csv`. Feiler en kjøring,

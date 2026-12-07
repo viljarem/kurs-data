@@ -95,7 +95,7 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             if n * o < min_handel or len(pos) >= maks_pos: continue
             v = n * o
             kont -= v + kurt(v)
-            pos[t] = dict(n=n, inn=o, stopp=stopp, hc=o, inn_dato=dato, sigdato=rad.dato, type=rad.type,
+            pos[t] = dict(n=n, inn=o, stopp=stopp, hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
                           kostbasis=v + kurt(v))
         planlagt_kjop = []
         # --- INTRADAG: stopp ---
@@ -115,9 +115,9 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
         for t, p in pos.items():
             if dato not in data[t].index: continue
             c_ = px(t, dato, "Close"); p["hc"] = max(p["hc"], c_)
-            if exit == "sma50" and c_ < px(t, dato, "SMA50"):
+            if p["ex"] == "sma50" and c_ < px(t, dato, "SMA50"):
                 planlagt_salg.setdefault(t, "close<SMA50")
-            if exit == "chand5" and c_ < p["hc"] - 5 * px(t, dato, "ATR14"):
+            if p["ex"].startswith("chand") and c_ < p["hc"] - float(p["ex"][5:]) * px(t, dato, "ATR14"):
                 planlagt_salg.setdefault(t, "chandelier")
         if k == len(datoer) - 1 or dato not in sig_dag: continue
         ledige = maks_pos - (len(pos) - len(planlagt_salg))

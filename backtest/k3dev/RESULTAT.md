@@ -77,3 +77,34 @@ til å holde porteføljen investert.
 
 **Forbehold:** P3-tersklene ble valgt etter å ha sett hele perioden; walk-forward-tallet (+1,17R) er
 det ærlige ut-av-utvalg-målet. Overlevelsesskjevhet, kost 0,3 %, åpning dagen etter signal som før.
+
+---
+# Runde 3 – kutte stopp-tap og jevnere portefølje (Oslo, 2026-12-07)
+
+Nye valg rundt P3 (`runde3.py`): close høyt i dagens spenn, OSEBX over SMA50/SMA200, maks ATR % (gap-risiko),
+maks dagsbevegelse på bruddagen, og exit-varianter (chandelier 4/5/6, mislykket brudd 3 d, break-even 2R,
+tidsstopp, stopp 5/10 %). Sektordata finnes ikke i kurs-data.
+
+**Walk-forward 2020–26:** +1,27–1,30R per handel utenfor utvalg (runde 2: +1,17R). Liten forbedring.
+
+**Per handel (hele perioden, P3 = +0,99R, 43 % vinn):**
+- Hjelper litt: close i øvre 25 % av dagens spenn (+1,08R), bruddag ≤ 4 % (+1,16R, 46 % vinn).
+- Hjelper ikke: indeksfilter (OSEBX > SMA50/200), maks ATR %.
+- Gjør det verre: tidlig «mislykket brudd»-exit (+0,74R), break-even ved 2R (+0,87R), strammere stopp 5 % (+0,85R),
+  chandelier 4 (+0,73R). Stopp-tapene er prisen for de store vinnerne; å kutte dem kutter også vinnerne.
+- Filtrene gir færre signaler og **dårligere portefølje** (P5/P6 20–21 %/år mot P3 30,6 %).
+
+**Portefølje – K2 + P3 sammen er klart best** (K2-signaler med SMA50-exit, P3-signaler med chandelier 5,
+maks 5 pos., 1,25 % risiko, uten bytter):
+| Oslo 2018–26 | CAGR | Maks DD | Positive år |
+|---|---|---|---|
+| OSEBX | 11,5 % | −33 % | 6/9 |
+| K2 | 18,9 % | −20 % | 9/9 |
+| P3 | 30,6 % | −19 % | 8/9 |
+| **K2 + P3** | **32–33 %** | **−17 til −20 %** | **9/9** |
+
+Robust på tvers av rekkefølge (P3 eller K2 først), 5 eller 6 posisjoner, med/uten bytter: 31,6–34,8 %/år.
+Med P3 først: slår K2 alene 7 av 9 år (ikke 2023, 2024). År (P3 først, uten bytter):
+2018 +10, 2019 +33, 2020 +19, 2021 +36, 2022 +74, 2023 +26, 2024 +61, 2025 +24, 2026 +27 %.
+
+**Forbehold:** P3 ble valgt med hele perioden kjent; kombinasjonen er ikke walk-forward-testet på porteføljenivå.

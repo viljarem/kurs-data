@@ -146,3 +146,33 @@ Kontroll Stockholm 2018–26 (fast regel, ingen tuning der): P3 alene +0,46R/han
 Squeeze-bruddet (P3) er fortsatt den eneste nye ideen med ekte edge. K2 + P3 (ærlig walk-forward 26,4 %/år, DD −19 %)
 er beste kandidat. Videre markant forbedring krever trolig nye data (kvartalstall/resultatdatoer, intradag, sektor)
 eller et større univers; Oslo har ~270 aksjer og gir få gode signaler.
+
+---
+# Runde 5 – store vinnere, exit, sektor, Stockbee (Oslo, 2026-12-07)
+
+**HUNT og CRNA før bruddene:** begge hadde en «tenning» (CRNA +115 % på 25× volum i okt. 2025, HUNT 3–4× volum
+i sept. 2025), så 2–4 mnd konsolidering med tørt volum (0,2–0,6× snitt) og fallende ATR, deretter brudd med RS 97–99.
+K2 og P3 tok ingen av dem: P3 krever RS ≤ 90, K2-40D krever 3× volum og maks 3 % over pivot (HUNTs brudd i feb. 2026
+skjedde på 0,3–0,9× volum).
+
+**Gir mønsteret for mye støy?** Ja. Alle 40d-brudd med TT ≥ 5 (chandelier 5):
+| RS ved brudd | n | Snitt R | Vinn | Andel som dobler seg innen 6 mnd |
+|---|---|---|---|---|
+| ≤ 70 | 1291 | +0,98 | 49 % | 1,1 % |
+| 80–90 | 1583 | +0,41 | 32 % | 1,7 % |
+| 95–100 | 714 | +0,06 | 22 % | 5,9 % |
+RS 95–100 gir 5× større sjanse for en dobling, men så mange bom at snittet er ≈ 0R. Brudd etter en «tenning»
+(volum ≥ 5–10×, +8–15 %) er SVAKERE enn uten (+0,35R mot +0,55R). Hindsight: vinnerne ser like ut som mange tapere før de går.
+
+**Exit (`runde5_exit.py`):** bred chandelier (5–8 × ATR) slår SMA50 per handel i alle sett, både 2017–22 og 2023–26
+(K2: +0,50R → +0,9–1,2R). «chand6, strammes til 3 ATR etter +5R» er mest robust (P3: verste år +0,37R).
+Men i porteføljen (`runde5_exit_portefolje.py`) gir dagens kombinasjon (K2 m/SMA50, P3 m/chand5) fortsatt best:
+33,3 %/år. Bredere exit binder kapitalen lenger, så færre handler: K2+P3 begge chand6>3@5 26 %, begge chand8 22 %.
+K2 ALENE blir bedre med ny exit (18,9 → 22,0 %/år, samme DD).
+
+**Sektor (`sektor.py`, `sektor_bredde.py`):** sektorer laget fra kurskorrelasjon (laks, olje, bank, shipping, offshore …,
+ny inndeling hvert år uten framtidsdata). Verken sterk sektormomentum eller «mange i gruppen bryter ut» gir bedre brudd;
+sterk sektor var svakest 2017–22. Ingen edge.
+
+**Stockbee momentum burst** (+4 % på økende volum etter rolig dag, hold 3–5 dager): −0,1R per handel, 2 av 10 år positive.
+Ingen edge i Oslo etter kost.

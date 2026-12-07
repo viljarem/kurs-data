@@ -96,7 +96,7 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             if n * o < min_handel or len(pos) >= maks_pos: continue
             v = n * o
             kont -= v + kurt(v)
-            pos[t] = dict(n=n, inn=o, stopp=stopp, hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
+            pos[t] = dict(n=n, inn=o, stopp=stopp, stopp0=stopp, hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
                           kostbasis=v + kurt(v))
         planlagt_kjop = []
         for t in list(planlagt_pyr):   # pyramidering: legg til på åpning, stopp for hele posisjonen til inngang
@@ -128,7 +128,12 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
                 planlagt_pyr[t] = int(pyr_andel * p["n"])
             if p["ex"] == "sma50" and c_ < px(t, dato, "SMA50"):
                 planlagt_salg.setdefault(t, "close<SMA50")
-            if p["ex"].startswith("chand") and c_ < p["hc"] - float(p["ex"][5:]) * px(t, dato, "ATR14"):
+            if p["ex"].startswith("chand"):   # "chand5" eller "chand6>3@5" (6 ATR, 3 ATR etter +5R)
+                spec = p["ex"][5:]; mult = float(spec.split(">")[0])
+                if ">" in spec:
+                    m2, rr = spec.split(">")[1].split("@")
+                    if p["hc"] >= p["inn"] + float(rr) * (p["inn"] - p["stopp0"]): mult = float(m2)
+            if p["ex"].startswith("chand") and c_ < p["hc"] - mult * px(t, dato, "ATR14"):
                 planlagt_salg.setdefault(t, "chandelier")
         if k == len(datoer) - 1 or dato not in sig_dag: continue
         ledige = maks_pos - (len(pos) - len(planlagt_salg))

@@ -176,3 +176,26 @@ sterk sektor var svakest 2017–22. Ingen edge.
 
 **Stockbee momentum burst** (+4 % på økende volum etter rolig dag, hold 3–5 dager): −0,1R per handel, 2 av 10 år positive.
 Ingen edge i Oslo etter kost.
+
+---
+# K2-vinnere: hva har de til felles? (2026-12-07, `k2_vinnere.py`, `k2_spisset.py`)
+
+Alle K2-handler i Oslo, delt i solide vinnere (≥ 2R), middels og tapere (≤ −0,5R). Kjennetegn ved signalet
+(17 egenskaper) ble funnet på 2023–26 (70 vinnere av 381) og sjekket på 2017–22.
+
+**De fleste kjennetegnene snur mellom periodene.** I 2023–26 hadde 40D-vinnerne høyere volum, høyere RS,
+dypere base, mer avstand til SMA50 og sterkere 3 mnd mot OSEBX. I 2017–22 var det motsatt. Det er markedsregime, ikke en regel.
+
+**Fire kjennetegn var like i begge periodene:**
+- 40D: pivot nær 52-ukers topp (≥ 96 %) – brudd under gir ~0R.
+- Begge: opp/ned-volum siste 50 d > 1,5 (mye volum på oppdager FØR bruddet) er svakest – aksjen er allerede «kjøpt opp».
+- VCP: brudd på > 3× volum er svakest (klimaks heller enn start).
+- 40D: rolig bruddag og mindre aksjer var bedre (ikke brukt, svakere forklaring).
+
+**K2 med de tre første som filter («spisset»):**
+| Oslo | n | Snitt R | 2017–22 | 2023–26 | Vinn | Positive år | Portefølje 2018–26 |
+|---|---|---|---|---|---|---|---|
+| K2 | 580 | +0,50 | +0,23 | +0,70 | 41 % | 9/10 | 18,9 %/år, DD −20 % |
+| K2 spisset | 375 | +0,72 | +0,41 | +0,95 | 46 % | 10/10 | 20,1 %/år, DD −16 % |
+Stockholm-kontroll: ingen endring per handel (+0,12R mot +0,11R), litt mindre fall (−34 % mot −47 %).
+Forbehold: filtrene er valgt fordi de holdt i begge periodene, så det finnes ingen ren holdout. Liten, men jevn forbedring.

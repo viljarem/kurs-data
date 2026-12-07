@@ -127,17 +127,37 @@ def overlapp_avvik(gammel: pd.DataFrame, ny: pd.DataFrame) -> dict[str, float]:
     return store.groupby("Ticker")["avvik"].max().round(4).to_dict()
 
 
+def stabiliser_utbytte(gammel: pd.DataFrame, ny: pd.DataFrame, toleranse: float = 0.05) -> pd.DataFrame:
+    """Beholder lagret utbyttebeløp når Yahoo bare gir et litt annet tall.
+
+    Utbytte i utenlandsk valuta regnes om til NOK med dagskurs hver gang det
+    hentes, så beløpet vandrer litt fra kjøring til kjøring (7. des 2026: 5 rader
+    i november endret seg i hver kjøring). Uten dette skrives månedsfila på nytt
+    hver gang. Avvik under `toleranse` regnes som samme utbytte.
+    """
+    if gammel.empty or ny.empty:
+        return ny
+    g = gammel.loc[gammel["Dividends"] > 0, ["Ticker", "Date", "Dividends"]]
+    m = ny.merge(g, on=["Ticker", "Date"], how="left", suffixes=("", "_g"))
+    behold = (m["Dividends_g"] > 0) & (m["Dividends"] > 0) & \
+             ((m["Dividends"] / m["Dividends_g"] - 1).abs() < toleranse)
+    ny = ny.copy()
+    ny.loc[behold.to_numpy(), "Dividends"] = m.loc[behold, "Dividends_g"].to_numpy()
+    return ny
+
+
 def dekning(df: pd.DataFrame, dato: pd.Timestamp, tickere: list[str] | None = None) -> tuple[float, list[str]]:
     """Andel "levende" tickere som har bar på `dato`, + lista over de som mangler.
 
-    Levende = hadde minst én bar de 5 foregående handelsdagene. Illikvide
-    tickere som ikke har handlet på en uke teller altså ikke med.
+    Levende = hadde minst én bar MED OMSETNING (volum > 0) de 5 foregående
+    handelsdagene. Illikvide tickere som ikke har handlet på en uke teller ikke
+    med: for dem lager Yahoo ofte ikke dagens bar før dagen etter.
     Historisk (2017–2026) er dette 99–100 % på vanlige dager.
     """
     if tickere is not None:
         df = df[df["Ticker"].isin(set(tickere))]
     dager = np.sort(df.loc[df["Date"] < dato, "Date"].unique())[-5:]
-    levende = set(df.loc[df["Date"].isin(dager), "Ticker"])
+    levende = set(df.loc[df["Date"].isin(dager) & (df["Volume"] > 0), "Ticker"])
     if not levende:
         return 1.0, []
     har = set(df.loc[df["Date"] == dato, "Ticker"])

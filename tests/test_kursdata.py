@@ -193,3 +193,18 @@ def test_close_dagen_for_ex_dato_rettes():
     ut, h = kvalitet.grunnrens(df, pd.Timestamp("2024-04-17 18:00"))
     assert ut["Close"].tolist() == pytest.approx([170.0, 169.94069, 148.0])
     assert [x["type"] for x in h] == ["utbytte_close_rettet"]
+
+
+def test_utbytte_som_vandrer_med_valuta_beholdes():
+    g = lag_serie("A", n=5); g.loc[2, "Dividends"] = 1.00
+    n = g.copy(); n.loc[2, "Dividends"] = 1.01
+    assert kvalitet.stabiliser_utbytte(g, n).loc[2, "Dividends"] == 1.00
+    n.loc[2, "Dividends"] = 2.0                     # reell endring beholdes
+    assert kvalitet.stabiliser_utbytte(g, n).loc[2, "Dividends"] == 2.0
+
+
+def test_dekning_ser_bort_fra_tickere_uten_omsetning():
+    a = lag_serie("A", n=10); b = lag_serie("B", n=10); b["Volume"] = 0.0
+    df = pd.concat([a, b.iloc[:-1]])                # B mangler siste bar, men har ikke handlet
+    dekn, mangler = kvalitet.dekning(df, a["Date"].max())
+    assert dekn == 1.0 and mangler == []

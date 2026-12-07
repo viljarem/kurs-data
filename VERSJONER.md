@@ -23,7 +23,7 @@ bruke samme regelsett, ellers viser de ikke de samme signalene.
 | `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.0** | K2 | 2026-12-06 | `pine-graf-v1.1.0` |
 | `tradingview/minervini_screener.pine` (Pine Screener) | **1.1.0** | K2 | 2026-12-06 | `pine-screener-v1.1.0` |
 | Regelsett / kalibrering | **K2** | – | 2026-12-06 | `regelsett-K2` |
-| `kursdata` (henting + kvalitet) | **1.1.0** | – | 2026-12-05 | `kursdata-v1.1.0` |
+| `kursdata` (henting + kvalitet) | **1.1.1** | – | 2026-12-07 | `kursdata-v1.1.1` |
 
 ## Regelsett
 
@@ -93,6 +93,10 @@ Detaljer i `backtest/resultater/sammendrag.md`.
 
 - **2026-12-05** · Pine graf 1.0.0, Pine Screener 1.0.0, regelsett K1: første
   versjoner i repoet (fra prosjektmappa, verifisert mot Python).
+- **2026-12-07** · kursdata 1.1.1: dekning teller bare tickere som har handlet
+  siste 5 dager (illikvide manglet bar og ga 97 %, så alle 5 kveldskjøringene
+  gikk). Utbytte i utenlandsk valuta som vandrer med dagskursen, gir ikke lenger
+  ny skriving av månedsfila hver kjøring.
 - **2026-12-05** · kursdata 1.1.0: retter Yahoo-feil med utbytte trukket fra
   Close dagen før ex-dato. Versjon skrives til `status.json`.
 - **2026-12-05** · kursdata 1.0.0: første daglige henting av Oslo Børs.

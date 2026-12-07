@@ -85,6 +85,8 @@ def kjor(bors: konfig.Bors, full: list[str] | None = None, uten_univers: bool = 
     for t in mangler:
         hendelser.append({"ticker": t, "dato": dag, "type": "ingen_data_yahoo", "detalj": ""})
 
+    ny_kort = kvalitet.stabiliser_utbytte(gammel, ny_kort)
+
     # Flett: tickere som hentes fullt erstatter all gammel historikk
     if ny_kort.empty and ny_full.empty:
         raise SystemExit("FEIL: Yahoo returnerte ingen data i det hele tatt – avbryter uten å skrive.")

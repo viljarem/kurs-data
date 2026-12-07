@@ -57,7 +57,21 @@ OSLO = Bors(
     benchmark="OSEBX.OL",
 )
 
-BORSER = {b.kode: b for b in [OSLO]}
+STOCKHOLM = Bors(
+    kode="stockholm",
+    navn="Nasdaq Stockholm",
+    tidssone="Europe/Stockholm",
+    # Handel stenger 17:30, sluttauksjon ferdig ~17:35.
+    stenger="17:50",
+    kjor_fra="18:15",
+    tickerkilde="nasdaq_nordic",
+    # Hovedlista + First North Sweden, kun aksjer handlet i SEK. Yahoo-suffiks .ST
+    kilde_parametre={"marked": "STO", "suffiks": ".ST",
+                     "kategorier": {"MAIN_MARKET": "XSTO", "FIRST_NORTH": "FNSE"}},
+    benchmark="^OMXSPI",
+)
+
+BORSER = {b.kode: b for b in [OSLO, STOCKHOLM]}
 
 # ---------------------------------------------------------------------------
 # Henting

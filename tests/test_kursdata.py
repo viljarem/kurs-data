@@ -193,3 +193,16 @@ def test_close_dagen_for_ex_dato_rettes():
     ut, h = kvalitet.grunnrens(df, pd.Timestamp("2024-04-17 18:00"))
     assert ut["Close"].tolist() == pytest.approx([170.0, 169.94069, 148.0])
     assert [x["type"] for x in h] == ["utbytte_close_rettet"]
+
+
+def test_nasdaq_nordic_parsing():
+    svar = {"data": {"instrumentListing": {"rows": [
+        {"symbol": "VOLV B", "fullName": "Volvo, AB ser. B", "isin": "SE0000115446", "currency": "SEK"},
+        {"symbol": "ABB", "fullName": "ABB Ltd", "isin": "CH0012221716", "currency": "SEK"},
+        {"symbol": "SBB D", "fullName": "SBB D", "isin": "SE0", "currency": "SEK"},
+        {"symbol": "XYZ PREF", "fullName": "Pref", "isin": "SE1", "currency": "SEK"},
+        {"symbol": "EURO", "fullName": "Euro-aksje", "isin": "SE2", "currency": "EUR"},
+    ]}}}
+    df = univers.parse_nasdaq_nordic(svar, "XSTO", ".ST")
+    assert list(df["ticker"]) == ["VOLV-B.ST", "ABB.ST", "SBB-D.ST"]
+    assert (df["marked"] == "XSTO").all()

@@ -14,6 +14,7 @@ Hvis Euronext ikke svarer, brukes registeret som det er (ingen endring).
 from __future__ import annotations
 
 import io
+import re
 import time
 
 import pandas as pd
@@ -89,8 +90,92 @@ def hent_fra_euronext(mics: dict[str, str]) -> pd.DataFrame:
     return alle.drop_duplicates("ticker").reset_index(drop=True)
 
 
+_NASDAQ_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Origin": "https://www.nasdaq.com",
+    "Referer": "https://www.nasdaq.com/european-market-activity/shares",
+}
+# Rettigheter, preferanseaksjer, BTA/TO o.l. er ikke vanlige aksjer for oss
+_NASDAQ_HOPP = re.compile(r"(\bPREF\b|\bBTA\b|\bBTU\b|\bTO\d*\b|\bTR\b|\bUR\b|\bSDB\b)")
+
+
+def _finn_rader(obj):
+    """Finner første liste av dicter med 'symbol' i et vilkårlig JSON-svar."""
+    if isinstance(obj, list):
+        if obj and isinstance(obj[0], dict) and "symbol" in obj[0]:
+            return obj
+        for x in obj:
+            r = _finn_rader(x)
+            if r:
+                return r
+    elif isinstance(obj, dict):
+        for x in obj.values():
+            r = _finn_rader(x)
+            if r:
+                return r
+    return []
+
+
+def nasdaq_til_yahoo(symbol: str, suffiks: str) -> str:
+    """'VOLV B' -> 'VOLV-B.ST', 'ABB' -> 'ABB.ST' (Yahoo bruker bindestrek for klasse)."""
+    return re.sub(r"[\s.]+", "-", symbol.strip().upper()) + suffiks
+
+
+def parse_nasdaq_nordic(svar: dict, marked: str, suffiks: str,
+                        valuta: str | None = "SEK") -> pd.DataFrame:
+    rader = _finn_rader(svar)
+    df = pd.DataFrame(rader)
+    if df.empty:
+        return pd.DataFrame(columns=["ticker", "navn", "isin", "marked"])
+    if valuta and "currency" in df:
+        df = df[df["currency"].astype(str).str.upper() == valuta]
+    sym = df["symbol"].astype(str).str.strip()
+    df = df[sym.ne("") & ~sym.str.upper().str.contains(_NASDAQ_HOPP)]
+    ut = pd.DataFrame({
+        "ticker": df["symbol"].map(lambda s: nasdaq_til_yahoo(s, suffiks)),
+        "navn": df.get("fullName", df.get("name", "")).astype(str).str.strip(),
+        "isin": df.get("isin", "").astype(str).str.strip(),
+        "marked": marked,
+    })
+    return ut.drop_duplicates("ticker").reset_index(drop=True)
+
+
+def hent_fra_nasdaq_nordic(marked: str, kategorier: dict[str, str], suffiks: str,
+                           valuta: str | None = "SEK") -> pd.DataFrame:
+    """Henter aksjelister fra Nasdaq Nordic (api.nasdaq.com) for ett land/marked.
+
+    kategorier: Nasdaq-kategori -> markedskode i registeret, f.eks.
+    {"MAIN_MARKET": "XSTO", "FIRST_NORTH": "FNSE"}. Tom hvis ALT feiler.
+    """
+    from curl_cffi import requests
+
+    deler = []
+    for kat, kode in kategorier.items():
+        url = ("https://api.nasdaq.com/api/nordic/screener/shares"
+               f"?category={kat}&tableonly=false&market={marked}")
+        for forsok in range(3):
+            try:
+                r = requests.get(url, headers=_NASDAQ_HEADERS, impersonate="chrome", timeout=30)
+                r.raise_for_status()
+                df = parse_nasdaq_nordic(r.json(), kode, suffiks, valuta)
+                print(f"   Nasdaq {marked} {kat}: {len(df)} tickere")
+                if df.empty:
+                    print(f"   (svar starter: {r.text[:400]!r})")
+                    raise ValueError("ingen rader")
+                deler.append(df)
+                break
+            except Exception as feil:  # noqa: BLE001
+                print(f"   Nasdaq {marked} {kat} feilet ({feil}), forsøk {forsok + 1}/3")
+                time.sleep(3 * (forsok + 1))
+    if not deler:
+        return pd.DataFrame(columns=["ticker", "navn", "isin", "marked"])
+    alle = pd.concat(deler, ignore_index=True)
+    return alle.drop_duplicates("ticker").reset_index(drop=True)
+
+
 # Tickerkilder per børs. Ny børs med annen kilde: legg til en funksjon her.
-KILDER = {"euronext": hent_fra_euronext}
+KILDER = {"euronext": hent_fra_euronext, "nasdaq_nordic": hent_fra_nasdaq_nordic}
 
 
 def hent_ferske(bors: konfig.Bors) -> pd.DataFrame:
@@ -125,7 +210,8 @@ def oppdater_register(register: pd.DataFrame, ferske: pd.DataFrame,
     kilder = []
     if not ferske.empty:
         f = ferske.copy()
-        f["kilde"] = "euronext"
+        if "kilde" not in f:
+            f["kilde"] = "euronext"
         kilder.append(f)
     if ekstra:
         kilder.append(pd.DataFrame({"ticker": ekstra, "navn": "", "isin": "",

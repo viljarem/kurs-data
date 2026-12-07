@@ -1,0 +1,2 @@
+# Egne ekstra tickere for Stockholm (Yahoo-format, .ST).
+^OMX   # OMXS30, referanse

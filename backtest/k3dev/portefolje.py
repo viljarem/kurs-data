@@ -51,7 +51,7 @@ def k2_signaler(data):
 
 def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
          min_handel=3000, kost=.0015, min_kurt=0.0, kap0=50_000, start=None, slutt=None,
-         exit="sma50", kal="OSEBX.OL"):
+         exit="sma50", kal="OSEBX.OL", pyramide=0.0, pyr_andel=0.5):
     start = START if start is None else pd.Timestamp(start)
     slutt = SLUTT if slutt is None else pd.Timestamp(slutt)
     datoer = data[kal].index
@@ -77,6 +77,7 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
                             dager=int((data[t].index.get_loc(dato) - data[t].index.get_loc(p["inn_dato"])))))
     planlagt_salg = {}   # t -> grunn (selg på åpning neste dag)
     planlagt_kjop = []   # (rad, n)
+    planlagt_pyr = {}
     for k, dato in enumerate(datoer):
         # --- ÅPNING: planlagte salg, så kjøp ---
         for t, grunn in list(planlagt_salg.items()):
@@ -98,6 +99,14 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             pos[t] = dict(n=n, inn=o, stopp=stopp, hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
                           kostbasis=v + kurt(v))
         planlagt_kjop = []
+        for t in list(planlagt_pyr):   # pyramidering: legg til på åpning, stopp for hele posisjonen til inngang
+            if t in pos and dato in data[t].index:
+                o = px(t, dato, "Open"); p = pos[t]
+                n = min(planlagt_pyr[t], int((kont - 50) / (o * (1 + kost))))
+                if np.isfinite(o) and o > p["inn"] and n * o >= min_handel:
+                    v = n * o; kont -= v + kurt(v)
+                    p["n"] += n; p["kostbasis"] += v + kurt(v); p["stopp"] = max(p["stopp"], p["inn"]); p["lagt"] = True
+        planlagt_pyr = {}
         # --- INTRADAG: stopp ---
         for t in list(pos):
             p = pos[t]
@@ -115,6 +124,8 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
         for t, p in pos.items():
             if dato not in data[t].index: continue
             c_ = px(t, dato, "Close"); p["hc"] = max(p["hc"], c_)
+            if pyramide > 0 and not p.get("lagt") and t not in planlagt_salg and c_ >= p["inn"] + pyramide * (p["inn"] - p["stopp"]):
+                planlagt_pyr[t] = int(pyr_andel * p["n"])
             if p["ex"] == "sma50" and c_ < px(t, dato, "SMA50"):
                 planlagt_salg.setdefault(t, "close<SMA50")
             if p["ex"].startswith("chand") and c_ < p["hc"] - float(p["ex"][5:]) * px(t, dato, "ATR14"):
@@ -129,7 +140,7 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             c = data[t].at[dato, "Close"]
             stoppavst = max(1 - rad.stopp_ref / c, 0.0) if np.isfinite(rad.stopp_ref) else .07
             stoppavst = min(max(stoppavst, 0.01), .07)
-            onsket = min(risiko * ek / stoppavst, maks_andel * ek)
+            onsket = min(float(getattr(rad, "risiko", risiko)) * ek / stoppavst, maks_andel * ek)
             if ledige <= 0 or kont_fri < min_handel:
                 if not bytter: continue
                 kand = []

@@ -130,3 +130,19 @@ Med P3 først: slår K2 alene 7 av 9 år (ikke 2023, 2024). År (P3 først, uten
 
 Kontroll Stockholm 2018–26 (fast regel, ingen tuning der): P3 alene +0,46R/handel (K2 +0,11R), portefølje
 9,6 %/år DD −31 % (OMXSPI 8,5 %/−35 %). K2 + P3: 8,1 %/år DD −48 % – K2-signalene drar ned i Sverige.
+
+---
+# Runde 4 – helt nye ideer (Oslo, 2026-12-07). Konklusjon: ingen er markant bedre.
+
+| Idé | Resultat |
+|---|---|
+| Gap opp med volum (`nye_typer.py`) | −0,2 til +0,2R per handel. Ingen edge. |
+| Power play (+50 % på 50 d, stramt flagg) | ~0R, få signaler, svak 2023–. Ingen edge. |
+| Pullback til EMA21 i sterk trend (TT=7) | +0,27–0,32R (chandelier 5), stabilt, men tredjedel av P3 (+0,95R). |
+| Momentum-rotasjon, 150 varianter (`rotasjon.py`) | Beste i ettertid 44 %/år, men DD −40 til −60 %. Walk-forward 2020–26: 18–28 %/år, og **−2,5 %/år uten 2026** (ett år med HUNT +1900 %). Forkastet. |
+| Pyramidering i K2+P3 (`runde4_pyramide.py`) | 23–32 %/år mot 33 % uten, større DD. Forkastet. |
+| Større risiko på P3 enn K2 (`runde4_storrelse.py`) | 35–40 %/år, men DD −22 til −26 % – samme risikojusterte resultat, bare mer gir. |
+
+Squeeze-bruddet (P3) er fortsatt den eneste nye ideen med ekte edge. K2 + P3 (ærlig walk-forward 26,4 %/år, DD −19 %)
+er beste kandidat. Videre markant forbedring krever trolig nye data (kvartalstall/resultatdatoer, intradag, sektor)
+eller et større univers; Oslo har ~270 aksjer og gir få gode signaler.

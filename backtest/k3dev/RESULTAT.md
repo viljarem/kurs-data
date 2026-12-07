@@ -199,3 +199,28 @@ dypere base, mer avstand til SMA50 og sterkere 3 mnd mot OSEBX. I 2017–22 var 
 | K2 spisset | 375 | +0,72 | +0,41 | +0,95 | 46 % | 10/10 | 20,1 %/år, DD −16 % |
 Stockholm-kontroll: ingen endring per handel (+0,12R mot +0,11R), litt mindre fall (−34 % mot −47 %).
 Forbehold: filtrene er valgt fordi de holdt i begge periodene, så det finnes ingen ren holdout. Liten, men jevn forbedring.
+
+---
+# Nye kjennetegn for K2-vinnere (2026-12-07, `k2_vinnere2.py`, `k2_vinnere2_portefolje.py`)
+
+**Stage / trendalder:** sene trender er svakere i begge perioder. SMA200 har steget > ~390 d: 40D +0,07R / −0,13R,
+VCP +0,54R / −0,62R (2023–26 / 2017–22). VCP fra 4. base eller senere: +0,39R / −0,25R. Base-nummer for 40D: ikke stabilt.
+**Volumtørke 5–10 d før brudd:** IKKE stabilt for 40D (snur mellom periodene). For VCP er det motsatt av teorien:
+høyt volum siste 5 d før brudd var best i begge perioder.
+**Gap ved kjøp:** åpning under signaldagens close var best i begge perioder (40D +1,24R / +1,41R); gap > +1 % svakest.
+**Etter kjøp:** sterkest skille av alt. Close under pivot dag 3: −0,19R / −0,44R (40D), −0,27R / −0,58R (VCP).
+Over pivot dag 3: +0,89R / +1,08R og +1,08R / +0,33R.
+
+**Som regler i porteføljen (Oslo 2018–26, CAGR / maks DD):**
+| Regel | 2018–22 | 2023–26 | 2018–26 |
+|---|---|---|---|
+| K2 | 18,4 % | 20,4 % | 18,9 % / −20 % |
+| Ikke sen trend (SMA200 opp ≤ 390 d) | 17,1 % | 18,0 % | 17,6 % / **−15 %** |
+| Ikke kjøp ved gap > +1 % | 13,7 % | 26,6 % | 18,9 % / −17 % |
+| Selg dag 3 hvis close < pivot | 15,5 % | 13,2 % | 14,1 % / −21 % |
+| Selg dag 5 hvis close < inngang | 13,8 % | 21,3 % | 16,8 % / −21 % |
+| Alle tre (trend, gap, dag 3) | 13,3 % | 24,1 % | 18,0 % / −14 % |
+
+Konklusjon: tidlig salg ved svak start gjør det VERRE, selv om tapene ofte ser slik ut. En del av de svake startene
+blir store vinnere senere, og stoppen på 7 % gjør allerede jobben. Sen-trend-filteret senker fallet (−15 % mot −20 %) for
+litt lavere avkastning. Ingen av reglene gir en klar forbedring.

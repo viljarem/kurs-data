@@ -51,7 +51,7 @@ def k2_signaler(data):
 
 def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
          min_handel=3000, kost=.0015, min_kurt=0.0, kap0=50_000, start=None, slutt=None,
-         exit="sma50", kal="OSEBX.OL", pyramide=0.0, pyr_andel=0.5):
+         exit="sma50", kal="OSEBX.OL", pyramide=0.0, pyr_andel=0.5, maks_gap=None, dag3_pivot=False, tid_dag=0):
     start = START if start is None else pd.Timestamp(start)
     slutt = SLUTT if slutt is None else pd.Timestamp(slutt)
     datoer = data[kal].index
@@ -90,13 +90,14 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
             t = rad.ticker
             o = px(t, dato, "Open")
             if not np.isfinite(o) or t in pos: continue
+            if maks_gap is not None and o > data[t].at[rad.dato, "Close"] * (1 + maks_gap): continue
             stopp = max(rad.stopp_ref, o * .93)
             if o <= stopp: continue
             n = min(n, int((kont - 50) / (o * (1 + kost))))
             if n * o < min_handel or len(pos) >= maks_pos: continue
             v = n * o
             kont -= v + kurt(v)
-            pos[t] = dict(n=n, inn=o, stopp=stopp, stopp0=stopp, hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
+            pos[t] = dict(n=n, inn=o, stopp=stopp, stopp0=stopp, piv=float(rad.pivot), hc=o, ex=getattr(rad, "exit", exit), inn_dato=dato, sigdato=rad.dato, type=rad.type,
                           kostbasis=v + kurt(v))
         planlagt_kjop = []
         for t in list(planlagt_pyr):   # pyramidering: legg til på åpning, stopp for hele posisjonen til inngang
@@ -124,6 +125,11 @@ def kjor(data, sig, bytter=True, maks_pos=5, risiko=.0125, maks_andel=.25,
         for t, p in pos.items():
             if dato not in data[t].index: continue
             c_ = px(t, dato, "Close"); p["hc"] = max(p["hc"], c_)
+            dg = data[t].index.get_loc(dato) - data[t].index.get_loc(p["inn_dato"])
+            if dag3_pivot and dg == 2 and c_ < p["piv"]:
+                planlagt_salg.setdefault(t, "dag3<pivot")
+            if tid_dag and dg == tid_dag - 1 and c_ < p["inn"]:
+                planlagt_salg.setdefault(t, f"dag{tid_dag}<inn")
             if pyramide > 0 and not p.get("lagt") and t not in planlagt_salg and c_ >= p["inn"] + pyramide * (p["inn"] - p["stopp"]):
                 planlagt_pyr[t] = int(pyr_andel * p["n"])
             if p["ex"] == "sma50" and c_ < px(t, dato, "SMA50"):

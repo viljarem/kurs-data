@@ -41,3 +41,39 @@ C2 er bare investert ~55 % av tiden (K2 ~75–85 %), så avkastning per krone i 
 1. Squeeze som kjerne i K3: test høyere risiko per handel (færre signaler, mer ledig kapital).
 2. Fremtidstest: logg squeeze-signaler i den daglige rapporten fra nå av (ren ut-av-utvalg-test).
 3. Følge opp: RS > 90 og > 15 % over SMA50 er svakeste brudd i Oslo IS.
+
+---
+# Runde 2 – kun Oslo (Viljar 2026-12-07: Oslo er primærmarkedet, Stockholm droppes)
+
+Søk: 4 brudd-typer (40d n=20/40/60, VCP) × volum × TT × close-posisjon × ATR-ratio × maks over pivot ×
+avstand til SMA50 × RS-tak × basedybde × 8 exits ≈ 61 000 kombinasjoner (`optimaliser.py`).
+Walk-forward: velg på år < Y, mål på år Y, 2020–2026.
+
+**Walk-forward (ærlig tall):** beste kombinasjon valgt kun på tidligere år ga **+1,17R per handel
+utenfor utvalg 2020–26** (146 handler, positiv alle 7 år). K2 samme år: +0,56R.
+Valget var nesten likt hvert år: 40d n=40, ATR10/ATR50 ≤ 0,8, TT ≥ 5, RS ≤ 90, chandelier 5×ATR.
+
+## K3-dev kandidat (P3)
+| Regel | K3-dev P3 | K2 40D |
+|---|---|---|
+| Brudd | close over høyeste high siste 40 dager | samme |
+| Squeeze | ATR10/ATR50 ≤ 0,90 dagen før | – |
+| Volum | ≥ 1,4 × snitt 50 d | ≥ 3,0 × |
+| Trend | TT ≥ 5 | TT ≥ 6 |
+| Ikke strukket | RS ≤ 90, maks 5 % over pivot | maks 3 % over pivot, base ≤ 20 % |
+| Stopp | basebunn, maks 7 % | samme |
+| Exit | close < høyeste close siden kjøp − 5 × ATR14 | close < SMA50 |
+
+| Oslo 2017–26 | Per handel | Vinnende år | Portefølje 2018–26 | 2023–26 |
+|---|---|---|---|---|
+| K2 (40D+VCP) | +0,50R (580) | 9/10 | 18,9 %/år, DD −20 % | 20,4 %/år |
+| P3 | +0,95R (338) | 10/10 | 30,6 %/år, DD −19 % | 34,0 %/år |
+| P4 (P3 uten volumkrav) | +0,81R (641) | 9/10 | 28,7 %/år, DD −23 % | 25,9 %/år |
+| P1 (WF-valget, ATR ≤ 0,8) | +1,16R (142) | 9/10 | 17,4 %/år, DD −21 % | 13,6 %/år |
+
+År for år (portefølje startet 1. jan hvert år) slår P3 K2 i 5 av 9 år. 2022 (+65 % mot +10 %) står for mye
+av forspranget, 2024 og 2025 var K2 klart bedre. P1 har best R per handel, men for få signaler (~15/år)
+til å holde porteføljen investert.
+
+**Forbehold:** P3-tersklene ble valgt etter å ha sett hele perioden; walk-forward-tallet (+1,17R) er
+det ærlige ut-av-utvalg-målet. Overlevelsesskjevhet, kost 0,3 %, åpning dagen etter signal som før.

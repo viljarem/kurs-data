@@ -108,3 +108,25 @@ Med P3 først: slår K2 alene 7 av 9 år (ikke 2023, 2024). År (P3 først, uten
 2018 +10, 2019 +33, 2020 +19, 2021 +36, 2022 +74, 2023 +26, 2024 +61, 2025 +24, 2026 +27 %.
 
 **Forbehold:** P3 ble valgt med hele perioden kjent; kombinasjonen er ikke walk-forward-testet på porteføljenivå.
+
+---
+# Ærlig test av K2 + P3 på data den ikke er tunet på (2026-12-07)
+
+`wf_portefolje.py`: for hvert år 2020–2026 velges P3-reglene kun på årene før, og brukes på det året.
+Én sammenhengende portefølje 2020–26 (maks 5 pos., 1,25 % risiko, uten bytter).
+
+| Oslo 2020–26 | CAGR | Maks DD | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|
+| OSEBX | 12,7 % | −33 % | +4 | +25 | −2 | +9 | +9 | +16 | +26 |
+| K2 | 21,7 % | −20 % | +11 | +23 | +10 | +35 | +68 | +22 | +16 |
+| P3 walk-forward | 24,0 % | −13 % | +9 | +43 | +32 | +21 | +44 | +13 | +4 |
+| **K2 + P3 walk-forward** | **26,4 %** | **−19 %** | +14 | +34 | +50 | +17 | +52 | +36 | +15 |
+| K2 + P3 tunet på alt | 35,1 % | −23 % | | | | | | | |
+
+- Ærlig gevinst: ~+5 prosentpoeng/år over K2, samme fall. Omtrent halvparten av forspranget i runde 3 var tilpasning.
+- Slår K2 i 4 av 7 år (2020, 2021, 2022, 2025). Taper 2023 og 2024, likt 2026.
+- Reglene som ble valgt var stabile 2022–2025 (ATR ≤ 0,8, vol ≥ 1,4, TT ≥ 5, RS ≤ 90, chandelier 5).
+- NB: K2 er selv tunet på 2017–2026, så K2-tallene er også optimistiske; sammenligningen er om noe til K2s fordel.
+
+Kontroll Stockholm 2018–26 (fast regel, ingen tuning der): P3 alene +0,46R/handel (K2 +0,11R), portefølje
+9,6 %/år DD −31 % (OMXSPI 8,5 %/−35 %). K2 + P3: 8,1 %/år DD −48 % – K2-signalene drar ned i Sverige.

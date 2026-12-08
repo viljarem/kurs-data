@@ -1,7 +1,7 @@
 //@version=6
 // ============================================================================
 // Minervini Screener – Trend Template + 40D-base + VCP  (Oslo Børs, 1D)
-// VERSJON 1.1.0 · 2026-12-06 · regelsett K2 (kalibrering 2026-12-05, forenklet)
+// VERSJON 1.1.1 · 2026-12-08 · regelsett K2 (kalibrering 2026-12-05, forenklet)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 // ----------------------------------------------------------------------------
 // Laget for TradingView Pine Screener. Hver plot() = én kolonne; de 10 første
@@ -14,7 +14,7 @@
 //
 // Statuskoder (både 40D og VCP):
 //   0 ingen · 1 setup (nær pivot) · 2 ferskt brudd (kjøpssignal)
-//   3 svakt brudd (kryss som feiler volum/trend/likviditet – ikke signal)
+//   3 over pivot, ikke signal (kryss som feiler volum/trend/likviditet – sjekk volum selv)
 //   4 forlenget · 5 falt tilbake under pivot
 // Standardverdier er de kalibrerte fra backtesten (se README). «GJETNING» = ikke testet.
 //
@@ -24,7 +24,7 @@
 //   «Plan»      før/etter børs: alle setups + ferske signaler + åpne handler.
 //   «Følges»    åpne handler etter reglene (brudd tatt, ikke exit ennå).
 // ============================================================================
-indicator("Minervini Screener – TT + 40D + VCP v1.1.0", shorttitle = "MV Screener v1.1.0", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
+indicator("Minervini Screener – TT + 40D + VCP v1.1.1", shorttitle = "MV Screener v1.1.1", overlay = true, max_bars_back = 500, max_lines_count = 50, max_labels_count = 200)
 
 // ---------------------------------------------------------------- Regler (regelsett K2, låst)
 // Tersklene er faste (const), som i grafindikatoren, så screener og graf alltid
@@ -166,6 +166,7 @@ filt40   = (motstand - baseLav) / motstand <= dybde40 and ttOk
 kryss40  = close > motstand and close[1] <= motstand[1]
 er40Brudd = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= motstand * (1 + overPivot)
 stop40   = math.max(baseLav, close * (1 - maksStop))
+svak40   = kryss40 and not er40Brudd and not pos40    // over motstand uten signal (bare visning)
 
 var int   b40Bar  = -1
 var float b40Piv  = na
@@ -174,6 +175,11 @@ if er40Brudd
     b40Bar  := bar_index
     b40Piv  := motstand
     b40Stop := stop40
+var int   b40SvakBar = -1
+var float b40SvakPiv = na
+if svak40
+    b40SvakBar := bar_index
+    b40SvakPiv := motstand
 baseLavNaa = ta.lowest(low, baseLen)           // pågående base: til og med i dag
 setup40 = not na(motstand) and close <= motstand and close >= motstand * (1 - naerMot) and
      (motstand - baseLavNaa) / motstand <= dybde40 and ttOk and likvid and not pos40
@@ -349,7 +355,7 @@ statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float f
     s
 
 statusVcp = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, overPivot)
-status40  = statusKode(setup40, b40Bar, b40Piv, -1, na, overPivot)
+status40  = statusKode(setup40, b40Bar, b40Piv, b40SvakBar, b40SvakPiv, overPivot)
 setupType = (setup40 ? 1 : 0) + (vcpSetup ? 2 : 0)
 dagerB40  = b40Bar  >= 0 ? bar_index - b40Bar  : na
 dagerVcp  = bVcpBar >= 0 ? bar_index - bVcpBar : na
@@ -371,7 +377,7 @@ nyVcp  = statusVcp == 2 and dagerVcp <= intraDager
 ny40   = status40 == 2 and dagerB40 <= intraDager
 naerV  = vcpSetup and vcpAvst * 100 <= naerIntra
 naer40 = setup40 and avst40 <= naerIntra
-liveSvak = live and statusVcp == 3 and bSvakBar == bar_index     // kryss i dag, volum ikke nok ENNÅ
+liveSvak = live and (statusVcp == 3 and bSvakBar == bar_index or status40 == 3 and b40SvakBar == bar_index)     // kryss i dag, volum ikke nok ENNÅ
 folges = pos40 or posV
 presetIntra = likvid and (naerV or naer40 or nyVcp or ny40 or liveSvak)
 presetPlan  = likvid and (vcpSetup or setup40 or statusVcp == 2 or status40 == 2 or folges)
@@ -392,8 +398,8 @@ plot(endring,                      "Endring % i dag",         display = dw)
 plot(b2i(presetIntra),             "Intradag (1=følg i dag: nær pivot / brudd)", display = dw)
 plot(b2i(presetPlan),              "Plan (1=setup, signal eller åpen handel)",  display = dw)
 plot(b2i(folges),                  "Følges (1=åpen handel, ikke exit)",        display = dw)
-plot(statusVcp,                    "VCP status (0 ingen 1 setup 2 brudd 3 svakt 4 forlenget 5 under pivot)", display = dw)
-plot(status40,                     "40D status (0 ingen 1 setup 2 brudd 4 forlenget 5 under pivot)",       display = dw)
+plot(statusVcp,                    "VCP status (0 ingen 1 setup 2 brudd 3 over pivot uten signal 4 forlenget 5 under pivot)", display = dw)
+plot(status40,                     "40D status (0 ingen 1 setup 2 brudd 3 over pivot uten signal 4 forlenget 5 under pivot)",       display = dw)
 plot(ttScore,                      "TT score (0-7, 7 = full trend)", display = dw)
 plot(avstA,                        "% under pivot (negativ = over)", display = dw)
 plot(riskA,                        "Risiko % (pivot til stopp)", display = dw)
@@ -417,6 +423,7 @@ bgcolor(visTT and tt7 ? color.new(color.green, 92) : na, title = "Trend 7/7")
 
 plotshape(visBrudd and er40Brudd, "40D-brudd", shape.triangleup, location.belowbar, c40, text = "40D", textcolor = c40, size = size.small, display = display.pane)
 plotshape(visBrudd and erVcpBrudd, "VCP-brudd (signal)", shape.diamond, location.belowbar, cVCP, text = "VCP", textcolor = cVCP, size = size.small, display = display.pane)
+plotshape(visBrudd and svak40, "40D over pivot uten signal", shape.triangleup, location.belowbar, color.new(c40, 60), text = "40d", textcolor = color.new(c40, 40), size = size.tiny, display = display.pane)
 plotshape(visBrudd and vcpSvak, "VCP svakt brudd", shape.diamond, location.belowbar, color.new(cVCP, 60), text = "vcp", textcolor = color.new(cVCP, 40), size = size.tiny, display = display.pane)
 
 var line l40  = na
@@ -436,7 +443,7 @@ statusTekst(int s) =>
     switch s
         1 => "Setup – nær pivot"
         2 => "Ferskt brudd (signal)"
-        3 => "Svakt brudd – ikke signal"
+        3 => "Over pivot – ikke signal (sjekk volum)"
         4 => "Forlenget"
         5 => "Falt under pivot"
         => "–"

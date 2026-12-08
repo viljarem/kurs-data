@@ -15,13 +15,13 @@ Port av `motor/vcp.py` til en TradingView-indikator.
 | Begge samme dag | fiolett | «VCP+40D» |
 | Pågående setup | stiplet linje | Pivot/motstand og stopp forlenget til høyre, med pris og risiko % |
 
-Tabellen viser status per type (*Setup – venter*, *Ferskt brudd*, *Svakt brudd, ikke signal*, *Forlenget – ikke jag*, *Falt under pivot*), åpen posisjon, trend template og historikk for aksjen (antall handler, vinnrate, snitt-R).
+Tabellen viser status per type (*Setup – venter*, *Ferskt brudd*, *Over pivot – grunn*, f.eks. «Over pivot – mangler volum» når kursen er over pivot uten å være kjøpssignal, *Forlenget – ikke jag*, *Falt under pivot*), åpen posisjon, trend template og historikk for aksjen (antall handler, vinnrate, snitt-R).
 
 ### Pine Screener
 De ti første plottene er laget som screener-kolonner (vises ikke på grafen):
 `Setup (1=40D 2=VCP 3=begge)`, `VCP status`, `40D status`, `VCP % under pivot`, `VCP kontraksjoner`,
 `VCP siste kontraksjon %`, `VCP risiko %`, `Trend template (0–7)`, `40D % under motstand`, `RVol`.
-Statuskoder: 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 svakt brudd, ikke signal · 4 forlenget · 5 falt under pivot.
+Statuskoder: 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 over pivot, ikke signal (grunn i tabellen) · 4 forlenget · 5 falt under pivot.
 Varsler: 40D-brudd, VCP-brudd, ny VCP-setup, ny 40D-setup.
 Pine Screener regner bare på de siste 500 barene, noe som holder for 120 d VCP-vindu.
 

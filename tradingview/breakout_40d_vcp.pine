@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Breakout 40D-base & VCP – port av motor/vcp.py (Minervinis) til Pine v6.
 //
-// VERSJON 1.1.0 · 2026-12-06 · regelsett K2 (kalibrering 2026-12-05, forenklet)
+// VERSJON 1.1.1 · 2026-12-08 · regelsett K2 (kalibrering 2026-12-05, forenklet)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 //
 //  • 40D-brudd  (cyan, boks rundt basen):  close krysser over høyeste High
@@ -20,7 +20,7 @@
 // Exit som i backtesten: stopp (Low ≤ stopp) eller close under SMA50.
 // Alt bygger på bekreftede svingpunkter (±N dager), så historikken repainter ikke.
 // ─────────────────────────────────────────────────────────────────────────────
-indicator("Breakout 40D-base & VCP v1.1.0", shorttitle = "40D/VCP v1.1.0", overlay = true, max_bars_back = 500,
+indicator("Breakout 40D-base & VCP v1.1.1", shorttitle = "40D/VCP v1.1.1", overlay = true, max_bars_back = 500,
      max_labels_count = 500, max_lines_count = 500, max_boxes_count = 500, max_polylines_count = 100)
 
 // ───── Regelsett K2 (kalibrert, backtest/parametre.py) ───────────────────────
@@ -71,6 +71,10 @@ color  cStop     = input.color(#F23645, "Stopp", group = GVIS, inline = "farger"
 // ───── Hjelpefunksjoner ──────────────────────────────────────────────────────
 fPris(float p) => na(p) ? "–" : str.tostring(p, format.mintick)
 fPct(float x)  => na(x) ? "–" : str.tostring(x * 100, "0.0") + " %"
+// Hvorfor et kryss over pivot ikke ble kjøpssignal (bare visning, første krav som feiler).
+svakGrunn(bool volBra, bool likv, bool trend, bool dybdeBra, bool ikkeForHoy) =>
+    not volBra ? "mangler volum" : not likv ? "lav likviditet" : not trend ? "trend template under 6" :
+         not dybdeBra ? "basen for dyp" : not ikkeForHoy ? "mer enn 3 % over pivot" : "ikke signal"
 
 kontrTekst(array<float> dyp, int s0, int nc) =>
     string t = ""
@@ -166,6 +170,8 @@ bool  filt40   = dybde40 <= dybde40Pct / 100 and ttOk
 bool  kryss40  = close > mot and close[1] <= mot[1]
 bool  brudd40  = kryss40 and likvid and not pos40 and filt40 and not na(rvol) and rvol >= volFak40 and close <= mot * (1 + overPct / 100)
 float stop40   = math.max(baseLav, close * (1 - maksStop / 100))
+// Kryss over motstanden som IKKE er signal (f.eks. for lavt volum). Bare visning, endrer ingen handler.
+bool  svak40   = kryss40 and not brudd40 and not pos40
 
 var int   b40Bar  = -1
 var float b40Piv  = na
@@ -174,6 +180,15 @@ if brudd40
     b40Bar  := bar_index
     b40Piv  := mot
     b40Stop := stop40
+var int    b40SvakBar   = -1
+var float  b40SvakPiv   = na
+var float  b40SvakStop  = na
+var string b40SvakGrunn = ""
+if svak40
+    b40SvakBar   := bar_index
+    b40SvakPiv   := mot
+    b40SvakStop  := stop40
+    b40SvakGrunn := svakGrunn(not na(rvol) and rvol >= volFak40, likvid, ttOk, dybde40 <= dybde40Pct / 100, close <= mot * (1 + overPct / 100))
 
 // ───── VCP: tilstand (beregnes lenger ned, men deklareres her for [1]) ────────
 var array<int>   pTyp = array.new<int>()     // råe svingpunkter: 1 = topp, -1 = bunn
@@ -464,11 +479,13 @@ if barstate.islast and visSetup
 
 // ───── Status (bruddstatus / ferskt_brudd) ───────────────────────────────────
 // 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 brudd uten volum/trend (ikke signal) · 4 forlenget · 5 falt under pivot
-var int   bSvakBar = -1
-var float bSvakPiv = na
+var int    bSvakBar   = -1
+var float  bSvakPiv   = na
+var string vSvakGrunn = ""
 if vcpSvak
-    bSvakBar := bar_index
-    bSvakPiv := vcpPivot[1]
+    bSvakBar   := bar_index
+    bSvakPiv   := vcpPivot[1]
+    vSvakGrunn := svakGrunn(volOk, likvid, ttOk, true, close <= vcpPivot[1] * (1 + overPct / 100))
 
 statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float forl) =>
     bool svakSist = svakBar > bBar
@@ -488,7 +505,7 @@ statusKode(bool setup, int bBar, float bPiv, int svakBar, float svakPiv, float f
     s
 
 int vcpStatus = statusKode(vcpSetup, bVcpBar, bVcpPiv, bSvakBar, bSvakPiv, overPct)
-int s40Status = statusKode(setup40, b40Bar, b40Piv, -1, na, overPct)
+int s40Status = statusKode(setup40, b40Bar, b40Piv, b40SvakBar, b40SvakPiv, overPct)
 
 // ───── Screener-kolonner (Pine Screener bruker de 10 første plottene) ─────────
 plot((vcpSetup ? 2 : 0) + (setup40 ? 1 : 0), "Setup (1=40D 2=VCP 3=begge)", display = display.data_window)
@@ -514,12 +531,12 @@ alertcondition(vcpSetup and not vcpSetup[1], "Ny VCP-setup", "{{ticker}}: ny VCP
 alertcondition(setup40 and not setup40[1], "Ny 40D-setup", "{{ticker}}: nær 40D-motstand")
 
 // ───── Tabell ────────────────────────────────────────────────────────────────
-statusTekst(int s, int bBar) =>
+statusTekst(int s, int bBar, string grunn) =>
     int d = bar_index - bBar
     switch s
         1 => "Setup – venter på brudd"
         2 => "Ferskt brudd (" + str.tostring(d) + " d)"
-        3 => "Svakt brudd, ikke signal"
+        3 => "Over pivot – " + grunn
         4 => "Forlenget – ikke jag"
         5 => "Falt under pivot"
         => "Ingen"
@@ -548,15 +565,16 @@ if barstate.islast and visTab
     // Når det er setup brukes nåværende pivot/stopp, ellers siste brudd.
     float vP = vcpStatus == 1 ? vcpPivot : vcpStatus == 3 ? bSvakPiv : vcpStatus > 1 ? bVcpPiv : vcpOk ? vcpPivot : na
     float vS = vcpStatus == 1 ? vcpStopNaa : vcpStatus == 2 or vcpStatus >= 4 ? bVcpStop : vcpOk ? vcpStopNaa : na
-    float mP = s40Status == 1 ? mot    : s40Status > 1 ? b40Piv  : na
-    float mS = s40Status == 1 ? stop40Naa : s40Status > 1 ? b40Stop : na
+    bool  svak40Sist = b40SvakBar > b40Bar
+    float mP = s40Status == 1 ? mot    : s40Status > 1 ? (svak40Sist ? b40SvakPiv : b40Piv)   : na
+    float mS = s40Status == 1 ? stop40Naa : s40Status > 1 ? (svak40Sist ? b40SvakStop : b40Stop) : na
 
     celle(0, 0, "", txt, hode)
     celle(1, 0, "VCP", color.white, cVcp)
     celle(2, 0, "40D-base", color.white, c40)
     celle(0, 1, "Status", dim, nb)
-    celle(1, 1, statusTekst(vcpStatus, bVcpBar), color.white, color.new(statusFarge(vcpStatus), 35))
-    celle(2, 1, statusTekst(s40Status, b40Bar), color.white, color.new(statusFarge(s40Status), 35))
+    celle(1, 1, statusTekst(vcpStatus, bVcpBar, vSvakGrunn), color.white, color.new(statusFarge(vcpStatus), 35))
+    celle(2, 1, statusTekst(s40Status, b40Bar, b40SvakGrunn), color.white, color.new(statusFarge(s40Status), 35))
     celle(0, 2, "Pivot", dim, nb)
     celle(1, 2, fPris(vP), txt, nb)
     celle(2, 2, fPris(mP), txt, nb)

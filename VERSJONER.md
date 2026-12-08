@@ -20,8 +20,8 @@ bruke samme regelsett, ellers viser de ikke de samme signalene.
 
 | Del | Versjon | Regelsett | Dato | Git-tag |
 |---|---|---|---|---|
-| `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.0** | K2 | 2026-12-06 | `pine-graf-v1.1.0` |
-| `tradingview/minervini_screener.pine` (Pine Screener) | **1.1.0** | K2 | 2026-12-06 | `pine-screener-v1.1.0` |
+| `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.1** | K2 | 2026-12-08 | `pine-graf-v1.1.1` |
+| `tradingview/minervini_screener.pine` (Pine Screener) | **1.1.1** | K2 | 2026-12-08 | `pine-screener-v1.1.1` |
 | Regelsett / kalibrering | **K2** | – | 2026-12-06 | `regelsett-K2` |
 | `kursdata` (henting + kvalitet) | **1.1.1** | – | 2026-12-07 | `kursdata-v1.1.1` |
 
@@ -67,6 +67,11 @@ Detaljer i `backtest/resultater/sammendrag.md`.
 
 ## Logg
 
+- **2026-12-08** · Pine graf 1.1.1 og Pine Screener 1.1.1 (PATCH, bare visning, ingen endring i
+  signaler eller handler): 40D får status 3 «Over pivot – …» når close krysser over motstanden uten
+  å bli kjøpssignal, med grunnen (f.eks. «mangler volum»). Tidligere viste 40D «Ingen» i dette
+  tilfellet. VCP-status 3 viser nå også grunnen. Screeneren: 40D status 3, Intradag-filteret tar med
+  40D-kryss i dag uten nok volum (ennå), svak markør «40d».
 - **2026-12-06** · Regelsett K2. Pine graf 1.1.0 og Pine Screener 1.1.0:
   40D-trendkravet er nå trend template ≥ 6/7 (som VCP), VCP-signal krever
   close maks 3 % over pivot (som 40D) og status «forlenget» over 3 % for begge,

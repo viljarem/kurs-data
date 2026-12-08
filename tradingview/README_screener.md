@@ -1,4 +1,4 @@
-# TradingView: Minervini Screener (Pine v6) · v1.1.0
+# TradingView: Minervini Screener (Pine v6) · v1.1.1
 
 `minervini_screener.pine` er én indikator som brukes både på chart og i **Pine Screener** (krever Premium).
 
@@ -26,8 +26,8 @@ De 10 første legges automatisk inn i Pine Screener. Resten legger du til selv (
 | 1 | Kurs | Siste kurs (live mens børsen er åpen) |
 | 2 | Endring % i dag | Mot gårsdagens close |
 | 3–5 | Intradag, Plan, Følges | Ferdige filtre, se over |
-| 6 | VCP status | **0** ingen · **1** setup: gyldig VCP, kurs maks 12 % under pivot, TT ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 1,4x, TT ≥ 6/7, likvid, close maks 3 % over pivot), maks 5 dager gammelt · **3** svakt brudd: kryss over pivot som feiler volum/TT/likviditet/3 %-grensen, ikke signal · **4** forlenget: mer enn 3 % over pivot eller eldre enn 5 dager · **5** falt tilbake under pivot (innen 20 dager) |
-| 7 | 40D status | **0** ingen · **1** setup: kurs maks 5 % under 40-dagers motstand, base ≤ 20 % dyp, trend template ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 3x, close maks 3 % over pivot) · **4** forlenget · **5** falt under pivot. (3 brukes ikke for 40D.) |
+| 6 | VCP status | **0** ingen · **1** setup: gyldig VCP, kurs maks 12 % under pivot, TT ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 1,4x, TT ≥ 6/7, likvid, close maks 3 % over pivot), maks 5 dager gammelt · **3** over pivot uten signal: kryss over pivot som feiler volum/TT/likviditet/3 %-grensen, ikke signal · **4** forlenget: mer enn 3 % over pivot eller eldre enn 5 dager · **5** falt tilbake under pivot (innen 20 dager) |
+| 7 | 40D status | **0** ingen · **1** setup: kurs maks 5 % under 40-dagers motstand, base ≤ 20 % dyp, trend template ≥ 6/7 · **2** ferskt brudd = kjøpssignal (volum ≥ 3x, close maks 3 % over pivot) · **3** over pivot uten signal: kryss over motstanden som feiler volum/TT/likviditet/dybde/3 %-grensen (sjekk volumet selv) · **4** forlenget · **5** falt under pivot. |
 | 8 | TT score | Minervini trend template, antall av 7 kriterier. 7 = full trend |
 | 9 | % under pivot | Avstand til bruddnivået for aktuell type. Negativ = over |
 | 10 | Risiko % | Fra kjøp ved pivot ned til stopp. Posisjonsstørrelse = beløp du tåler å tape / risiko % |

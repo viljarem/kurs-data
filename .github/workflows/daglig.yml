@@ -64,7 +64,7 @@ jobs:
           FULL: ${{ inputs.full }}
         run: python -m kursdata.oppdater "${{ matrix.bors }}" --full $FULL
 
-      - name: Daglig rapport (regelsett K1, rapporter/YYYY-MM-DD.md + .csv)
+      - name: Daglig rapport (regelsett K2, rapporter/YYYY-MM-DD.md + .csv)
         if: >-
           matrix.bors == 'oslo' && (
           (github.event_name == 'schedule' && steps.vakt.outputs.kjor == 'ja') ||

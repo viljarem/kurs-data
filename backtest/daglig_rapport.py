@@ -20,14 +20,16 @@ data = forbered.forbered(forbered.last_priser(justert=False).query("Volume > 0")
 data = {t: d for t, d in data.items() if t != "OSEBX.OL"}
 siste = max(d.index[-1] for d in data.values())
 naa = {t: d for t, d in data.items() if d.index[-1] == siste}
+# Åpne posisjoner følges også for aksjer uten handel siste dag (illikvide), ellers forsvinner de.
+aktiv = {t: d for t, d in data.items() if d.index[-1] >= siste - pd.Timedelta(days=30)}
 
 def kr(x): return f"{x:,.2f}".replace(",", " ").replace(".", ",")
 def pst(x): return f"{x:+.1f} %".replace(".", ",")
 def tk(t): return t.replace(".OL", "")
 
 # --- signaler K2 siste 12 mnd, simulert med exit-regel ---
-b = signaler.brudd_hendelser(naa, vinduer=(40,))
-v = signaler.vcp_hendelser(naa)
+b = signaler.brudd_hendelser(aktiv, vinduer=(40,))
+v = signaler.vcp_hendelser(aktiv)
 b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & (b.tt >= 6) & (b.omsetning >= MIN_OMS)]
 v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.ext <= .03) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
 rader = []
@@ -35,7 +37,7 @@ rader = []
 # når Low <= stopp eller close < SMA50. Nye signaler ignoreres mens handelen er åpen.
 for typ, e in (("40D", b), ("VCP", v)):
     for t, g in e.groupby("ticker"):
-        d = naa[t]; n = len(d); c = d.Close.to_numpy(); l = d.Low.to_numpy(); ma = d.SMA50.to_numpy()
+        d = aktiv[t]; n = len(d); c = d.Close.to_numpy(); l = d.Low.to_numpy(); ma = d.SMA50.to_numpy()
         sig = {int(x.i): x for x in g.itertuples()}
         pos = None; ut_sist = None
         for j in range(n):
@@ -50,7 +52,8 @@ for typ, e in (("40D", b), ("VCP", v)):
             rader.append(dict(type=typ, t=tk(t), dato=x.dato, dager=n - 1 - p["j"], piv=x.pivot, inn=p["inn"], stopp=p["stopp"],
                               close=c[-1], sma50=ma[-1], tt=int(d.TT.iloc[-1]), vr=x.volratio,
                               under_sma50=c[-1] < ma[-1] if stoppet is None else False,
-                              stoppet=p.get("stoppet", False) if stoppet is None else False))
+                              stoppet=p.get("stoppet", False) if stoppet is None else False,
+                              uten_bar=d.index[-1] < siste))
 A = pd.DataFrame(rader)
 if not A.empty:
     A = A.drop_duplicates(["type", "t"], keep="last")
@@ -78,7 +81,7 @@ if not V.empty:
 L = [f"# Daglig rapport {siste:%d.%m.%Y} (regelsett K2)", ""]
 if status.get("siste_handelsdag") != f"{siste:%Y-%m-%d}" or not status.get("komplett", False):
     L += [f"**OBS:** kursdata er ikke komplette for siste handelsdag (status: {status.get('siste_handelsdag')}, dekning {status.get('dekning')}).", ""]
-nye = A[(A.dager <= 5) & ((A.close / A.piv - 1) <= .03) & (A.close >= A.piv) & ~A.stoppet] if not A.empty else A
+nye = A[(A.dager <= 5) & ((A.close / A.piv - 1) <= .03) & (A.close >= A.piv) & ~A.stoppet & ~A.uten_bar] if not A.empty else A
 L += ["## Kjøpbart i morgen (ferske brudd, maks 3 % over pivot)", ""]
 if nye.empty: L += ["Ingen.", ""]
 else:
@@ -97,7 +100,7 @@ else:
     for _, x in hold.sort_values("dato").iterrows():
         res = (x.close / x.inn - 1) * 100 if np.isfinite(x.inn) else np.nan
         avst = (x.close / x.sma50 - 1) * 100
-        L.append(f"| {x.t}{' ⚠️' if avst < 3 else ''} | {x.type} | {x.dato:%d.%m} | {kr(x.inn)} | {kr(x.close)} | {pst(res)} | {kr(x.sma50)} | {pst(avst)} |")
+        L.append(f"| {x.t}{' ⚠️' if avst < 3 else ''}{' (ingen handel i dag)' if x.uten_bar else ''} | {x.type} | {x.dato:%d.%m} | {kr(x.inn)} | {kr(x.close)} | {pst(res)} | {kr(x.sma50)} | {pst(avst)} |")
     L.append("")
 L += ["## Vaktliste (maks 5 % under pivot, TT ≥ 6, omsetning ≥ 5 mill.)", ""]
 if V.empty: L += ["Ingen.", ""]

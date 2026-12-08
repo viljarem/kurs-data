@@ -16,7 +16,7 @@ from backtest import forbered, signaler, sim
 UT = sys.argv[1] if len(sys.argv) > 1 else "rapporter"
 MIN_OMS = 500_000
 status = json.load(open("data/oslo/status.json"))
-data = forbered.forbered(forbered.last_priser(justert=False))
+data = forbered.forbered(forbered.last_priser(justert=False).query("Volume > 0"))
 data = {t: d for t, d in data.items() if t != "OSEBX.OL"}
 siste = max(d.index[-1] for d in data.values())
 naa = {t: d for t, d in data.items() if d.index[-1] == siste}
@@ -30,23 +30,27 @@ b = signaler.brudd_hendelser(naa, vinduer=(40,))
 v = signaler.vcp_hendelser(naa)
 b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & (b.tt >= 6) & (b.omsetning >= MIN_OMS)]
 v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.ext <= .03) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
-fra = siste - pd.Timedelta(days=365)
 rader = []
+# Som Pine-grafen: én åpen handel per type, kjøp på close bruddagen, exit fra dagen etter
+# når Low <= stopp eller close < SMA50. Nye signaler ignoreres mens handelen er åpen.
 for typ, e in (("40D", b), ("VCP", v)):
-    e = e[e.dato >= fra]
-    if e.empty: continue
-    r = sim.simuler(naa, e, 0.07, "SMA50")
-    for _, x in r.sort_values("i").iterrows():
-        d = naa[x.ticker]; n = len(d)
-        apen = bool(x.aapen) or x.ut_i >= n - 1 or not np.isfinite(x.R)
-        if not apen: continue
-        c = d.Close.iloc[-1]
-        inn = d.Open.iloc[x.i + 1] if x.i + 1 < n else np.nan
-        ref = inn if np.isfinite(inn) else c
-        stopp = max(x.base_lav, ref * 0.93)
-        rader.append(dict(type=typ, t=tk(x.ticker), dato=x.dato, dager=n - 1 - int(x.i), piv=x.pivot,
-                          inn=inn, stopp=stopp, close=c, sma50=d.SMA50.iloc[-1], tt=int(d.TT.iloc[-1]),
-                          vr=x.volratio, under_sma50=c < d.SMA50.iloc[-1], stoppet=d.Low.iloc[-1] <= stopp and x.i + 1 < n))
+    for t, g in e.groupby("ticker"):
+        d = naa[t]; n = len(d); c = d.Close.to_numpy(); l = d.Low.to_numpy(); ma = d.SMA50.to_numpy()
+        sig = {int(x.i): x for x in g.itertuples()}
+        pos = None; ut_sist = None
+        for j in range(n):
+            if pos is not None and j > pos["j"] and (l[j] <= pos["stopp"] or c[j] < ma[j]):
+                if j == n - 1: ut_sist = dict(pos, stoppet=l[j] <= pos["stopp"])
+                pos = None
+            if pos is None and j in sig:
+                x = sig[j]; pos = dict(j=j, x=x, inn=c[j], stopp=max(x.base_lav, c[j] * 0.93))
+        for p, stoppet in ((pos, False), (ut_sist, None)):
+            if p is None: continue
+            x = p["x"]
+            rader.append(dict(type=typ, t=tk(t), dato=x.dato, dager=n - 1 - p["j"], piv=x.pivot, inn=p["inn"], stopp=p["stopp"],
+                              close=c[-1], sma50=ma[-1], tt=int(d.TT.iloc[-1]), vr=x.volratio,
+                              under_sma50=c[-1] < ma[-1] if stoppet is None else False,
+                              stoppet=p.get("stoppet", False) if stoppet is None else False))
 A = pd.DataFrame(rader)
 if not A.empty:
     A = A.drop_duplicates(["type", "t"], keep="last")

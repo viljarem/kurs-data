@@ -224,3 +224,28 @@ Over pivot dag 3: +0,89R / +1,08R og +1,08R / +0,33R.
 Konklusjon: tidlig salg ved svak start gjør det VERRE, selv om tapene ofte ser slik ut. En del av de svake startene
 blir store vinnere senere, og stoppen på 7 % gjør allerede jobben. Sen-trend-filteret senker fallet (−15 % mot −20 %) for
 litt lavere avkastning. Ingen av reglene gir en klar forbedring.
+
+---
+# AksjeJournal-pivot (siste svingtopp) mot 40-dagers topp (2026-12-08, `svingpivot.py`)
+
+Svingtopp = High ≥ høyeste High de 10 dagene før, ikke overgått de 5 dagene etter (kjent først 5 dager etter toppen).
+Droppes ved base > 35 % eller topp eldre enn 1 år. Byttet inn i K2-40D og P3, alle andre regler uendret (tersklene er
+tunet på 40-dagers toppen, så testen er om noe i favør av dagens pivot).
+
+| Per handel (Oslo) | n | Snitt R | 2017–22 | 2023–26 | Vinn |
+|---|---|---|---|---|---|
+| K2-40D, 40-dagers topp | 237 | +0,63 | +0,66 | +0,61 | 46 % |
+| K2-40D, svingtopp | 209 | +0,53 | +0,48 | +0,57 | 41 % |
+| P3, 40-dagers topp | 338 | +0,95 | +0,77 | +1,13 | 42 % |
+| P3, svingtopp | 309 | +0,98 | +0,85 | +1,12 | 39 % |
+
+| Portefølje (CAGR / maks DD) | 2018–22 | 2023–26 | 2018–26 |
+|---|---|---|---|
+| K2 i dag | 18,8 % | 19,8 % | 18,9 % / −20 % |
+| K2 med svingtopp | 14,6 % | 31,2 % | 21,4 % / −24 % |
+| K2 + P3 i dag | 33,6 % | 36,7 % | 33,3 % / −20 % |
+| K2 + P3 med svingtopp | 19,3 % | 41,1 % | 26,4 % / −22 % |
+
+Konklusjon: ikke bedre. Per handel er svingtoppen svakere for 40D og lik for P3. I porteføljen snur resultatet mellom
+periodene (dårligere 2018–22, bedre 2023–26) og fallet blir større. Forskjellen i porteføljen skyldes mest hvilke handler
+som får plass, ikke en bedre regel.

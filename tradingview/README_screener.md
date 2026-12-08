@@ -1,4 +1,4 @@
-# TradingView: Minervini Screener (Pine v6) · v1.1.0
+# TradingView: Minervini Screener (Pine v6) · v1.1.1
 
 `minervini_screener.pine` er én indikator som brukes både på chart og i **Pine Screener** (krever Premium).
 

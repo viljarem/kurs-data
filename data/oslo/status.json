@@ -1,7 +1,7 @@
 {
   "bors": "Oslo Børs",
   "kursdata_versjon": "1.1.1",
-  "kjort": "2026-12-10 19:47",
+  "kjort": "2026-12-10 21:43",
   "kjoredato": "2026-12-10",
   "siste_handelsdag": "2026-12-10",
   "dekning": 0.9477,
@@ -38,7 +38,5 @@
   "spikes_fjernet": 1,
   "ohlc_rettet": 20,
   "utbytte_close_rettet": 0,
-  "endrede_maaneder": [
-    "2026-12"
-  ]
+  "endrede_maaneder": []
 }

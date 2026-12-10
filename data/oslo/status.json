@@ -1,36 +1,46 @@
 {
   "bors": "Oslo Børs",
   "kursdata_versjon": "1.1.1",
-  "kjort": "2026-12-09 17:46",
-  "kjoredato": "2026-12-09",
-  "siste_handelsdag": "2026-12-09",
-  "dekning": 0.9755,
-  "komplett": true,
+  "kjort": "2026-12-10 17:44",
+  "kjoredato": "2026-12-10",
+  "siste_handelsdag": "2026-12-10",
+  "dekning": 0.9477,
+  "komplett": false,
   "mangler_bar_siste_dag": [
+    "ABS.OL",
     "AIX.OL",
     "AKVA.OL",
     "BARRA.OL",
+    "BIEN.OL",
+    "CODE.OL",
+    "HSPG.OL",
     "INIFY.OL",
-    "NISB.OL",
-    "PLGC.OL",
-    "POLAR.OL"
+    "ININ.OL",
+    "LUMI.OL",
+    "PYRUM.OL",
+    "REFL.OL",
+    "ROM.OL",
+    "TINDE.OL",
+    "VVL.OL"
   ],
   "tickere_aktive": 291,
-  "tickere_avnoterte": 2,
-  "tickere_med_data": 293,
-  "rader": 538265,
+  "tickere_avnoterte": 3,
+  "tickere_med_data": 294,
+  "rader": 538554,
   "forste_dato": "2016-12-05",
-  "nye_tickere": [],
+  "nye_tickere": [
+    "AHTS.OL"
+  ],
   "avnoterte": [
-    "HYPRO.OL"
+    "2020.OL"
   ],
   "historikk_hentet_paa_nytt": [],
   "ingen_data_yahoo": [],
   "stille_tickere": [
     "CADLR.OL"
   ],
-  "spikes_fjernet": 0,
-  "ohlc_rettet": 18,
+  "spikes_fjernet": 1,
+  "ohlc_rettet": 20,
   "utbytte_close_rettet": 0,
   "endrede_maaneder": [
     "2026-12"

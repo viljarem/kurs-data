@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Breakout 40D-base & VCP – port av motor/vcp.py (Minervinis) til Pine v6.
 //
-// VERSJON 1.1.1 · 2026-12-08 · regelsett K2 (kalibrering 2026-12-05, forenklet)
+// VERSJON 1.1.2 · 2026-12-10 · regelsett K2 (kalibrering 2026-12-05, forenklet)
 // Versjonslogg og regler for versjonsnummer: VERSJONER.md i kurs-data-repoet.
 //
 //  • 40D-brudd  (cyan, boks rundt basen):  close krysser over høyeste High
@@ -12,6 +12,8 @@
 //  • Begge: trend template ≥ 6/7, close maks 3 % over pivot,
 //    snittomsetning ≥ 500 000, stopp maks 7 % under kjøp, én åpen
 //    handel per type (nye brudd ignoreres til exit).
+//  • Brudd UTEN nok volum (gul, ⚠ over baren): alle K2-krav unntatt volumet. Ikke
+//    kjøpssignal, men følges i 5 dager; kommer volumet, merkes dagen «✓ volum».
 //  • Pågående setups tegnes på siste bar: pivot (stiplet), stopp (rød) og
 //    VCP-mønsteret. Tabellen oppsummerer status for begge typer.
 //
@@ -20,7 +22,7 @@
 // Exit som i backtesten: stopp (Low ≤ stopp) eller close under SMA50.
 // Alt bygger på bekreftede svingpunkter (±N dager), så historikken repainter ikke.
 // ─────────────────────────────────────────────────────────────────────────────
-indicator("Breakout 40D-base & VCP v1.1.1", shorttitle = "40D/VCP v1.1.1", overlay = true, max_bars_back = 500,
+indicator("Breakout 40D-base & VCP v1.1.2", shorttitle = "40D/VCP v1.1.2", overlay = true, max_bars_back = 500,
      max_labels_count = 500, max_lines_count = 500, max_boxes_count = 500, max_polylines_count = 100)
 
 // ───── Regelsett K2 (kalibrert, backtest/parametre.py) ───────────────────────
@@ -50,23 +52,36 @@ const int    profDager  = 20       // live: dager i volumprofilen
 const int    minLive    = 30       // live: tidligste signal, min etter åpning (ikke testet)
 const bool   visVcpUv   = false    // vis VCP-kryss som ikke er signal
 
-// ───── Innstillinger (bare visning) ──────────────────────────────────────────
-const string GVIS = "Vis"
-bool   visH40    = input.bool(true, "40D-brudd", group = GVIS, inline = "typer")
-bool   visHVcp   = input.bool(true, "VCP-brudd", group = GVIS, inline = "typer")
-bool   visExit   = input.bool(true, "Handler: kjøp, exit og resultat", group = GVIS)
-bool   visSetup  = input.bool(true, "Pågående setups (pivot og stopp)", group = GVIS)
-bool   visTT     = input.bool(true, "Trend template-stripe nederst", group = GVIS,
+// ───── Innstillinger (bare visning – signalene er låst til regelsett K2) ─────────
+const string G_TYPE = "Brudd-typer"
+const string G_GRAF = "Vis på grafen"
+const string G_TAB  = "Tabell"
+const string G_LIVE = "Live (mens børsen er åpen)"
+const string G_FARG = "Farger"
+const string LV_ALLE = "Pågående + historikk"
+const string LV_NAA  = "Bare pågående"
+const string LV_AV   = "Av"
+bool   visH40   = input.bool(true, "40D-base", group = G_TYPE, inline = "typer")
+bool   visHVcp  = input.bool(true, "VCP", group = G_TYPE, inline = "typer",
+     tooltip = "Slå av en type for å skjule alt den tegner: brudd, handler, setups og brudd uten volum.")
+bool   visExit  = input.bool(true, "Handler (kjøp → salg med resultat)", group = G_GRAF,
+     tooltip = "Prikket linje fra kjøp til salg med % og R. Åpen handel vises med kjøps- og stopplinje.")
+string lvVis    = input.string(LV_ALLE, "Brudd uten nok volum", options = [LV_ALLE, LV_NAA, LV_AV], group = G_GRAF,
+     tooltip = "Brudd som oppfyller alle K2-krav unntatt volumet (gul ⚠ over baren). Ikke kjøpssignal. " +
+     "Følges i 5 handelsdager: kommer volum ≥ kravet (40D 3×, VCP 1,4×) mens close er 0–3 % over pivot, merkes dagen «✓ volum» = manuell kjøpskandidat.")
+bool   visSetup = input.bool(true, "Setups som venter på brudd (pivot og stopp)", group = G_GRAF)
+bool   visSma   = input.bool(true, "SMA50 (salgslinjen)", group = G_GRAF)
+bool   visTT    = input.bool(true, "Trend template-stripe nederst", group = G_GRAF,
      tooltip = "Grønn = 7/7, lys grønn = 6/7 (minstekravet). Ingen farge = under 6.")
-bool   visSma    = input.bool(true, "SMA50 (exit-linjen)", group = GVIS)
-bool   brukLive  = input.bool(true, "Live: projiser dagens volum mens børsen er åpen", group = GVIS,
-     tooltip = "Skalerer dagens volum opp ut fra hvor mye aksjen normalt har handlet på dette klokkeslettet (5-min-data siste 20 dager).")
-bool   visTab    = input.bool(true, "Tabell", group = GVIS, inline = "tab")
-string tabPos    = input.string("Øverst høyre", "", options = ["Øverst høyre", "Nederst høyre", "Øverst venstre", "Nederst venstre"],
-     group = GVIS, inline = "tab")
-color  c40       = input.color(#00B8D9, "Farger: 40D", group = GVIS, inline = "farger")
-color  cVcp      = input.color(#A66CFF, "VCP", group = GVIS, inline = "farger")
-color  cStop     = input.color(#F23645, "Stopp", group = GVIS, inline = "farger")
+bool   visTab   = input.bool(true, "Vis", group = G_TAB, inline = "tab")
+string tabPos   = input.string("Øverst høyre", "", options = ["Øverst høyre", "Nederst høyre", "Øverst venstre", "Nederst venstre"],
+     group = G_TAB, inline = "tab")
+bool   brukLive = input.bool(true, "Projiser dagens volum", group = G_LIVE,
+     tooltip = "Skalerer dagens volum opp ut fra hvor mye aksjen normalt har handlet på dette klokkeslettet (5-min-data siste 20 dager). Av = bruk faktisk volum så langt.")
+color  c40      = input.color(#00B8D9, "40D", group = G_FARG, inline = "farger")
+color  cVcp     = input.color(#A66CFF, "VCP", group = G_FARG, inline = "farger")
+color  cLv      = input.color(#E2C044, "Uten volum", group = G_FARG, inline = "farger")
+color  cStop    = input.color(#F23645, "Stopp", group = G_FARG, inline = "farger")
 
 // ───── Hjelpefunksjoner ──────────────────────────────────────────────────────
 fPris(float p) => na(p) ? "–" : str.tostring(p, format.mintick)
@@ -351,6 +366,115 @@ if vis40Merke or visVcpMerke
     label.new(bar_index, low, live ? tekst + " ⏳" : tekst, yloc = yloc.belowbar, style = label.style_label_up,
          color = live ? color.new(farge, 50) : farge, textcolor = color.white, size = size.small, tooltip = tip)
 
+// ───── Brudd uten nok volum (bare overvåking – IKKE kjøpssignal) ─────────────
+// Alle K2-krav er oppfylt på bruddagen unntatt volumet. Følges bruddag + 5 handelsdager, eller til
+// close faller under pivot. Backtest 2017–2026 (backtest/skript/lavvolum_brudd.py): kommer volum ≥ kravet
+// dag 1–5 mens close er 0–3 % over pivot, ga kjøp på close den dagen +0,61R (40D, n=97) og +0,29R
+// (VCP, n=197; dag 1 alene +0,40R). Fulle K2-brudd: +0,68R / +0,45R. Etter dag 5 var sent volum
+// negativt for 40D, og over halvparten hadde da falt under pivot. Endrer ingen handler.
+const int lvDager = 5
+bool lvPaa  = lvVis != LV_AV
+bool lvHist = lvVis == LV_ALLE
+bool lv40Ny = kryss40 and not brudd40 and not pos40 and likvid and filt40 and close <= mot * (1 + overPct / 100) and
+     not na(rvol) and rvol < volFak40
+bool lvVNy  = vcpKryss and not vcpBrudd and not posV and likvid and ttOk and close <= vcpPivot[1] * (1 + overPct / 100) and
+     not na(rvol) and rvol < volFak
+
+// Ett steg i sporingen: [fortsatt aktiv, dag volumet kom (−1 = ikke ennå), beste volum etter bruddagen, volum kom i dag]
+lvSteg(bool aktiv, int bar, float piv, float snitt, float krav, int volDag, float beste) =>
+    bool  a  = aktiv
+    int   vd = volDag
+    float bs = beste
+    bool  ny = false
+    if aktiv and bar_index > bar
+        int d = bar_index - bar
+        if d > lvDager or close < piv
+            a := false
+        else
+            float vr = snitt > 0 and not liveTidlig ? volProj / snitt : na
+            bs := math.max(nz(bs), nz(vr))
+            if vd < 0 and not na(vr) and vr >= krav and close <= piv * (1 + overPct / 100)
+                vd := bar_index - bar
+                ny := true
+    [a, vd, bs, ny]
+
+var bool  lv40Aktiv  = false
+var int   lv40Bar    = -1
+var float lv40Piv    = na
+var float lv40Stop   = na
+var float lv40Snitt  = na
+var float lv40Vr0    = na
+var float lv40Beste  = na
+var int   lv40VolDag = -1
+var bool  lvVAktiv   = false
+var int   lvVBar     = -1
+var float lvVPiv     = na
+var float lvVStop    = na
+var float lvVSnitt   = na
+var float lvVVr0     = na
+var float lvVBeste   = na
+var int   lvVVolDag  = -1
+
+[a40, vd40, bs40, nyVol40] = lvSteg(lv40Aktiv, lv40Bar, lv40Piv, lv40Snitt, volFak40, lv40VolDag, lv40Beste)
+lv40Aktiv  := a40
+lv40VolDag := vd40
+lv40Beste  := bs40
+[aV, vdV, bsV, nyVolV] = lvSteg(lvVAktiv, lvVBar, lvVPiv, lvVSnitt, volFak, lvVVolDag, lvVBeste)
+lvVAktiv  := aV
+lvVVolDag := vdV
+lvVBeste  := bsV
+if lv40Ny
+    lv40Aktiv  := true
+    lv40Bar    := bar_index
+    lv40Piv    := mot
+    lv40Stop   := stop40
+    lv40Snitt  := volSnitt
+    lv40Vr0    := rvol
+    lv40Beste  := na
+    lv40VolDag := -1
+if lvVNy
+    lvVAktiv  := true
+    lvVBar    := bar_index
+    lvVPiv    := vcpPivot[1]
+    lvVStop   := math.max(vcpStop[1], close * (1 - maksStop / 100))
+    lvVSnitt  := volSnitt
+    lvVVr0    := rvol
+    lvVBeste  := na
+    lvVVolDag := -1
+if brudd40
+    lv40Aktiv := false
+if vcpBrudd
+    lvVAktiv := false
+
+fX(float x) => str.tostring(x, "0.0") + "×"
+lvTip(string typ, float piv, float stp, float vr0, float krav) =>
+    typ + "-brudd UTEN nok volum – ikke K2-kjøpssignal\nVolum " + fX(vr0) + " snitt = " + str.tostring(vr0 / krav * 100, "0") +
+     " % av kravet " + fX(krav) + "\nPivot " + fPris(piv) + " · stopp " + fPris(stp) + "\nFølges " + str.tostring(lvDager) +
+     " dager: kommer volum ≥ " + fX(krav) + " mens close er 0–3 % over pivot, er det en manuell kjøpskandidat."
+lvVolTip(string typ, int d, float vr, float krav, float piv) =>
+    typ + ": volumet kom dag " + str.tostring(d) + " etter brudd uten volum\nVolum " + fX(vr) + " (krav " + fX(krav) + "), close " +
+     fPct(close / piv - 1) + " over pivot " + fPris(piv) + "\nManuell kjøpskandidat (ikke K2-signal). Backtest, kjøp på close denne dagen: " +
+     "40D +0,61R (n=97), VCP +0,29R (n=197, dag 1 +0,40R)."
+
+// Merke over baren på bruddagen (historikk). Med «Bare pågående» tegnes merket på siste bar i stedet.
+bool lvMerke40 = lv40Ny and visH40 and lvHist
+bool lvMerkeV  = lvVNy and visHVcp and lvHist
+if lvMerke40 or lvMerkeV
+    string t = (lvMerkeV and lvMerke40 ? "VCP+40D" : lvMerkeV ? "VCP" : "40D") + " ⚠ lavt volum" + (live ? " ⏳" : "")
+    string tip = (lvMerkeV ? lvTip("VCP", lvVPiv, lvVStop, lvVVr0, volFak) : "") + (lvMerkeV and lvMerke40 ? "\n\n" : "") +
+         (lvMerke40 ? lvTip("40D", lv40Piv, lv40Stop, lv40Vr0, volFak40) : "")
+    if live
+        tip := "UAVKLART – live, projisert volum kan fortsatt nå kravet.\n\n" + tip
+    label.new(bar_index, high, t, yloc = yloc.abovebar, style = label.style_label_down, color = color.new(cLv, 78),
+         textcolor = cLv, size = size.small, tooltip = tip)
+bool lvVolMerke40 = nyVol40 and visH40 and lvHist
+bool lvVolMerkeV  = nyVolV and visHVcp and lvHist
+if lvVolMerke40 or lvVolMerkeV
+    string tipV = (lvVolMerkeV ? lvVolTip("VCP", lvVVolDag, volProj / lvVSnitt, volFak, lvVPiv) : "") + (lvVolMerkeV and lvVolMerke40 ? "\n\n" : "") +
+         (lvVolMerke40 ? lvVolTip("40D", lv40VolDag, volProj / lv40Snitt, volFak40, lv40Piv) : "")
+    label.new(bar_index, high, "✓ volum " + (lvVolMerkeV and lvVolMerke40 ? "VCP+40D" : lvVolMerkeV ? "VCP" : "40D") + (live ? " ⏳" : ""),
+         yloc = yloc.abovebar, style = label.style_label_down, color = cLv, textcolor = #131722, size = size.small, tooltip = tipV)
+
 // ───── Handler: kjøp, exit og resultat (som backtesten) ──────────────────────
 // Kjøp ≈ close på bruddagen (backtesten kjøper på åpning dagen etter).
 // Exit: stopp truffet intradag (Low ≤ stopp), ellers close under SMA50.
@@ -477,6 +601,41 @@ if barstate.islast and visSetup
         mStopLb := label.new(hoyre, stop40Naa, "40D stopp " + fPris(stop40Naa) + "  (" + fPct((mot - stop40Naa) / mot) + ")",
              style = label.style_label_left, color = color.new(cStop, 20), textcolor = color.white, size = size.small)
 
+// ───── Pågående brudd uten nok volum (tegnes på nytt på siste bar) ──────────────
+var array<line>  lvLinjer = array.new<line>()
+var array<label> lvLapper = array.new<label>()
+lvTekst(string typ, int bar, float piv, float stp, float vr0, float beste, float krav, int volDag) =>
+    int d = bar_index - bar
+    string t = typ + " brudd UTEN nok volum · dag " + str.tostring(d) + "/" + str.tostring(lvDager)
+    if volDag >= 0
+        t := typ + " ✓ volum kom dag " + str.tostring(volDag) + (close <= piv * (1 + overPct / 100) ? " – vurder kjøp, maks " + fPris(piv * (1 + overPct / 100)) : " – over 3 %, ikke jag")
+    else
+        t += "\nvolum bruddag " + fX(vr0) + (d > 0 ? ", beste etter " + fX(beste) : "") + " · krav " + fX(krav) +
+             (close > piv * (1 + overPct / 100) ? " · over 3 %, ikke jag" : "")
+    t + "\npivot " + fPris(piv) + " · stopp " + fPris(stp)
+
+lvTegn(int bar, float piv, float stp, string tekst, string merke) =>
+    int hoyre = bar_index + 8
+    lvLinjer.push(line.new(bar, piv, hoyre, piv, color = cLv, style = line.style_dashed, width = 2))
+    lvLapper.push(label.new(hoyre, piv, tekst, style = label.style_label_left, color = color.new(cLv, 20), textcolor = #131722, size = size.small))
+    if merke != ""
+        lvLapper.push(label.new(bar, piv, merke, yloc = yloc.abovebar, style = label.style_label_down, color = color.new(cLv, 78),
+             textcolor = cLv, size = size.small))
+
+if barstate.islast
+    for l in lvLinjer
+        line.delete(l)
+    for lb in lvLapper
+        label.delete(lb)
+    lvLinjer.clear()
+    lvLapper.clear()
+    if lvPaa and lv40Aktiv and visH40
+        lvTegn(lv40Bar, lv40Piv, lv40Stop, lvTekst("40D", lv40Bar, lv40Piv, lv40Stop, lv40Vr0, lv40Beste, volFak40, lv40VolDag),
+             lvHist ? "" : "40D ⚠ lavt volum")
+    if lvPaa and lvVAktiv and visHVcp
+        lvTegn(lvVBar, lvVPiv, lvVStop, lvTekst("VCP", lvVBar, lvVPiv, lvVStop, lvVVr0, lvVBeste, volFak, lvVVolDag),
+             lvHist ? "" : "VCP ⚠ lavt volum")
+
 // ───── Status (bruddstatus / ferskt_brudd) ───────────────────────────────────
 // 0 ingen · 1 setup · 2 ferskt brudd (signal) · 3 brudd uten volum/trend (ikke signal) · 4 forlenget · 5 falt under pivot
 var int    bSvakBar   = -1
@@ -529,6 +688,8 @@ alertcondition(brudd40, "40D-brudd", "{{ticker}}: 40D-brudd, kurs {{close}}")
 alertcondition(vcpBrudd, "VCP-brudd", "{{ticker}}: VCP-brudd, kurs {{close}}")
 alertcondition(vcpSetup and not vcpSetup[1], "Ny VCP-setup", "{{ticker}}: ny VCP-setup")
 alertcondition(setup40 and not setup40[1], "Ny 40D-setup", "{{ticker}}: nær 40D-motstand")
+alertcondition(lv40Ny or lvVNy, "Brudd uten nok volum", "{{ticker}}: brudd over pivot UTEN nok volum (ikke K2-signal), følges 5 dager")
+alertcondition(nyVol40 or nyVolV, "Volum kom etter brudd", "{{ticker}}: volumet kom etter brudd uten volum – manuell kjøpskandidat, kurs {{close}}")
 
 // ───── Tabell ────────────────────────────────────────────────────────────────
 statusTekst(int s, int bBar, string grunn) =>
@@ -551,8 +712,13 @@ statusFarge(int s) =>
         => #787B86
 
 var table tab = table.new(tabPos == "Øverst høyre" ? position.top_right : tabPos == "Nederst høyre" ? position.bottom_right :
-     tabPos == "Øverst venstre" ? position.top_left : position.bottom_left, 3, 10,
+     tabPos == "Øverst venstre" ? position.top_left : position.bottom_left, 3, 11,
      bgcolor = color.new(#131722, 10), border_color = color.new(#2A2E39, 0), border_width = 1, frame_color = color.new(#2A2E39, 0), frame_width = 1)
+
+// Brudd uten nok volum: dag x/5 og beste volum som andel av kravet, eller dagen volumet kom.
+lvCelle(bool aktiv, int bar, float vr0, float beste, float krav, int volDag) =>
+    aktiv ? (volDag >= 0 ? "✓ volum kom dag " + str.tostring(volDag) :
+         "Dag " + str.tostring(bar_index - bar) + "/" + str.tostring(lvDager) + " · " + str.tostring(math.max(nz(vr0), nz(beste)) / krav * 100, "0") + " % av volumkrav") : "–"
 
 celle(int c, int r, string t, color tc, color bg) =>
     table.cell(tab, c, r, t, text_color = tc, bgcolor = bg, text_size = size.small, text_halign = text.align_left)
@@ -575,30 +741,33 @@ if barstate.islast and visTab
     celle(0, 1, "Status", dim, nb)
     celle(1, 1, statusTekst(vcpStatus, bVcpBar, vSvakGrunn), color.white, color.new(statusFarge(vcpStatus), 35))
     celle(2, 1, statusTekst(s40Status, b40Bar, b40SvakGrunn), color.white, color.new(statusFarge(s40Status), 35))
-    celle(0, 2, "Pivot", dim, nb)
-    celle(1, 2, fPris(vP), txt, nb)
-    celle(2, 2, fPris(mP), txt, nb)
-    celle(0, 3, "Stopp", dim, nb)
-    celle(1, 3, fPris(vS), txt, nb)
-    celle(2, 3, fPris(mS), txt, nb)
-    celle(0, 4, "Risiko", dim, nb)
-    celle(1, 4, na(vP) ? "–" : fPct((vP - vS) / vP), txt, nb)
-    celle(2, 4, na(mP) ? "–" : fPct((mP - mS) / mP), txt, nb)
-    celle(0, 5, "Til pivot", dim, nb)
-    celle(1, 5, na(vP) ? "–" : fPct((vP - close) / vP), txt, nb)
-    celle(2, 5, na(mP) ? "–" : fPct((mP - close) / mP), txt, nb)
-    celle(0, 6, "Posisjon", dim, nb)
-    celle(1, 6, posV ? "Åpen " + str.tostring(bar_index - posVBar) + " d, " + str.tostring((close / posVInn - 1) * 100, "+0.0;-0.0") + " %" : "–", txt, nb)
-    celle(2, 6, pos40 ? "Åpen " + str.tostring(bar_index - pos40Bar) + " d, " + str.tostring((close / pos40Inn - 1) * 100, "+0.0;-0.0") + " %" : "–", txt, nb)
-    celle(0, 7, "Detaljer", dim, nb)
-    celle(1, 7, (vcpOk ? kontrTekst(kDyp, vS0, vNc) + " · " : "") + "TT " + str.tostring(tt) + "/7", txt, nb)
-    celle(2, 7, "Dybde " + fPct((mot - baseLavNaa) / mot), txt, nb)
+    celle(0, 2, "Uten volum", dim, nb)
+    celle(1, 2, lvCelle(lvVAktiv, lvVBar, lvVVr0, lvVBeste, volFak, lvVVolDag), lvVAktiv ? color.white : txt, lvVAktiv ? color.new(cLv, 55) : nb)
+    celle(2, 2, lvCelle(lv40Aktiv, lv40Bar, lv40Vr0, lv40Beste, volFak40, lv40VolDag), lv40Aktiv ? color.white : txt, lv40Aktiv ? color.new(cLv, 55) : nb)
+    celle(0, 3, "Pivot", dim, nb)
+    celle(1, 3, fPris(vP), txt, nb)
+    celle(2, 3, fPris(mP), txt, nb)
+    celle(0, 4, "Stopp", dim, nb)
+    celle(1, 4, fPris(vS), txt, nb)
+    celle(2, 4, fPris(mS), txt, nb)
+    celle(0, 5, "Risiko", dim, nb)
+    celle(1, 5, na(vP) ? "–" : fPct((vP - vS) / vP), txt, nb)
+    celle(2, 5, na(mP) ? "–" : fPct((mP - mS) / mP), txt, nb)
+    celle(0, 6, "Til pivot", dim, nb)
+    celle(1, 6, na(vP) ? "–" : fPct((vP - close) / vP), txt, nb)
+    celle(2, 6, na(mP) ? "–" : fPct((mP - close) / mP), txt, nb)
+    celle(0, 7, "Posisjon", dim, nb)
+    celle(1, 7, posV ? "Åpen " + str.tostring(bar_index - posVBar) + " d, " + str.tostring((close / posVInn - 1) * 100, "+0.0;-0.0") + " %" : "–", txt, nb)
+    celle(2, 7, pos40 ? "Åpen " + str.tostring(bar_index - pos40Bar) + " d, " + str.tostring((close / pos40Inn - 1) * 100, "+0.0;-0.0") + " %" : "–", txt, nb)
+    celle(0, 8, "Detaljer", dim, nb)
+    celle(1, 8, (vcpOk ? kontrTekst(kDyp, vS0, vNc) + " · " : "") + "TT " + str.tostring(tt) + "/7", txt, nb)
+    celle(2, 8, "Dybde " + fPct((mot - baseLavNaa) / mot), txt, nb)
     string volTekst = live ? (liveTidlig ? "Venter (" + str.tostring(minutterInn, "0") + " min inn)" :
          str.tostring(volSnitt > 0 ? nz(volume) / volSnitt : na, "0.0") + "× nå → proj. " + str.tostring(rvol, "0.0") + "× (" + str.tostring(andelDag * 100, "0") + " % av dagen)") :
          (na(rvol) ? "–" : str.tostring(rvol, "0.0") + "×")
-    celle(0, 9, "Historikk", dim, nb)
-    celle(1, 9, nV == 0 ? "Ingen handler" : str.tostring(nV) + " handler · " + str.tostring(vV * 100.0 / nV, "0") + " % vinn · " + str.tostring(rV / nV, "+0.00;-0.00") + "R", txt, nb)
-    celle(2, 9, n40 == 0 ? "Ingen handler" : str.tostring(n40) + " handler · " + str.tostring(v40 * 100.0 / n40, "0") + " % vinn · " + str.tostring(r40 / n40, "+0.00;-0.00") + "R", txt, nb)
-    celle(0, 8, live ? "Volum live" : "Volum i dag", dim, nb)
-    celle(1, 8, volTekst, txt, nb)
-    celle(2, 8, "Krav: VCP " + str.tostring(volFak, "0.0") + "× · 40D " + str.tostring(volFak40, "0.0") + "×", dim, nb)
+    celle(0, 10, "Historikk", dim, nb)
+    celle(1, 10, nV == 0 ? "Ingen handler" : str.tostring(nV) + " handler · " + str.tostring(vV * 100.0 / nV, "0") + " % vinn · " + str.tostring(rV / nV, "+0.00;-0.00") + "R", txt, nb)
+    celle(2, 10, n40 == 0 ? "Ingen handler" : str.tostring(n40) + " handler · " + str.tostring(v40 * 100.0 / n40, "0") + " % vinn · " + str.tostring(r40 / n40, "+0.00;-0.00") + "R", txt, nb)
+    celle(0, 9, live ? "Volum live" : "Volum i dag", dim, nb)
+    celle(1, 9, volTekst, txt, nb)
+    celle(2, 9, "Krav: VCP " + str.tostring(volFak, "0.0") + "× · 40D " + str.tostring(volFak40, "0.0") + "×", dim, nb)

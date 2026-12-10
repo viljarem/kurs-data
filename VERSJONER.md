@@ -20,7 +20,7 @@ bruke samme regelsett, ellers viser de ikke de samme signalene.
 
 | Del | Versjon | Regelsett | Dato | Git-tag |
 |---|---|---|---|---|
-| `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.1** | K2 | 2026-12-08 | `pine-graf-v1.1.1` |
+| `tradingview/breakout_40d_vcp.pine` (graf) | **1.1.2** | K2 | 2026-12-10 | `pine-graf-v1.1.2` |
 | `tradingview/minervini_screener.pine` (Pine Screener) | **1.1.1** | K2 | 2026-12-08 | `pine-screener-v1.1.1` |
 | Regelsett / kalibrering | **K2** | – | 2026-12-06 | `regelsett-K2` |
 | `kursdata` (henting + kvalitet) | **1.1.1** | – | 2026-12-07 | `kursdata-v1.1.1` |
@@ -67,6 +67,12 @@ Detaljer i `backtest/resultater/sammendrag.md`.
 
 ## Logg
 
+- **2026-12-10** · Pine graf 1.1.2 (PATCH, bare visning, ingen endring i K2-signaler eller handler):
+  brudd uten nok volum (alle K2-krav unntatt volumet) merkes gult med ⚠ over baren og følges i
+  5 handelsdager. Kommer volum ≥ kravet dag 1–5 med close 0–3 % over pivot, merkes dagen «✓ volum».
+  Pågående vises med gul pivotlinje, ny tabellrad «Uten volum» og to nye varsler. Innstillingene er
+  ryddet i grupper (Brudd-typer, Vis på grafen, Tabell, Live, Farger). Daglig rapport får seksjonen
+  «Brudd uten nok volum» og CSV-kategorien `lavvolum`. Backtest: `backtest/skript/lavvolum_brudd.py`.
 - **2026-12-08** · Pine graf 1.1.1 og Pine Screener 1.1.1 (PATCH, bare visning, ingen endring i
   signaler eller handler): 40D får status 3 «Over pivot – …» når close krysser over motstanden uten
   å bli kjøpssignal, med grunnen (f.eks. «mangler volum»). Tidligere viste 40D «Ingen» i dette

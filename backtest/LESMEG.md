@@ -31,3 +31,4 @@ Resultater:
 - backtest/resultater/ = siste kjøring på kurs-data (6. des 2026: 40d K2 +0,63R, VCP K2 +0,41R; K1 +0,58R / +0,31R).
 - backtest/resultater_2026-12-05_minervinis-data/ = første kjøring på Minervinis-data (+0,55R / +0,35R), til sammenligning.
   Færre handler i 2017 nå fordi kurs-data starter 2016-12 (mot 2016-07) og indikatorene trenger 260 dager oppvarming.
+- skript/lavvolum_brudd.py: brudd uten nok volum (K2 unntatt volum) – hvor ofte kommer volum dag 1–10 og utfall. Skriver resultater/lavvolum_*.csv

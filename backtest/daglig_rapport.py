@@ -30,8 +30,12 @@ def tk(t): return t.replace(".OL", "")
 # --- signaler K2 siste 12 mnd, simulert med exit-regel ---
 b = signaler.brudd_hendelser(aktiv, vinduer=(40,))
 v = signaler.vcp_hendelser(aktiv)
-b = b[(b.volratio >= 3) & (b.dybde <= .20) & (b.ext <= .03) & (b.tt >= 6) & (b.omsetning >= MIN_OMS)]
-v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.volratio >= 1.4) & (v.ext <= .03) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
+# K2 uten volumkravet; volumet skiller fulle brudd fra lavvolumbrudd (se seksjonen lenger ned).
+b = b[(b.dybde <= .20) & (b.ext <= .03) & (b.tt >= 6) & (b.omsetning >= MIN_OMS)]
+v = v[(v.siste_dyp <= .10) & (v.tt >= 6) & (v.ext <= .03) & (v.omsetning >= MIN_OMS)].assign(base_lav=lambda x: x.siste_bunn)
+VOLKRAV = {"40D": 3.0, "VCP": 1.4}
+lv_b, lv_v = b[~(b.volratio >= 3)], v[~(v.volratio >= 1.4)]
+b, v = b[b.volratio >= 3], v[v.volratio >= 1.4]
 rader = []
 # Som Pine-grafen: én åpen handel per type, kjøp på close bruddagen, exit fra dagen etter
 # når Low <= stopp eller close < SMA50. Nye signaler ignoreres mens handelen er åpen.
@@ -77,6 +81,34 @@ if not V.empty:
     typer = V.groupby("t")["type"].agg(lambda x: " + ".join(sorted(set(x))))
     V = V.sort_values(["under"]).drop_duplicates("t").assign(type=lambda x: x.t.map(typer)).head(12)
 
+# --- brudd uten nok volum (lavvolum): følges bruddag + 5 handelsdager ---
+# Ikke K2-signal. Backtest (backtest/skript/lavvolum_brudd.py, 2017–2026): kommer volum ≥ kravet
+# dag 1–5 mens close er 0–3 % over pivot, ga kjøp den dagen +0,61R (40D, n=97) og +0,29R (VCP, n=197;
+# dag 1 alene +0,40R). Etter dag 5 var sent volum negativt for 40D, og over halvparten har falt under pivot.
+LV_DAGER = 5
+opptatt = set(A.t) if not A.empty else set()
+lv, lv_ute = [], []
+for typ, e in (("40D", lv_b), ("VCP", lv_v)):
+    krav = VOLKRAV[typ]
+    for x in e.itertuples():
+        d = aktiv[x.ticker]; n = len(d); i = int(x.i)
+        if n - 1 - i > LV_DAGER or tk(x.ticker) in opptatt: continue
+        c = d.Close.to_numpy(); vol = d.Volume.to_numpy(); snitt = d.Vsnitt50.iloc[i]
+        vol_dag = falt = None; beste = 0.0
+        for k in range(1, n - i):
+            vr = vol[i + k] / snitt if snitt > 0 else 0.0
+            beste = max(beste, vr)
+            if c[i + k] < x.pivot: falt = k; break
+            if vol_dag is None and vr >= krav and c[i + k] <= x.pivot * 1.03: vol_dag = k
+        rad = dict(t=tk(x.ticker), type=typ, dato=x.dato, dag=n - 1 - i, piv=x.pivot, close=c[-1], krav=krav,
+                   vr0=x.volratio, beste=beste, vol_dag=vol_dag, stopp=max(x.base_lav, c[i] * 0.93), tt=int(d.TT.iloc[-1]),
+                   uten_bar=d.index[-1] < siste)
+        if falt is None and not rad["uten_bar"]: lv.append(rad)
+        elif falt == n - 1 - i: lv_ute.append(rad)
+LV = pd.DataFrame(lv)
+if not LV.empty:
+    LV = LV.sort_values(["vol_dag", "dato"], na_position="last").drop_duplicates(["t", "type"], keep="last")
+
 # --- tekst ---
 L = [f"# Daglig rapport {siste:%d.%m.%Y} (regelsett K2)", ""]
 if status.get("siste_handelsdag") != f"{siste:%Y-%m-%d}" or not status.get("komplett", False):
@@ -102,6 +134,25 @@ else:
         avst = (x.close / x.sma50 - 1) * 100
         L.append(f"| {x.t}{' ⚠️' if avst < 3 else ''}{' (ingen handel i dag)' if x.uten_bar else ''} | {x.type} | {x.dato:%d.%m} | {kr(x.inn)} | {kr(x.close)} | {pst(res)} | {kr(x.sma50)} | {pst(avst)} |")
     L.append("")
+L += [f"## Brudd uten nok volum (følges {LV_DAGER} dager, ikke K2-signal)", ""]
+if LV.empty: L += ["Ingen.", ""]
+else:
+    L += ["| Aksje | Type | Bruddag | Dag | Pivot | Close | Over pivot | Volum bruddag | Beste volum etter | Status |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for _, x in LV.iterrows():
+        over = x.close / x.piv - 1
+        if pd.notna(x.vol_dag): st = f"✅ volum kom dag {int(x.vol_dag)}" + (" – vurder kjøp" if over <= .03 else " – over 3 %, ikke jag")
+        elif over > .03: st = "over 3 %, ikke jag"
+        else: st = "venter på volum"
+        def vt(r): return f"{str(round(r, 1)).replace('.', ',')}× ({r / x.krav * 100:.0f} %)"
+        L.append(f"| {x.t} | {x.type} | {x.dato:%d.%m} | {x.dag}/{LV_DAGER} | {kr(x.piv)} | {kr(x.close)} | {pst(over * 100)} | {vt(x.vr0)} | "
+                 f"{vt(x.beste) if x.dag > 0 else '–'} | {st} |")
+    L.append("")
+    L += ["Volumkrav: 40D 3,0×, VCP 1,4× snitt 50 d (prosent = andel av kravet). "
+          "Kommer volumet dag 1–5 med close 0–3 % over pivot, er det en manuell kjøpskandidat (backtest 40D +0,61R, VCP +0,29R per handel).", ""]
+aktive = set(zip(LV.t, LV.type)) if not LV.empty else set()
+lv_ute = [x for x in lv_ute if (x["t"], x["type"]) not in aktive]
+if lv_ute:
+    L += ["Ute i dag (falt under pivot): " + ", ".join(f"{x['t']} ({x['type']})" for x in lv_ute), ""]
 L += ["## Vaktliste (maks 5 % under pivot, TT ≥ 6, omsetning ≥ 5 mill.)", ""]
 if V.empty: L += ["Ingen.", ""]
 else:
@@ -122,5 +173,9 @@ for kat, df in (("kjopbart", nye), ("selg", selg), ("aapen", hold)):
 for _, x in (V.iterrows() if not V.empty else []):
     csv.append(dict(kategori="vaktliste", aksje=x.t, type=x.type, pivot=round(x.piv, 2), kjop_maks=round(x.piv * 1.03, 2),
                     stopp=round(x.stopp, 2), close=round(x.close, 2), under_pivot_pct=round(x.under, 1), tt=x.tt))
+for _, x in (LV.iterrows() if not LV.empty else []):
+    csv.append(dict(kategori="lavvolum", aksje=x.t, type=x.type, bruddag=f"{x.dato:%Y-%m-%d}", pivot=round(x.piv, 2),
+                    kjop_maks=round(x.piv * 1.03, 2), stopp=round(x.stopp, 2), close=round(x.close, 2), tt=x.tt,
+                    dag=int(x.dag), vol_bruddag_pct=round(x.vr0 / x.krav * 100), vol_kom_dag=int(x.vol_dag) if pd.notna(x.vol_dag) else None))
 pd.DataFrame(csv).to_csv(f"{UT}/{siste:%Y-%m-%d}.csv", index=False)
 print(tekst)

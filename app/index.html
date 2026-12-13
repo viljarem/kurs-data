@@ -119,10 +119,11 @@ footer a{color:inherit}
     <div class="legend"><span><i style="background:#2b6cb0"></i>SMA50</span><span><i style="background:#8a8f98"></i>SMA150</span><span><i style="background:var(--ink)"></i>SMA200</span><span>▲ kjøp · ● salg · stiplet: pivot og stopp for åpen handel eller setup</span></div>
     <div id="varsel">
       <h3>Prisvarsel</h3>
-      <p class="note" style="margin:0">Lages i TradingView, som sender push til TradingView-appen på telefonen når kursen krysser nivået. Varselet fyrer én gang og gjelder i 30 dager.</p>
+      <p class="note" style="margin:0">Lagres i fanen «Varsler» i handelsloggen. Den sjekkes hvert 5. minutt i børstiden, og du får push i ntfy-appen når kursen krysser nivået. Varselet slår ut én gang.</p>
       <div class="rad">
         <label>Pris<input id="vpris" type="number" step="0.01" min="0" inputmode="decimal" style="width:130px"></label>
-        <label>Når kursen<select id="vretn"><option value="cross_up">krysser opp</option><option value="cross_down">krysser ned</option></select></label>
+        <label>Når kursen<select id="vretn"><option value="over">krysser opp</option><option value="under">krysser ned</option></select></label>
+        <label>Notat<input id="vnotat" maxlength="200" placeholder="valgfritt" style="width:160px"></label>
         <span id="vhurtig" style="display:flex;flex-wrap:wrap;gap:6px"></span>
         <button id="vlag" class="on">Lag varsel</button>
       </div>
@@ -327,67 +328,64 @@ async function visGraf(t) {
 }
 
 
-/* ---------- Prisvarsler (TradingView MCP) ---------- */
-const TVS = 'TradingView MCP';
+/* ---------- Prisvarsler (fanen «Varsler» i Handelslogg-arket; Apps Script sjekker og sender push via ntfy) ---------- */
+const GS = 'Google Sheets', ARK = '1YLk59i28Ectl-t5YguT094runjGFpBSulNxwJKQKR_E';
 let mcp, VARSLER = null, vHurtig = {};
-async function tvMcp() { if (mcp === undefined) mcp = await claude.use('mcp'); return mcp; }
+async function gMcp() { if (mcp === undefined) mcp = await claude.use('mcp'); return mcp; }
 function vFeil(e) {
   const c = e?.code;
-  if (c === 'server_not_connected') return 'TradingView MCP er ikke koblet til. Sjekk claude.ai, Innstillinger, Connectors.';
-  if (c === 'needs_reauth') return 'Innloggingen til TradingView MCP har gått ut. Koble til på nytt under claude.ai, Innstillinger, Connectors.';
-  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'blocked_by_policy') return 'Siden har ikke lov til å bruke TradingView. Last siden på nytt og godta når Claude spør.';
-  if (c === 'tool_error') return 'TradingView svarte med feil: ' + (e.message || '').slice(0, 200);
-  if (c === 'server_unavailable' || c === 'upstream_error') return 'TradingView svarte ikke. Prøv igjen om litt.';
+  if (c === 'server_not_connected') return 'Google Sheets er ikke koblet til. Sjekk claude.ai, Innstillinger, Connectors.';
+  if (c === 'needs_reauth') return 'Innloggingen til Google Sheets har gått ut. Koble til på nytt under claude.ai, Innstillinger, Connectors.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'blocked_by_policy') return 'Siden har ikke lov til å bruke Google Sheets. Last siden på nytt og godta når Claude spør.';
+  if (c === 'tool_error') return 'Google Sheets svarte med feil: ' + (e.message || '').slice(0, 200);
+  if (c === 'server_unavailable' || c === 'upstream_error') return 'Google Sheets svarte ikke. Prøv igjen om litt.';
   return 'Varsler er ikke tilgjengelig her (' + (c || e?.message || e) + ').';
 }
-async function hentVarsler(fersk) {
-  const m = await tvMcp(); if (!m) throw {code: 'not_granted'};
-  const r = await m.callTool(TVS, 'mcp-tv-list-alerts', {}, {cache: {staleTime: 120000, gcTime: 600000, refresh: !!fersk}});
-  VARSLER = Array.isArray(r.payload?.alerts) ? r.payload.alerts : [];
+async function hentVarsler() {
+  const m = await gMcp(); if (!m) throw {code: 'not_granted'};
+  const r = await m.callTool(GS, 'get_values', {spreadsheetId: ARK, range: 'Varsler!A2:I500'}, {cache: false});
+  const v = r.payload?.values || r.payload?.content?.values || r.payload?.valueRanges?.[0]?.values || [];
+  VARSLER = v.map((x, i) => ({rad: i + 2, id: x[0], aksje: String(x[1] || '').toUpperCase(), retning: x[2], pris: parseFloat(String(x[3] ?? '').replace(/\s/g, '').replace(',', '.')), status: x[4], laget: x[5], utlost: x[6], kurs: x[7], notat: x[8]})).filter(x => x.aksje);
 }
 async function visVarsler(t, fersk) {
-  const sym = 'OSL:' + t;
   if (VARSLER === null || fersk) {
     $('#vstatus').textContent = 'Henter varsler …';
-    try { await hentVarsler(fersk); $('#vstatus').textContent = ''; }
+    try { await hentVarsler(); $('#vstatus').textContent = ''; }
     catch (e) { $('#vstatus').textContent = vFeil(e); $('#vliste').innerHTML = ''; return; }
   }
   if (S.ticker !== t) return;
-  const mine = VARSLER.filter(a => a.symbol === sym);
-  const alle = VARSLER.filter(a => String(a.name || '').startsWith('App ') && a.active);
-  $('#vliste').innerHTML = (mine.length ? mine.map(a => {
-    const egen = String(a.name || '').startsWith('App ');
-    const ret = /up/.test(a.condition_type || '') ? 'krysser opp' : /down/.test(a.condition_type || '') ? 'krysser ned' : esc(a.condition_type);
-    return `<li><span class="n">${nf(a.threshold)}</span><span>${ret}</span><span class="note">${esc(a.name)}</span><span class="note">${a.active ? 'aktiv' : 'inaktiv'}</span>${egen ? `<button data-slett="${esc(a.alert_id)}">Slett</button>` : '<span class="note">fra K2-synken</span>'}</li>`;
-  }).join('') : `<li class="note">Ingen varsler på ${esc(t)}.</li>`) +
-    (alle.length ? `<li class="note">Aktive varsler laget her: ${alle.map(a => esc(String(a.symbol || '').replace('OSL:', '')) + ' ' + nf(a.threshold)).join(', ')}</li>` : '');
+  const mine = VARSLER.filter(a => a.aksje === t && a.status !== 'slettet').reverse();
+  const alle = VARSLER.filter(a => a.status === 'aktiv' && a.aksje !== t);
+  $('#vliste').innerHTML = (mine.length ? mine.map(a => `<li><span class="n">${nf(a.pris)}</span><span>${a.retning === 'under' ? 'krysser ned' : 'krysser opp'}</span>
+      <span class="note">${a.status === 'utløst' ? 'utløst ' + esc(a.utlost) + ' på ' + nf(parseFloat(String(a.kurs).replace(',', '.'))) : esc(a.status)}</span><span class="note">${esc(a.notat || '')}</span>
+      ${a.status === 'aktiv' ? `<button data-slett="${esc(a.rad)}">Slett</button>` : ''}</li>`).join('') : `<li class="note">Ingen varsler på ${esc(t)}.</li>`) +
+    (alle.length ? `<li class="note">Andre aktive varsler: ${alle.map(a => esc(a.aksje) + ' ' + (a.retning === 'under' ? '↓' : '↑') + ' ' + nf(a.pris)).join(', ')}</li>` : '');
 }
 function settHurtig(t, g, aapne, li) {
   vHurtig = {};
   const s = aapne[0]; const l = li.find(x => x.pivot);
   if (s) { vHurtig.Pivot = s.pivot; vHurtig.Stopp = s.stopp; } else if (l) { vHurtig.Pivot = l.pivot; vHurtig.Stopp = l.stopp; }
-  const s50 = g.s50[g.s50.length - 1]; if (s50) vHurtig.SMA50 = s50;
+  const s50 = g.s50[g.s50.length - 1]; if (s50) vHurtig.SMA50 = Math.round(s50 * 100) / 100;
   $('#vhurtig').innerHTML = Object.entries(vHurtig).map(([k, v]) => `<button data-hurtig="${esc(k)}">${esc(k)} ${nf(v)}</button>`).join('');
-  $('#vpris').value = ''; $('#vstatus').textContent = '';
+  $('#vpris').value = ''; $('#vnotat').value = ''; $('#vstatus').textContent = '';
 }
+function naaTekst() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 async function lagVarsel() {
-  const t = S.ticker, pris = Math.round(parseFloat($('#vpris').value.replace(',', '.')) * 100) / 100, retn = $('#vretn').value;
+  const t = S.ticker, pris = Math.round(parseFloat($('#vpris').value.replace(',', '.')) * 100) / 100, retn = $('#vretn').value, notat = $('#vnotat').value.trim().slice(0, 200);
   if (!t || !(pris > 0)) { $('#vstatus').textContent = 'Skriv inn en pris først.'; return; }
-  const m = await tvMcp(); if (!m) { $('#vstatus').textContent = vFeil({code: 'not_granted'}); return; }
-  const txt = `${t} ${retn === 'cross_up' ? 'over' : 'under'} ${nf(pris)}`;
-  $('#vlag').disabled = true; $('#vstatus').textContent = 'Lager varsel …';
+  const m = await gMcp(); if (!m) { $('#vstatus').textContent = vFeil({code: 'not_granted'}); return; }
+  $('#vlag').disabled = true; $('#vstatus').textContent = 'Lagrer varsel …';
   try {
-    await m.callTool(TVS, 'mcp-tv-create-alert', {symbol: 'OSL:' + t, condition: retn, price: pris, name: 'App ' + txt,
-      message: `${txt} (varsel fra Aksjer K2)`, auto_deactivate: true, mobile_push: true, popup: true, resolution: '1'});
-    $('#vstatus').textContent = `Varsel lagt inn: ${txt}. Du får push fra TradingView-appen når det slår ut.`;
-    await visVarsler(t, true); $('#vstatus').textContent = `Varsel lagt inn: ${txt}. Du får push fra TradingView-appen når det slår ut.`;
-  } catch (e) { $('#vstatus').textContent = vFeil(e) + (e?.code === 'server_unavailable' || e?.code === 'upstream_error' ? ' Sjekk listen før du prøver igjen, varselet kan ha blitt laget.' : ''); }
+    await m.callTool(GS, 'append_values', {spreadsheetId: ARK, range: 'Varsler!A1', values: [[Date.now().toString(36), t, retn, pris, 'aktiv', naaTekst(), '', '', notat]]});
+    await visVarsler(t, true);
+    $('#vstatus').textContent = `Varsel lagret: ${t} ${retn === 'under' ? 'under' : 'over'} ${nf(pris)}. Du får push når det slår ut.`;
+  } catch (e) { $('#vstatus').textContent = vFeil(e) + (e?.code === 'server_unavailable' || e?.code === 'upstream_error' ? ' Sjekk listen før du prøver igjen, varselet kan ha blitt lagret.' : ''); }
   finally { $('#vlag').disabled = false; }
 }
 async function slettVarsel(knapp) {
   if (knapp.dataset.bekreft !== '1') { knapp.dataset.bekreft = '1'; knapp.textContent = 'Bekreft sletting'; return; }
-  const m = await tvMcp(); knapp.disabled = true;
-  try { await m.callTool(TVS, 'mcp-tv-delete-alert', {alert_ids: [Number(knapp.dataset.slett)]}); await visVarsler(S.ticker, true); }
+  const m = await gMcp(); knapp.disabled = true;
+  try { await m.callTool(GS, 'update_values', {spreadsheetId: ARK, range: `Varsler!E${Number(knapp.dataset.slett)}`, values: [['slettet']]}); await visVarsler(S.ticker, true); }
   catch (e) { $('#vstatus').textContent = vFeil(e); knapp.disabled = false; }
 }
 $('#vlag').addEventListener('click', lagVarsel);
@@ -404,7 +402,7 @@ function rute() {
 function tilGraf(t) { S.ticker = t; if (location.hash === '#graf') rute(); else location.hash = 'graf'; }
 addEventListener('hashchange', rute);
 document.addEventListener('click', e => {
-  const hb = e.target.closest('[data-hurtig]'); if (hb) { $('#vpris').value = vHurtig[hb.dataset.hurtig]; $('#vretn').value = hb.dataset.hurtig === 'Pivot' ? 'cross_up' : 'cross_down'; return; }
+  const hb = e.target.closest('[data-hurtig]'); if (hb) { $('#vpris').value = vHurtig[hb.dataset.hurtig]; $('#vretn').value = hb.dataset.hurtig === 'Pivot' ? 'over' : 'under'; return; }
   const sb = e.target.closest('[data-slett]'); if (sb) { slettVarsel(sb); return; }
   const k = e.target.closest('[data-t]'); if (k && k.dataset.t && !e.target.closest('a')) { tilGraf(k.dataset.t); return; }
   const th = e.target.closest('th[data-k]'); if (th) { const kk = th.dataset.k; S.sort = {k: kk, d: S.sort.k === kk ? -S.sort.d : (kk === 't' || kk === 'liste' ? 1 : -1)}; visScreener(); return; }

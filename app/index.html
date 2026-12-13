@@ -57,7 +57,13 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chk{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;min-height:44px}
 .chk input{min-height:0;width:18px;height:18px;accent-color:var(--acc)}
-#chart{height:min(62vh,560px);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.verktoy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.tegn{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+@media(max-width:600px){.tegn{flex-basis:100%}}
+.tegn button{flex:none;padding:8px 12px}
+.tegn button.highcharts-active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.highcharts-popup{display:none!important}
+#chart{height:min(68vh,620px);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ghead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:0 0 10px}
 .ghead .t{font-size:32px;font-weight:600;line-height:1}
 .ghead a{color:var(--mut);font-size:14px}
@@ -115,8 +121,21 @@ footer a{color:inherit}
       <span class="chk"><input type="checkbox" id="slog"><label for="slog" class="chk" style="color:inherit">Log-skala</label></span>
     </div>
     <div class="ghead" id="ghead"></div>
+    <div class="verktoy">
+      <div class="highcharts-bindings-container tegn" role="toolbar" aria-label="Tegneverktøy">
+        <button class="highcharts-segment" title="Trendlinje mellom to punkter">Linje</button>
+        <button class="highcharts-ray" title="Linje som fortsetter mot høyre">Stråle</button>
+        <button class="highcharts-horizontal-line" title="Horisontal linje">Horisontal</button>
+        <button class="highcharts-fibonacci" title="Fibonacci-nivåer">Fibonacci</button>
+        <button class="highcharts-rectangle-annotation" title="Rektangel">Boks</button>
+        <button class="highcharts-label-annotation" title="Tekst eller prismerke">Tekst</button>
+      </div>
+      <span id="tvalgt" hidden><input id="ttekst" placeholder="Tekst" maxlength="60" style="width:140px" hidden><button id="tslett">Slett valgt</button></span>
+      <button id="tslettalle">Slett alle</button>
+      <span id="tstatus" class="note"></span>
+    </div>
     <div id="chart"></div>
-    <div class="legend"><span><i style="background:#2b6cb0"></i>SMA50</span><span><i style="background:#8a8f98"></i>SMA150</span><span><i style="background:var(--ink)"></i>SMA200</span><span>▲ kjøp · ● salg · stiplet: pivot og stopp for åpen handel eller setup</span></div>
+    <div class="legend"><span><i style="background:#2b6cb0"></i>SMA50</span><span><i style="background:#8a8f98"></i>SMA150</span><span><i style="background:var(--ink)"></i>SMA200</span><span>Flagg: kjøp · sirkel: salg med resultat · stiplet: pivot og stopp for åpen handel eller setup</span></div>
     <div id="varsel">
       <h3>Prisvarsel</h3>
       <p class="note" style="margin:0">Lagres i fanen «Varsler» i handelsloggen. Den sjekkes hvert 5. minutt i børstiden, og du får push i ntfy-appen når kursen krysser nivået. Varselet slår ut én gang.</p>
@@ -159,9 +178,11 @@ footer a{color:inherit}
     <div class="soon"><h2 style="margin-top:0">Logg kommer i runde to</h2><p>Her kommer registrering av kjøp og salg rett inn i handelsloggen, med posisjonskalkulator, grunnlag, lærdom og oppsummering.</p></div>
   </section>
 </main>
-<footer class="wrap">Data: kurs-data (sluttkurser, ujustert som TradingView). Regelsett K2. Grafer: <a href="https://www.tradingview.com/lightweight-charts/">TradingView Lightweight Charts</a>.</footer>
+<footer class="wrap">Data: kurs-data (sluttkurser, ujustert som TradingView). Regelsett K2. Grafer: <a href="https://www.highcharts.com/">Highcharts</a> (fri til personlig bruk).</footer>
 
-<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/highstock.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/annotations-advanced.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/stock-tools.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -205,8 +226,8 @@ async function start() {
   if (!APP.komplett) melding(`OBS: kursdata for ${dm(APP.dato)} er ikke komplette (dekning ${Math.round((APP.dekning || 0) * 100)} %).`);
   if (!APP.rapport) melding('Rapporten for siste handelsdag mangler, så listene er tomme.');
   $('#tlist').innerHTML = APP.screener.map(r => `<option value="${esc(r.t)}">${esc(r.navn)}</option>`).join('');
-  visIdag(); initScreener(); visScreener(); rute();
   grafP = lesAlt('graf.json.gz').then(b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).json()).then(g => (GRAF = g)).catch(e => { melding('Klarte ikke å laste grafdata (' + (e?.code || e?.message) + ').'); });
+  visIdag(); initScreener(); visScreener(); rute();
 }
 
 /* ---------- I dag ---------- */
@@ -264,23 +285,31 @@ function visScreener() {
     <td class="n">${x.rs ?? '–'}</td><td class="n">${pf(x.fra_topp)}</td><td class="n ${cls(x.sma50)}">${pf(x.sma50)}</td><td class="n">${nf(x.oms, 1)}</td><td>${esc(LN[lst.get(x.t)] || '')}</td></tr>`).join('')}</tbody></table>`;
 }
 
-/* ---------- Graf ---------- */
-let chart = null, ser = {}, ro = null;
-let P = {};
-function lagChart() {
-  const el = $('#chart'); el.innerHTML = '';
-  const mork = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
-  const ink = mork ? '#ecedef' : '#111214', grid = mork ? '#2c2e33' : '#e2e4e7';
-  P = {'40D': '#ff4f00', VCP: mork ? '#4c9bff' : '#0b62d6', H1: mork ? '#a98bff' : '#7a3ff2', dn: mork ? '#ff6b5e' : '#c4251c', acc: '#ff4f00'};
-  chart = LightweightCharts.createChart(el, {autoSize: true, layout: {background: {color: 'transparent'}, textColor: ink, fontFamily: 'Geist, sans-serif'},
-    grid: {vertLines: {color: grid}, horzLines: {color: grid}}, rightPriceScale: {borderColor: grid}, timeScale: {borderColor: grid}, crosshair: {mode: 0}, localization: {locale: 'nb-NO'}});
-  ser.c = chart.addCandlestickSeries({upColor: mork ? '#3ccf8e' : '#0a7d4f', downColor: mork ? '#ff6b5e' : '#c4251c', borderVisible: false, wickUpColor: mork ? '#3ccf8e' : '#0a7d4f', wickDownColor: mork ? '#ff6b5e' : '#c4251c'});
-  ser.v = chart.addHistogramSeries({priceFormat: {type: 'volume'}, priceScaleId: 'v', color: mork ? '#3a3d44' : '#c9ccd1'});
-  chart.priceScale('v').applyOptions({scaleMargins: {top: .82, bottom: 0}});
-  ser.c.priceScale().applyOptions({scaleMargins: {top: .06, bottom: .2}});
-  ser.s50 = chart.addLineSeries({color: '#2b6cb0', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
-  ser.s150 = chart.addLineSeries({color: '#8a8f98', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
-  ser.s200 = chart.addLineSeries({color: mork ? '#ecedef' : '#111', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
+/* ---------- Graf (Highcharts Stock, tegninger lagres per aksje i appens database) ---------- */
+let chart = null, P = {}, valgt = null, db, tegnOk = false, tegnTimer = null, tegnFor = null;
+const ms = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+function erMork() { const th = document.documentElement.dataset.theme; return th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
+function tstatus(t) { $('#tstatus').textContent = t; }
+async function hentDb() { if (db === undefined) db = await claude.use('db'); return db; }
+async function lastTegninger(t) {
+  tegnOk = false; const d = await hentDb(); if (!d) { tstatus('Tegninger lagres ikke i denne visningen.'); return []; }
+  try { const snap = await d.doc('tegninger/' + t).get(); tegnOk = true; return snap.exists ? (snap.data().ann || []) : []; }
+  catch (e) { tstatus('Fikk ikke hentet lagrede tegninger.'); return []; }
+}
+function serAnn(a) { const o = JSON.parse(JSON.stringify(a.options)); delete o.events; return o; }
+function lagreTegninger() {
+  if (!chart || !tegnOk || !db || tegnFor !== S.ticker) return;
+  clearTimeout(tegnTimer);
+  tegnTimer = setTimeout(async () => {
+    const t = tegnFor, ann = chart.annotations.map(serAnn);
+    try { await db.doc('tegninger/' + t).set({ann, endret: new Date().toISOString()}); tstatus(ann.length ? `Lagret (${ann.length})` : ''); }
+    catch (e) { tstatus('Klarte ikke å lagre tegningene.'); }
+  }, 600);
+}
+function velg(a) {
+  valgt = a || null; $('#tvalgt').hidden = !valgt;
+  const erTekst = valgt && valgt.options.langKey === 'label';
+  $('#ttekst').hidden = !erTekst; if (erTekst) $('#ttekst').value = (valgt.options.labelOptions?.format || '').replace('{y:.2f}', '');
 }
 async function visGraf(t) {
   if (!t) { const kj = rad('kjopbart')[0] || rad('aapen')[0] || rad('vaktliste')[0]; t = kj ? kj.aksje : APP.screener[0].t; }
@@ -289,36 +318,73 @@ async function visGraf(t) {
   if (!GRAF) { $('#ghead').innerHTML = `<span class="t">${esc(t)}</span><span class="note">Laster grafdata …</span>`; await grafP; if (!GRAF || S.ticker !== t) return; }
   const g = GRAF[t], sc = APP.screener.find(x => x.t === t);
   if (!g) { $('#ghead').innerHTML = `<span class="t">${esc(t)}</span><span class="note">Ingen grafdata for denne aksjen.</span>`; return; }
-  if (!chart) lagChart();
-  const T = g.d.map(d => d);
-  ser.c.setData(T.map((d, i) => ({time: d, open: g.o[i], high: g.h[i], low: g.l[i], close: g.c[i]})));
-  ser.v.setData(T.map((d, i) => ({time: d, value: g.v[i], color: g.c[i] >= g.o[i] ? 'rgba(10,125,79,.35)' : 'rgba(196,37,28,.35)'})));
-  for (const k of ['s50', 's150', 's200']) ser[k].setData(T.map((d, i) => g[k][i] == null ? {time: d} : {time: d, value: g[k][i]}));
+  if (typeof Highcharts === 'undefined') { $('#ghead').innerHTML = `<span class="t">${esc(t)}</span><span class="note">Grafbiblioteket lastet ikke. Last siden på nytt.</span>`; return; }
+  const mork = erMork(), ink = mork ? '#ecedef' : '#111214', grid = mork ? '#2c2e33' : '#e2e4e7', up = mork ? '#3ccf8e' : '#0a7d4f', dn = mork ? '#ff6b5e' : '#c4251c';
+  P = {'40D': '#ff4f00', VCP: mork ? '#4c9bff' : '#0b62d6', H1: mork ? '#a98bff' : '#7a3ff2', dn, acc: '#ff4f00'};
+  const T = g.d.map(ms);
   const vis = {'40D': $('#s40').checked, VCP: $('#svcp').checked, H1: $('#sh1').checked};
-  const fc = P;
   const sigs = g.sig.filter(s => vis[s.type]);
-  const m = [];
-  for (const s of sigs) {
-    if (s.dato >= g.fra) m.push({time: s.dato, position: 'belowBar', color: fc[s.type], shape: 'arrowUp', text: s.type});
-    if (s.ut_dato && s.ut_dato >= g.fra) m.push({time: s.ut_dato, position: 'aboveBar', color: fc[s.type], shape: 'circle', text: (s.R != null && s.type !== 'H1' ? (s.R > 0 ? '+' : '') + s.R.toFixed(1) + 'R' : (s.pst > 0 ? '+' : '') + s.pst.toFixed(0) + '%')});
-  }
-  m.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
-  ser.c.setMarkers(m);
-  (ser.lines || []).forEach(l => ser.c.removePriceLine(l)); ser.lines = [];
-  const linje = (p, tittel, f) => p && ser.lines.push(ser.c.createPriceLine({price: p, color: f, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: tittel}));
   const aapne = g.sig.filter(s => s.grunn === 'åpen' && s.type !== 'H1');
   const li = APP.lister.filter(x => x.aksje === t);
-  if (aapne.length) aapne.forEach(s => { linje(s.pivot, s.type + ' pivot', fc[s.type]); linje(s.stopp, 'stopp', P.dn); });
-  else li.filter(x => x.kategori === 'vaktliste' || x.kategori === 'lavvolum').forEach(x => { linje(x.pivot, 'pivot', P.acc); linje(x.stopp, 'stopp', P.dn); });
+  const linjer = [];
+  const linje = (p, tittel, f) => p && linjer.push({value: p, color: f, dashStyle: 'Dash', width: 1, zIndex: 4, label: {text: tittel + ' ' + nf(p), align: 'left', x: 4, style: {color: f, fontSize: '11px'}}});
+  if (aapne.length) aapne.forEach(s => { linje(s.pivot, s.type + ' pivot', P[s.type]); linje(s.stopp, 'stopp', dn); });
+  else li.filter(x => x.kategori === 'vaktliste' || x.kategori === 'lavvolum').forEach(x => { linje(x.pivot, 'pivot', P.acc); linje(x.stopp, 'stopp', dn); });
+  const flagg = [];
+  for (const typ of ['40D', 'VCP', 'H1']) {
+    const x = sigs.filter(s => s.type === typ && ms(s.dato) >= T[0]);
+    if (!x.length) continue;
+    flagg.push({type: 'flags', name: typ + ' kjøp', onSeries: 'kurs', shape: 'flag', color: P[typ], fillColor: P[typ], y: 20, style: {color: '#fff', fontSize: '10px'},
+      data: x.map(s => ({x: ms(s.dato), title: typ, text: `${typ}: kjøp ${nf(s.inn)}, stopp ${nf(s.stopp)}, pivot ${nf(s.pivot)}`})), tooltip: {pointFormat: '{point.text}'}});
+    const u = x.filter(s => s.ut_dato);
+    if (u.length) flagg.push({type: 'flags', name: typ + ' salg', onSeries: 'kurs', shape: 'circlepin', color: P[typ], fillColor: mork ? '#1d1e21' : '#fff', y: -40, style: {color: P[typ], fontSize: '10px'},
+      data: u.map(s => ({x: ms(s.ut_dato), title: s.type === 'H1' || s.R == null ? (s.pst > 0 ? '+' : '') + Math.round(s.pst) + '%' : (s.R > 0 ? '+' : '') + s.R.toFixed(1) + 'R',
+        text: `${typ}: solgt ${nf(s.ut)} (${s.grunn}), ${pf(s.pst)}${s.R != null ? ', ' + (s.R > 0 ? '+' : '') + nf(s.R, 2) + 'R' : ''}`})), tooltip: {pointFormat: '{point.text}'}});
+  }
+  const line = (k, navn, farge, w) => ({type: 'line', name: navn, data: T.map((x, i) => [x, g[k][i]]), color: farge, lineWidth: w, enableMouseTracking: false, marker: {enabled: false}, showInNavigator: false});
+  const smal = innerWidth < 640;
+  const zoomFra = T[Math.max(0, T.length - (smal ? 130 : 260))];
+  if (chart) { chart.destroy(); chart = null; } velg(null);
+  const ann = await lastTegninger(t); if (S.ticker !== t) return;
+  tegnFor = t;
+  Highcharts.setOptions({lang: {rangeSelectorZoom: '', thousandsSep: ' ', decimalPoint: ',', months: ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'], shortMonths: ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'], weekdays: ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag']}});
+  chart = Highcharts.stockChart('chart', {
+    chart: {backgroundColor: 'transparent', style: {fontFamily: 'Geist, system-ui, sans-serif'}, spacing: [8, 4, 6, 4], panning: {enabled: true, type: 'x'}, zooming: {mouseWheel: {enabled: true}}},
+    credits: {enabled: false}, exporting: {enabled: false}, stockTools: {gui: {enabled: false}},
+    accessibility: {enabled: false},
+    rangeSelector: {selected: null, inputEnabled: false, buttons: [{type: 'month', count: 3, text: '3m'}, {type: 'month', count: 6, text: '6m'}, {type: 'year', count: 1, text: '1å'}, {type: 'all', text: '2å'}],
+      buttonTheme: {fill: 'none', style: {color: ink}, states: {select: {fill: P.acc, style: {color: '#fff'}}, hover: {fill: grid}}}, labelStyle: {color: ink}},
+    navigator: {enabled: !smal, height: 30, maskFill: mork ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)', outlineColor: grid, xAxis: {gridLineColor: grid, labels: {style: {color: ink}}}, series: {color: '#8a8f98', lineWidth: 1}},
+    scrollbar: {enabled: false},
+    xAxis: {lineColor: grid, tickColor: grid, labels: {style: {color: ink}}, crosshair: {color: grid}, min: zoomFra, max: T[T.length - 1] + 86400000 * 3},
+    yAxis: [{height: '78%', type: $('#slog').checked ? 'logarithmic' : 'linear', gridLineColor: grid, labels: {style: {color: ink}, align: 'left', x: 4}, opposite: true, plotLines: linjer, crosshair: {color: grid, label: {enabled: true, format: '{value:.2f}'}}},
+      {top: '80%', height: '20%', offset: 0, gridLineColor: grid, labels: {enabled: false}, opposite: true}],
+    tooltip: {split: false, shared: true, backgroundColor: mork ? '#1d1e21' : '#fff', borderColor: grid, style: {color: ink}, valueDecimals: 2, xDateFormat: '%d.%m.%Y'},
+    plotOptions: {series: {dataGrouping: {enabled: false}, animation: false}, candlestick: {color: dn, upColor: up, lineColor: dn, upLineColor: up}},
+    navigation: {
+      bindingsClassName: 'tegn',
+      annotationsOptions: {shapeOptions: {stroke: P.acc, strokeWidth: 2, fill: 'rgba(255,79,0,.08)'}, labelOptions: {backgroundColor: mork ? '#1d1e21' : '#fff', borderColor: P.acc, style: {color: ink}}},
+      events: {
+        showPopup(e) { if (e.annotation) velg(e.annotation); },
+        closePopup() { velg(null); },
+        deselectButton() { lagreTegninger(); }
+      }
+    },
+    series: [
+      {type: 'candlestick', id: 'kurs', name: t, data: T.map((x, i) => [x, g.o[i], g.h[i], g.l[i], g.c[i]])},
+      {type: 'column', name: 'Volum', yAxis: 1, data: T.map((x, i) => ({x, y: g.v[i], color: g.c[i] >= g.o[i] ? (mork ? 'rgba(60,207,142,.4)' : 'rgba(10,125,79,.35)') : (mork ? 'rgba(255,107,94,.4)' : 'rgba(196,37,28,.35)')})), showInNavigator: false, tooltip: {valueDecimals: 0}},
+      line('s50', 'SMA50', '#2b6cb0', 1.5), line('s150', 'SMA150', '#8a8f98', 1), line('s200', 'SMA200', ink, 1.5),
+      ...flagg
+    ]
+  });
+  ann.forEach(o => { try { chart.addAnnotation(o); } catch (e) {} });
+  tstatus(ann.length ? `${ann.length} lagrede tegninger` : '');
   settHurtig(t, g, aapne, li); visVarsler(t);
-  chart.priceScale('right').applyOptions({mode: $('#slog').checked ? 1 : 0});
-  chart.timeScale().setVisibleLogicalRange({from: Math.max(0, T.length - 260), to: T.length + 3});
   const LN = {kjopbart: 'Kjøpbar i morgen', aapen: 'Åpen K2-posisjon', vaktliste: 'Nær brudd', lavvolum: 'Brudd uten volum', selg: 'Selg'};
   const sist = g.c.length - 1, endr = (g.c[sist] / g.c[sist - 1] - 1) * 100;
   $('#ghead').innerHTML = `<span class="t">${esc(t)}</span><span>${esc(sc?.navn || '')}</span><span class="n">${nf(g.c[sist])} <span class="${cls(endr)}">${pf(endr)}</span></span>
     ${sc ? `<span>TT ${esc(sc.tt)}<span class="dots">${sc.k.map(v => `<i class="${v ? 'on' : ''}"></i>`).join('')}</span></span><span>RS ${sc.rs ?? '–'}</span>` : ''}
-    ${li.map(x => `<span class="tag ${x.kategori === 'selg' ? 'h1' : 'd40'}" style="background:${x.kategori === 'selg' ? 'var(--dn)' : 'var(--ink)'};color:var(--bg)">${esc(LN[x.kategori] || x.kategori)}</span>`).join(' ')}
-    <a href="https://www.tradingview.com/chart/?symbol=OSL%3A${encodeURIComponent(t)}">Åpne i TradingView ↗</a>`;
+    ${li.map(x => `<span class="tag" style="background:${x.kategori === 'selg' ? 'var(--dn)' : 'var(--ink)'};color:var(--bg)">${esc(LN[x.kategori] || x.kategori)}</span>`).join(' ')}`;
   const lukket = sigs.filter(s => s.grunn !== 'åpen');
   const grp = ['40D', 'VCP', 'H1'].filter(k => vis[k]).map(k => { const x = lukket.filter(s => s.type === k); if (!x.length) return ''; const vin = x.filter(s => s.pst > 0).length / x.length * 100, snitt = x.reduce((a, s) => a + (k === 'H1' ? s.pst : (s.R ?? 0)), 0) / x.length;
     return `<div>${tagFor(k)} ${x.length} lukkede<b>${nf(vin, 0)} % vinn · ${k === 'H1' ? pf(snitt) : (snitt > 0 ? '+' : '') + nf(snitt, 2) + 'R'}</b></div>`; }).join('');
@@ -326,7 +392,14 @@ async function visGraf(t) {
   $('#gsig').innerHTML = sigs.length ? `<table><thead><tr><th>Type</th><th>Kjøpt</th><th>Pivot</th><th>Kjøp</th><th>Stopp</th><th>Solgt</th><th>Salg</th><th>Grunn</th><th>Dager</th><th>Resultat</th><th>R</th></tr></thead><tbody>${[...sigs].reverse().map(s =>
     `<tr data-d="${esc(s.dato)}"><td>${tagFor(s.type)}</td><td class="n">${dm(s.dato)}</td><td class="n">${nf(s.pivot)}</td><td class="n">${nf(s.inn)}</td><td class="n">${nf(s.stopp)}</td><td class="n">${s.ut_dato ? dm(s.ut_dato) : 'åpen'}</td><td class="n">${nf(s.ut)}</td><td>${esc(s.grunn)}</td><td class="n">${esc(s.dager)}</td><td class="n ${cls(s.pst)}">${pf(s.pst)}</td><td class="n ${cls(s.R)}">${s.R == null ? '–' : (s.R > 0 ? '+' : '') + nf(s.R, 2)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Ingen signaler for valgte typer.</p>';
 }
-
+$('#chart').addEventListener('pointerup', () => { if (chart && chart.annotations.length) lagreTegninger(); });
+$('#tslett').addEventListener('click', () => { if (valgt && chart) { chart.removeAnnotation(valgt); velg(null); lagreTegninger(); } });
+$('#ttekst').addEventListener('change', e => { if (valgt) { valgt.update({labelOptions: {format: e.target.value.replace(/[{}]/g, '') || '{y:.2f}'}}); lagreTegninger(); } });
+$('#tslettalle').addEventListener('click', e => {
+  const b = e.currentTarget; if (!chart || !chart.annotations.length) return;
+  if (b.dataset.bekreft !== '1') { b.dataset.bekreft = '1'; b.textContent = 'Bekreft: slett alle'; setTimeout(() => { b.dataset.bekreft = ''; b.textContent = 'Slett alle'; }, 4000); return; }
+  [...chart.annotations].forEach(a => chart.removeAnnotation(a)); velg(null); b.dataset.bekreft = ''; b.textContent = 'Slett alle'; lagreTegninger();
+});
 
 /* ---------- Prisvarsler (fanen «Varsler» i Handelslogg-arket; Apps Script sjekker og sender push via ntfy) ---------- */
 const GS = 'Google Sheets', ARK = '1YLk59i28Ectl-t5YguT094runjGFpBSulNxwJKQKR_E';
@@ -407,7 +480,7 @@ document.addEventListener('click', e => {
   const k = e.target.closest('[data-t]'); if (k && k.dataset.t && !e.target.closest('a')) { tilGraf(k.dataset.t); return; }
   const th = e.target.closest('th[data-k]'); if (th) { const kk = th.dataset.k; S.sort = {k: kk, d: S.sort.k === kk ? -S.sort.d : (kk === 't' || kk === 'liste' ? 1 : -1)}; visScreener(); return; }
   const p = e.target.closest('[data-p]'); if (p) { sett({...PRE[p.dataset.p], sok: ''}, p.dataset.p); visScreener(); return; }
-  const tr = e.target.closest('#gsig tr[data-d]'); if (tr && chart) { const d = tr.dataset.d; chart.timeScale().setVisibleRange({from: d, to: d}); const r = chart.timeScale().getVisibleLogicalRange(); if (r) chart.timeScale().setVisibleLogicalRange({from: r.from - 80, to: r.from + 60}); }
+  const tr = e.target.closest('#gsig tr[data-d]'); if (tr && chart) { const x = ms(tr.dataset.d); chart.xAxis[0].setExtremes(x - 86400000 * 120, x + 86400000 * 90); $('#chart').scrollIntoView({behavior: 'smooth', block: 'center'}); }
 });
 ['#ftt', '#frs', '#ftopp', '#foms', '#fsok'].forEach(s => $(s).addEventListener('input', () => { document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('on')); visScreener(); }));
 $('#tick').addEventListener('change', e => { const v = e.target.value.trim().toUpperCase(); if (v) visGraf(v); });

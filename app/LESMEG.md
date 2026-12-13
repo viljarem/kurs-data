@@ -11,3 +11,4 @@ Prototype 2026-12-12: I dag (K2-lister), Graf (40D/VCP/H1-signaler) og Screener 
 - Prisvarsler: siden lagrer varsler i fanen «Varsler» i Handelslogg-arket (Google Sheets-connector).
   Apps Script i arket (app/varsler/Varsler.gs) sjekker hvert 5. min i børstiden mot Yahoo og sender push via ntfy.
   Det ekte ntfy-emnet står bare i prosjektmappa, ikke i dette offentlige repoet. Ingen TradingView-avhengighet.
+- Graf: Highcharts Stock 12.6.2 (jsdelivr) med tegneverktøy; tegninger lagres per aksje i artifact-db (tegninger/<TICKER>).

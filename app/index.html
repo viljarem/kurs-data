@@ -68,6 +68,13 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #melding{background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;border-radius:8px;margin-bottom:16px}
 #melding[hidden]{display:none}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;max-width:70ch}
+#varsel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px}
+#varsel h3{margin:0 0 4px;font-size:18px;font-weight:600}
+#varsel .rad{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+#varsel ul{list-style:none;margin:8px 0 0;padding:0}
+#varsel li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+#varsel li .n{font-family:"Geist Mono",monospace}
+#vstatus{font-size:14px;color:var(--mut);min-height:1.4em}
 footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 footer a{color:inherit}
 @media(max-width:600px){h1{font-size:28px}table{font-size:13px}th,td{padding:8px 6px}}
@@ -110,6 +117,18 @@ footer a{color:inherit}
     <div class="ghead" id="ghead"></div>
     <div id="chart"></div>
     <div class="legend"><span><i style="background:#2b6cb0"></i>SMA50</span><span><i style="background:#8a8f98"></i>SMA150</span><span><i style="background:var(--ink)"></i>SMA200</span><span>▲ kjøp · ● salg · stiplet: pivot og stopp for åpen handel eller setup</span></div>
+    <div id="varsel">
+      <h3>Prisvarsel</h3>
+      <p class="note" style="margin:0">Lages i TradingView, som sender push til TradingView-appen på telefonen når kursen krysser nivået. Varselet fyrer én gang og gjelder i 30 dager.</p>
+      <div class="rad">
+        <label>Pris<input id="vpris" type="number" step="0.01" min="0" inputmode="decimal" style="width:130px"></label>
+        <label>Når kursen<select id="vretn"><option value="cross_up">krysser opp</option><option value="cross_down">krysser ned</option></select></label>
+        <span id="vhurtig" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+        <button id="vlag" class="on">Lag varsel</button>
+      </div>
+      <div id="vstatus" role="status"></div>
+      <ul id="vliste"></ul>
+    </div>
     <div class="sum" id="gsum"></div>
     <h2>Signaler i denne aksjen <small>siden 2017, nyeste først</small></h2>
     <div id="gsig" class="scroll"></div>
@@ -290,6 +309,7 @@ async function visGraf(t) {
   const li = APP.lister.filter(x => x.aksje === t);
   if (aapne.length) aapne.forEach(s => { linje(s.pivot, s.type + ' pivot', fc[s.type]); linje(s.stopp, 'stopp', P.dn); });
   else li.filter(x => x.kategori === 'vaktliste' || x.kategori === 'lavvolum').forEach(x => { linje(x.pivot, 'pivot', P.acc); linje(x.stopp, 'stopp', P.dn); });
+  settHurtig(t, g, aapne, li); visVarsler(t);
   chart.priceScale('right').applyOptions({mode: $('#slog').checked ? 1 : 0});
   chart.timeScale().setVisibleLogicalRange({from: Math.max(0, T.length - 260), to: T.length + 3});
   const LN = {kjopbart: 'Kjøpbar i morgen', aapen: 'Åpen K2-posisjon', vaktliste: 'Nær brudd', lavvolum: 'Brudd uten volum', selg: 'Selg'};
@@ -306,6 +326,72 @@ async function visGraf(t) {
     `<tr data-d="${esc(s.dato)}"><td>${tagFor(s.type)}</td><td class="n">${dm(s.dato)}</td><td class="n">${nf(s.pivot)}</td><td class="n">${nf(s.inn)}</td><td class="n">${nf(s.stopp)}</td><td class="n">${s.ut_dato ? dm(s.ut_dato) : 'åpen'}</td><td class="n">${nf(s.ut)}</td><td>${esc(s.grunn)}</td><td class="n">${esc(s.dager)}</td><td class="n ${cls(s.pst)}">${pf(s.pst)}</td><td class="n ${cls(s.R)}">${s.R == null ? '–' : (s.R > 0 ? '+' : '') + nf(s.R, 2)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Ingen signaler for valgte typer.</p>';
 }
 
+
+/* ---------- Prisvarsler (TradingView MCP) ---------- */
+const TVS = 'TradingView MCP';
+let mcp, VARSLER = null, vHurtig = {};
+async function tvMcp() { if (mcp === undefined) mcp = await claude.use('mcp'); return mcp; }
+function vFeil(e) {
+  const c = e?.code;
+  if (c === 'server_not_connected') return 'TradingView MCP er ikke koblet til. Sjekk claude.ai, Innstillinger, Connectors.';
+  if (c === 'needs_reauth') return 'Innloggingen til TradingView MCP har gått ut. Koble til på nytt under claude.ai, Innstillinger, Connectors.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'blocked_by_policy') return 'Siden har ikke lov til å bruke TradingView. Last siden på nytt og godta når Claude spør.';
+  if (c === 'tool_error') return 'TradingView svarte med feil: ' + (e.message || '').slice(0, 200);
+  if (c === 'server_unavailable' || c === 'upstream_error') return 'TradingView svarte ikke. Prøv igjen om litt.';
+  return 'Varsler er ikke tilgjengelig her (' + (c || e?.message || e) + ').';
+}
+async function hentVarsler(fersk) {
+  const m = await tvMcp(); if (!m) throw {code: 'not_granted'};
+  const r = await m.callTool(TVS, 'mcp-tv-list-alerts', {}, {cache: {staleTime: 120000, gcTime: 600000, refresh: !!fersk}});
+  VARSLER = Array.isArray(r.payload?.alerts) ? r.payload.alerts : [];
+}
+async function visVarsler(t, fersk) {
+  const sym = 'OSL:' + t;
+  if (VARSLER === null || fersk) {
+    $('#vstatus').textContent = 'Henter varsler …';
+    try { await hentVarsler(fersk); $('#vstatus').textContent = ''; }
+    catch (e) { $('#vstatus').textContent = vFeil(e); $('#vliste').innerHTML = ''; return; }
+  }
+  if (S.ticker !== t) return;
+  const mine = VARSLER.filter(a => a.symbol === sym);
+  const alle = VARSLER.filter(a => String(a.name || '').startsWith('App ') && a.active);
+  $('#vliste').innerHTML = (mine.length ? mine.map(a => {
+    const egen = String(a.name || '').startsWith('App ');
+    const ret = /up/.test(a.condition_type || '') ? 'krysser opp' : /down/.test(a.condition_type || '') ? 'krysser ned' : esc(a.condition_type);
+    return `<li><span class="n">${nf(a.threshold)}</span><span>${ret}</span><span class="note">${esc(a.name)}</span><span class="note">${a.active ? 'aktiv' : 'inaktiv'}</span>${egen ? `<button data-slett="${esc(a.alert_id)}">Slett</button>` : '<span class="note">fra K2-synken</span>'}</li>`;
+  }).join('') : `<li class="note">Ingen varsler på ${esc(t)}.</li>`) +
+    (alle.length ? `<li class="note">Aktive varsler laget her: ${alle.map(a => esc(String(a.symbol || '').replace('OSL:', '')) + ' ' + nf(a.threshold)).join(', ')}</li>` : '');
+}
+function settHurtig(t, g, aapne, li) {
+  vHurtig = {};
+  const s = aapne[0]; const l = li.find(x => x.pivot);
+  if (s) { vHurtig.Pivot = s.pivot; vHurtig.Stopp = s.stopp; } else if (l) { vHurtig.Pivot = l.pivot; vHurtig.Stopp = l.stopp; }
+  const s50 = g.s50[g.s50.length - 1]; if (s50) vHurtig.SMA50 = s50;
+  $('#vhurtig').innerHTML = Object.entries(vHurtig).map(([k, v]) => `<button data-hurtig="${esc(k)}">${esc(k)} ${nf(v)}</button>`).join('');
+  $('#vpris').value = ''; $('#vstatus').textContent = '';
+}
+async function lagVarsel() {
+  const t = S.ticker, pris = Math.round(parseFloat($('#vpris').value.replace(',', '.')) * 100) / 100, retn = $('#vretn').value;
+  if (!t || !(pris > 0)) { $('#vstatus').textContent = 'Skriv inn en pris først.'; return; }
+  const m = await tvMcp(); if (!m) { $('#vstatus').textContent = vFeil({code: 'not_granted'}); return; }
+  const txt = `${t} ${retn === 'cross_up' ? 'over' : 'under'} ${nf(pris)}`;
+  $('#vlag').disabled = true; $('#vstatus').textContent = 'Lager varsel …';
+  try {
+    await m.callTool(TVS, 'mcp-tv-create-alert', {symbol: 'OSL:' + t, condition: retn, price: pris, name: 'App ' + txt,
+      message: `${txt} (varsel fra Aksjer K2)`, auto_deactivate: true, mobile_push: true, popup: true, resolution: '1'});
+    $('#vstatus').textContent = `Varsel lagt inn: ${txt}. Du får push fra TradingView-appen når det slår ut.`;
+    await visVarsler(t, true); $('#vstatus').textContent = `Varsel lagt inn: ${txt}. Du får push fra TradingView-appen når det slår ut.`;
+  } catch (e) { $('#vstatus').textContent = vFeil(e) + (e?.code === 'server_unavailable' || e?.code === 'upstream_error' ? ' Sjekk listen før du prøver igjen, varselet kan ha blitt laget.' : ''); }
+  finally { $('#vlag').disabled = false; }
+}
+async function slettVarsel(knapp) {
+  if (knapp.dataset.bekreft !== '1') { knapp.dataset.bekreft = '1'; knapp.textContent = 'Bekreft sletting'; return; }
+  const m = await tvMcp(); knapp.disabled = true;
+  try { await m.callTool(TVS, 'mcp-tv-delete-alert', {alert_ids: [Number(knapp.dataset.slett)]}); await visVarsler(S.ticker, true); }
+  catch (e) { $('#vstatus').textContent = vFeil(e); knapp.disabled = false; }
+}
+$('#vlag').addEventListener('click', lagVarsel);
+
 /* ---------- ruting og hendelser ---------- */
 const VIEWS = ['i-dag', 'graf', 'screener', 'portefolje', 'logg'];
 function rute() {
@@ -318,6 +404,8 @@ function rute() {
 function tilGraf(t) { S.ticker = t; if (location.hash === '#graf') rute(); else location.hash = 'graf'; }
 addEventListener('hashchange', rute);
 document.addEventListener('click', e => {
+  const hb = e.target.closest('[data-hurtig]'); if (hb) { $('#vpris').value = vHurtig[hb.dataset.hurtig]; $('#vretn').value = hb.dataset.hurtig === 'Pivot' ? 'cross_up' : 'cross_down'; return; }
+  const sb = e.target.closest('[data-slett]'); if (sb) { slettVarsel(sb); return; }
   const k = e.target.closest('[data-t]'); if (k && k.dataset.t && !e.target.closest('a')) { tilGraf(k.dataset.t); return; }
   const th = e.target.closest('th[data-k]'); if (th) { const kk = th.dataset.k; S.sort = {k: kk, d: S.sort.k === kk ? -S.sort.d : (kk === 't' || kk === 'liste' ? 1 : -1)}; visScreener(); return; }
   const p = e.target.closest('[data-p]'); if (p) { sett({...PRE[p.dataset.p], sok: ''}, p.dataset.p); visScreener(); return; }

@@ -1,0 +1,61 @@
+# Prisvarsler for aksjeappen. Sjekker aktive varsler hvert 5. minutt i
+# børstiden (09:00–16:35 norsk tid; skriptet sjekker selv klokka, cron dekker
+# både sommer- og vintertid) og sender push via ntfy.sh.
+# GitHub kan forsinke planlagte jobber noen minutter.
+# Trenger hemmelighetene NTFY_EMNE og VARSLER_NOKKEL.
+
+name: Prisvarsler
+
+on:
+  schedule:
+    - cron: "*/5 7-15 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: varsler
+  cancel-in-progress: false
+
+jobs:
+  sjekk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: varsler
+      - name: Hent varsler-data
+        run: |
+          git fetch --depth=1 origin varsler-data || { echo "Ingen varsler-data ennå"; exit 0; }
+          git worktree add varsler-data FETCH_HEAD
+          echo "HAR_DATA=1" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        if: env.HAR_DATA == '1'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer
+        if: env.HAR_DATA == '1'
+        run: pip install "yfinance>=0.2.54" "curl_cffi>=0.7" pandas
+      - name: Sjekk varsler
+        if: env.HAR_DATA == '1'
+        env:
+          NTFY_EMNE: ${{ secrets.NTFY_EMNE }}
+          VARSLER_NOKKEL: ${{ secrets.VARSLER_NOKKEL }}
+        run: python -m varsler.sjekk varsler-data
+      - name: Lagre utløste
+        if: env.HAR_DATA == '1'
+        run: |
+          cd varsler-data
+          git diff --quiet -- utlost.json && exit 0
+          git config user.name "varsel-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add utlost.json
+          git commit -m "Utløste varsler"
+          for i in 1 2 3; do
+            git push origin HEAD:varsler-data && exit 0
+            git fetch origin varsler-data && git rebase FETCH_HEAD || exit 1
+          done
+          exit 1

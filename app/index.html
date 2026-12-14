@@ -23,7 +23,7 @@ nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0}
 nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:8px 8px 0 0;opacity:.7;font-weight:500}
 nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
 nav a.off{opacity:.35}
-main{padding:20px 0 48px}
+main.wrap{padding:20px 16px 48px}
 section[hidden]{display:none}
 h2{font-size:22px;margin:28px 0 10px;font-weight:600;display:flex;gap:10px;align-items:baseline}
 h2 small{font-size:14px;color:var(--mut);font-weight:400}
@@ -81,6 +81,14 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #varsel li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 #varsel li .n{font-family:"Geist Mono",monospace}
 #vstatus{font-size:14px;color:var(--mut);min-height:1.4em}
+.felt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+label.full{margin:8px 0}
+textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+#lskjema{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+#lskjema h3{font-size:17px;margin:16px 0 0}
+#lskjema input,#lskjema select{width:100%}
+.vl{list-style:none;margin:8px 0 0;padding:0}.vl li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.st-selg{color:var(--dn);font-weight:600}
 footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 footer a{color:inherit}
 @media(max-width:600px){h1{font-size:28px}table{font-size:13px}th,td{padding:8px 6px}}
@@ -90,7 +98,7 @@ footer a{color:inherit}
 <header><div class="wrap">
   <div class="top"><h1>Aksjer <b>K2</b></h1><span class="stat" id="status">Laster data …</span></div>
   <nav id="nav">
-    <a href="#i-dag">I dag</a><a href="#graf">Graf</a><a href="#screener">Screener (TT)</a><a href="#portefolje" class="off">Portefølje</a><a href="#logg" class="off">Logg</a>
+    <a href="#i-dag">I dag</a><a href="#graf">Graf</a><a href="#screener">Screener (TT)</a><a href="#portefolje">Portefølje</a><a href="#logg">Logg</a>
   </nav>
 </div></header>
 <main class="wrap">
@@ -138,7 +146,7 @@ footer a{color:inherit}
     <div class="legend"><span><i style="background:#2b6cb0"></i>SMA50</span><span><i style="background:#8a8f98"></i>SMA150</span><span><i style="background:var(--ink)"></i>SMA200</span><span>Flagg: kjøp · sirkel: salg med resultat · stiplet: pivot og stopp for åpen handel eller setup</span></div>
     <div id="varsel">
       <h3>Prisvarsel</h3>
-      <p class="note" style="margin:0">Lagres i fanen «Varsler» i handelsloggen. Den sjekkes hvert 5. minutt i børstiden, og du får push i ntfy-appen når kursen krysser nivået. Varselet slår ut én gang.</p>
+      <p class="note" style="margin:0">Lagres i appen. Varsler sjekkes hvert 5. minutt i børstiden, og du får push i ntfy-appen når kursen krysser nivået. Et nytt varsel blir aktivt innen en time (fra kvelden: neste morgen). Varselet slår ut én gang.</p>
       <div class="rad">
         <label>Pris<input id="vpris" type="number" step="0.01" min="0" inputmode="decimal" style="width:130px"></label>
         <label>Når kursen<select id="vretn"><option value="over">krysser opp</option><option value="under">krysser ned</option></select></label>
@@ -172,10 +180,47 @@ footer a{color:inherit}
   </section>
 
   <section id="v-portefolje" hidden>
-    <div class="soon"><h2 style="margin-top:0">Portefølje kommer i runde to</h2><p>Her kommer dine faktiske åpne posisjoner fra handelsloggen i Google Sheets, med kurs nå, gevinst i kr, % og R, avstand til stopp og SMA50, og varsel når en nærmer seg salg.</p></div>
+    <div class="bar">
+      <label>Kontanter på kontoen (kr)<input id="kkont" type="number" min="0" step="100" inputmode="decimal" style="width:170px"></label>
+      <label>Risiko per handel (%)<input id="krisk" type="number" min="0.1" max="5" step="0.05" inputmode="decimal" style="width:120px"></label>
+      <span class="note" id="kstatus"></span>
+    </div>
+    <div class="sum" id="psum"></div>
+    <h2>Åpne posisjoner <small id="pdato"></small></h2>
+    <div id="ptab" class="scroll"></div>
+    <h2>Aktive prisvarsler</h2>
+    <ul id="pvars" class="vl"></ul>
   </section>
+
   <section id="v-logg" hidden>
-    <div class="soon"><h2 style="margin-top:0">Logg kommer i runde to</h2><p>Her kommer registrering av kjøp og salg rett inn i handelsloggen, med posisjonskalkulator, grunnlag, lærdom og oppsummering.</p></div>
+    <div class="bar"><button id="lny" class="on">Registrer kjøp</button><button id="leks">Last ned som Excel</button><span class="note" id="lstatus"></span></div>
+    <form id="lskjema" hidden autocomplete="off">
+      <h2 id="lstittel" style="margin-top:0">Nytt kjøp</h2>
+      <div class="felt">
+        <label>Aksje<input name="ticker" list="tlist" required style="text-transform:uppercase"></label>
+        <label>Type<select name="type"><option>40D</option><option>VCP</option><option>40D + VCP</option><option>H1</option><option>Annet</option></select></label>
+        <label>TT ved kjøp<input name="tt" type="number" min="0" max="7" step="1"></label>
+        <label>Kjøpt dato<input name="inn_dato" type="date" required></label>
+        <label>Kjøpskurs<input name="inn_pris" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+        <label>Pivot<input name="pivot" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Stopp<input name="stopp" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+        <label>Antall aksjer<input name="antall" type="number" step="1" min="0" required></label>
+      </div>
+      <p class="note" id="lkalk"></p>
+      <label class="full">Grunnlag for handelen<textarea name="grunnlag" rows="3"></textarea></label>
+      <label class="full">Lenke til skjermbilde<input name="skjermbilde" type="url" placeholder="https://"></label>
+      <h3>Salg <small class="note">fyll ut når posisjonen selges</small></h3>
+      <div class="felt">
+        <label>Solgt dato<input name="ut_dato" type="date"></label>
+        <label>Salgskurs<input name="ut_pris" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Salgsgrunn<select name="salgsgrunn"><option value=""></option><option>Stopp</option><option>Close under SMA50</option><option>Mål (H1)</option><option>Tid (H1)</option><option>Manuelt</option></select></label>
+        <label>Fulgte reglene<select name="fulgte"><option value=""></option><option>Ja</option><option>Delvis</option><option>Nei</option></select></label>
+      </div>
+      <label class="full">Lærdom<textarea name="laerdom" rows="3"></textarea></label>
+      <div class="bar" style="margin-top:12px"><button type="submit" class="on">Lagre</button><button type="button" id="lavbryt">Avbryt</button><button type="button" id="lslett" hidden>Slett handelen</button><span class="note" id="lfeil"></span></div>
+    </form>
+    <div class="sum" id="lsum"></div>
+    <div id="ltab" class="scroll"></div>
   </section>
 </main>
 <footer class="wrap">Data: kurs-data (sluttkurser, ujustert som TradingView). Regelsett K2. Grafer: <a href="https://www.highcharts.com/">Highcharts</a> (fri til personlig bruk).</footer>
@@ -227,7 +272,7 @@ async function start() {
   if (!APP.rapport) melding('Rapporten for siste handelsdag mangler, så listene er tomme.');
   $('#tlist').innerHTML = APP.screener.map(r => `<option value="${esc(r.t)}">${esc(r.navn)}</option>`).join('');
   grafP = lesAlt('graf.json.gz').then(b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).json()).then(g => (GRAF = g)).catch(e => { melding('Klarte ikke å laste grafdata (' + (e?.code || e?.message) + ').'); });
-  visIdag(); initScreener(); visScreener(); rute();
+  visIdag(); initScreener(); visScreener(); rute(); startDb();
 }
 
 /* ---------- I dag ---------- */
@@ -384,6 +429,7 @@ async function visGraf(t) {
   const sist = g.c.length - 1, endr = (g.c[sist] / g.c[sist - 1] - 1) * 100;
   $('#ghead').innerHTML = `<span class="t">${esc(t)}</span><span>${esc(sc?.navn || '')}</span><span class="n">${nf(g.c[sist])} <span class="${cls(endr)}">${pf(endr)}</span></span>
     ${sc ? `<span>TT ${esc(sc.tt)}<span class="dots">${sc.k.map(v => `<i class="${v ? 'on' : ''}"></i>`).join('')}</span></span><span>RS ${sc.rs ?? '–'}</span>` : ''}
+    <button id="gkjop">Registrer kjøp</button>
     ${li.map(x => `<span class="tag" style="background:${x.kategori === 'selg' ? 'var(--dn)' : 'var(--ink)'};color:var(--bg)">${esc(LN[x.kategori] || x.kategori)}</span>`).join(' ')}`;
   const lukket = sigs.filter(s => s.grunn !== 'åpen');
   const grp = ['40D', 'VCP', 'H1'].filter(k => vis[k]).map(k => { const x = lukket.filter(s => s.type === k); if (!x.length) return ''; const vin = x.filter(s => s.pst > 0).length / x.length * 100, snitt = x.reduce((a, s) => a + (k === 'H1' ? s.pst : (s.R ?? 0)), 0) / x.length;
@@ -401,67 +447,172 @@ $('#tslettalle').addEventListener('click', e => {
   [...chart.annotations].forEach(a => chart.removeAnnotation(a)); velg(null); b.dataset.bekreft = ''; b.textContent = 'Slett alle'; lagreTegninger();
 });
 
-/* ---------- Prisvarsler (fanen «Varsler» i Handelslogg-arket; Apps Script sjekker og sender push via ntfy) ---------- */
-const GS = 'Google Sheets', ARK = '1YLk59i28Ectl-t5YguT094runjGFpBSulNxwJKQKR_E';
-let mcp, VARSLER = null, vHurtig = {};
-async function gMcp() { if (mcp === undefined) mcp = await claude.use('mcp'); return mcp; }
-function vFeil(e) {
-  const c = e?.code;
-  if (c === 'server_not_connected') return 'Google Sheets er ikke koblet til. Sjekk claude.ai, Innstillinger, Connectors.';
-  if (c === 'needs_reauth') return 'Innloggingen til Google Sheets har gått ut. Koble til på nytt under claude.ai, Innstillinger, Connectors.';
-  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'blocked_by_policy') return 'Siden har ikke lov til å bruke Google Sheets. Last siden på nytt og godta når Claude spør.';
-  if (c === 'tool_error') return 'Google Sheets svarte med feil: ' + (e.message || '').slice(0, 200);
-  if (c === 'server_unavailable' || c === 'upstream_error') return 'Google Sheets svarte ikke. Prøv igjen om litt.';
-  return 'Varsler er ikke tilgjengelig her (' + (c || e?.message || e) + ').';
+/* ---------- Appens database: handler, innstillinger, varsler ---------- */
+let HANDLER = [], VARS = [], KONTO = {}, dbKlar = false, vHurtig = {};
+const num = v => { if (v == null || v === '') return null; const x = typeof v === 'number' ? v : parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : null; };
+const iDag = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+const naaTekst = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${iDag()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const dagerMellom = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+function dbFeil(e) { return e?.code === 'quota_exceeded' ? 'Databasen er full.' : e?.code === 'revoked' || e?.code === 'not_granted' ? 'Appen har mistet tilgangen til databasen. Last siden på nytt.' : 'Klarte ikke å lagre (' + (e?.code || e?.message || e) + '). Prøv igjen.'; }
+async function startDb() {
+  const d = await hentDb();
+  if (!d) { ['#lstatus', '#kstatus', '#vstatus'].forEach(x => $(x).textContent = 'Lagring er ikke tilgjengelig i denne visningen.'); return; }
+  const tid = setTimeout(() => { if (!dbKlar) $('#lstatus').textContent = 'Får ikke kontakt med databasen ennå …'; }, 10000);
+  d.collection('handler').onSnapshot(snap => { HANDLER = snap.docs.map(x => ({id: x.id, ...x.data()})); if (!snap.metadata.fromCache) { dbKlar = true; clearTimeout(tid); $('#lstatus').textContent = ''; } visLogg(); visPortefolje(); }, e => { $('#lstatus').textContent = dbFeil(e); });
+  d.collection('varsler').onSnapshot(snap => { VARS = snap.docs.map(x => ({id: x.id, ...x.data()})); visPortefolje(); if (S.ticker) visVarsler(S.ticker); }, () => {});
+  d.doc('innstillinger/konto').onSnapshot(snap => { KONTO = snap.exists ? {...snap.data()} : {}; if (document.activeElement !== $('#kkont')) $('#kkont').value = KONTO.kontanter ?? ''; if (document.activeElement !== $('#krisk')) $('#krisk').value = KONTO.risiko ?? 1.25; visPortefolje(); kalk(); }, () => {});
 }
-async function hentVarsler() {
-  const m = await gMcp(); if (!m) throw {code: 'not_granted'};
-  const r = await m.callTool(GS, 'get_values', {spreadsheetId: ARK, range: 'Varsler!A2:I500'}, {cache: false});
-  const v = r.payload?.values || r.payload?.content?.values || r.payload?.valueRanges?.[0]?.values || [];
-  VARSLER = v.map((x, i) => ({rad: i + 2, id: x[0], aksje: String(x[1] || '').toUpperCase(), retning: x[2], pris: parseFloat(String(x[3] ?? '').replace(/\s/g, '').replace(',', '.')), status: x[4], laget: x[5], utlost: x[6], kurs: x[7], notat: x[8]})).filter(x => x.aksje);
+async function lagreKonto() {
+  const d = await hentDb(); if (!d) return;
+  const k = {kontanter: num($('#kkont').value) ?? 0, risiko: num($('#krisk').value) ?? 1.25, endret: naaTekst()};
+  try { await d.doc('innstillinger/konto').set(k); $('#kstatus').textContent = 'Lagret'; } catch (e) { $('#kstatus').textContent = dbFeil(e); }
 }
-async function visVarsler(t, fersk) {
-  if (VARSLER === null || fersk) {
-    $('#vstatus').textContent = 'Henter varsler …';
-    try { await hentVarsler(); $('#vstatus').textContent = ''; }
-    catch (e) { $('#vstatus').textContent = vFeil(e); $('#vliste').innerHTML = ''; return; }
+function kursFor(t) { const x = APP?.screener.find(r => r.t === t); return x ? {close: x.close, sma50: x.close / (1 + x.sma50 / 100), dato: x.dato} : null; }
+function avledet(h) {
+  const inn = num(h.inn_pris), st = num(h.stopp), ant = num(h.antall) || 0, piv = num(h.pivot), ut = num(h.ut_pris);
+  const r = {inn, st, ant, piv, ut, risikoKr: inn && st ? (inn - st) * ant : null, stoppPct: inn && st ? (inn - st) / inn * 100 : null, overPivot: inn && piv ? (inn / piv - 1) * 100 : null, lukket: h.status === 'Lukket'};
+  if (r.lukket && ut && inn) {
+    r.dager = h.ut_dato && h.inn_dato ? dagerMellom(h.inn_dato, h.ut_dato) : null;
+    r.gevinst = (ut - inn) * ant; r.pst = (ut / inn - 1) * 100; r.R = inn > st ? (ut - inn) / (inn - st) : null; r.tf = r.dager != null ? r.pst / Math.max(1, r.dager) : null;
   }
+  return r;
+}
+/* ---------- Portefølje ---------- */
+function visPortefolje() {
+  if (!APP) return;
+  const aapne = HANDLER.filter(h => h.status !== 'Lukket');
+  let mv = 0, urea = 0, risiko = 0;
+  const rader = aapne.map(h => {
+    const a = avledet(h), k = kursFor(h.ticker), c = k?.close ?? a.inn, sma = k?.sma50;
+    const verdi = c * a.ant, gev = (c - a.inn) * a.ant, pst = (c / a.inn - 1) * 100, R = a.inn > a.st ? (c - a.inn) / (a.inn - a.st) : null;
+    const tilStopp = (c / a.st - 1) * 100, tilSma = sma ? (c / sma - 1) * 100 : null;
+    mv += verdi; urea += gev; risiko += Math.max(0, (c - a.st) * a.ant);
+    const st = c <= a.st ? ['Selg: stopp', 'st-selg'] : tilSma != null && tilSma < 0 ? ['Selg: under SMA50', 'st-selg'] : tilSma != null && tilSma < 3 ? ['⚠ nær SMA50', 'warn'] : ['Hold', ''];
+    return {h, a, k, c, sma, verdi, gev, pst, R, tilStopp, tilSma, st};
+  });
+  const kont = num(KONTO.kontanter) ?? 0, tot = kont + mv;
+  $('#pdato').textContent = APP ? `sluttkurs ${dm(APP.dato)}` : '';
+  $('#psum').innerHTML = [['Markedsverdi', nf(mv, 0) + ' kr'], ['Kontanter', nf(kont, 0) + ' kr'], ['Totalverdi', nf(tot, 0) + ' kr'], ['Urealisert', `<span class="${cls(urea)}">${(urea > 0 ? '+' : '') + nf(urea, 0)} kr</span>`], ['Risiko til stopp', nf(risiko, 0) + ' kr' + (tot ? ` (${nf(risiko / tot * 100, 1)} %)` : '')]].map(([k, v]) => `<div>${esc(k)}<b>${v}</b></div>`).join('');
+  $('#ptab').innerHTML = rader.length ? `<table><thead><tr><th>Aksje</th><th>Type</th><th>Kjøpt</th><th>Antall</th><th>Kjøp</th><th>Kurs</th><th>Verdi</th><th>Gevinst</th><th>R</th><th>Stopp</th><th>Til stopp</th><th>SMA50</th><th>Til SMA50</th><th>Status</th><th></th></tr></thead><tbody>${rader.map(x => `<tr data-t="${esc(x.h.ticker)}">
+    <td><b>${esc(x.h.ticker)}</b></td><td>${tagFor(x.h.type)}</td><td class="n">${dm(x.h.inn_dato)}</td><td class="n">${nf(x.a.ant, 0)}</td><td class="n">${nf(x.a.inn)}</td><td class="n">${nf(x.c)}</td><td class="n">${nf(x.verdi, 0)}</td>
+    <td class="n ${cls(x.gev)}">${(x.gev > 0 ? '+' : '') + nf(x.gev, 0)} (${pf(x.pst)})</td><td class="n ${cls(x.R)}">${x.R == null ? '–' : (x.R > 0 ? '+' : '') + nf(x.R, 2)}</td><td class="n">${nf(x.a.st)}</td><td class="n">${pf(x.tilStopp)}</td><td class="n">${nf(x.sma)}</td><td class="n">${pf(x.tilSma)}</td>
+    <td class="${x.st[1]}">${esc(x.st[0])}</td><td><button data-salg="${esc(x.h.id)}">Registrer salg</button></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Ingen åpne posisjoner. Registrer et kjøp under Logg.</p>';
+  const akt = VARS.filter(v => v.status === 'aktiv').sort((a, b) => a.aksje.localeCompare(b.aksje));
+  $('#pvars').innerHTML = akt.length ? akt.map(v => `<li><b>${esc(v.aksje)}</b><span class="n">${v.retning === 'under' ? '↓' : '↑'} ${nf(v.pris)}</span><span class="note">${esc(v.notat || '')}</span><span class="note">laget ${esc(v.laget || '')}${v.synket ? '' : ' · ikke aktiv ennå'}</span><button data-vslett="${esc(v.id)}">Slett</button></li>`).join('') : '<li class="note">Ingen aktive varsler. Lag dem fra grafen.</li>';
+}
+/* ---------- Logg ---------- */
+let redigerer = null;
+function visLogg() {
+  const hs = [...HANDLER].sort((a, b) => (b.nr || 0) - (a.nr || 0));
+  const lk = hs.filter(h => h.status === 'Lukket').map(h => ({h, a: avledet(h)})).filter(x => x.a.R != null);
+  const vin = lk.filter(x => x.a.R > 0), tap = lk.filter(x => x.a.R <= 0), sum = f => lk.reduce((s, x) => s + (f(x) || 0), 0);
+  const snitt = (arr, f) => arr.length ? arr.reduce((s, x) => s + f(x), 0) / arr.length : null;
+  const r2 = x => x == null ? '–' : (x > 0 ? '+' : '') + nf(x, 2);
+  $('#lsum').innerHTML = [['Lukkede', lk.length], ['Åpne', hs.length - hs.filter(h => h.status === 'Lukket').length], ['Vinnrate', lk.length ? nf(vin.length / lk.length * 100, 0) + ' %' : '–'],
+    ['Snitt R', r2(snitt(lk, x => x.a.R))], ['Sum R', r2(sum(x => x.a.R))], ['Snitt R vinnere / tapere', r2(snitt(vin, x => x.a.R)) + ' / ' + r2(snitt(tap, x => x.a.R))],
+    ['Sum gevinst', nf(sum(x => x.a.gevinst), 0) + ' kr'], ['Snitt dager', lk.length ? nf(snitt(lk, x => x.a.dager || 0), 0) : '–'], ['Fulgte ikke reglene', lk.filter(x => x.h.fulgte && x.h.fulgte !== 'Ja').length]]
+    .map(([k, v]) => `<div>${esc(k)}<b>${v}</b></div>`).join('');
+  $('#ltab').innerHTML = hs.length ? `<table><thead><tr><th>Nr</th><th>Aksje</th><th>Type</th><th>Status</th><th>Kjøpt</th><th>Kjøp</th><th>Stopp</th><th>Antall</th><th>Solgt</th><th>Salg</th><th>Resultat</th><th>R</th><th>Regler</th></tr></thead><tbody>${hs.map(h => { const a = avledet(h);
+    return `<tr data-h="${esc(h.id)}"><td class="n">${esc(h.nr ?? '')}</td><td><b>${esc(h.ticker)}</b></td><td>${tagFor(h.type)}</td><td>${esc(h.status || 'Åpen')}</td><td class="n">${dm(h.inn_dato)}</td><td class="n">${nf(a.inn)}</td><td class="n">${nf(a.st)}</td><td class="n">${nf(a.ant, 0)}</td>
+    <td class="n">${a.lukket ? dm(h.ut_dato) : '–'}</td><td class="n">${a.lukket ? nf(a.ut) : '–'}</td><td class="n ${cls(a.pst)}">${a.pst == null ? '–' : pf(a.pst)}</td><td class="n ${cls(a.R)}">${r2(a.R)}</td><td>${esc(h.fulgte || '')}</td></tr>`; }).join('')}</tbody></table>`
+    : (dbKlar ? '<p class="empty">Ingen handler ennå.</p>' : '<p class="empty">Laster …</p>');
+}
+const F = () => $('#lskjema').elements;
+function aapneSkjema(h, forslag = {}) {
+  redigerer = h || null; const f = F(); $('#lskjema').reset(); $('#lfeil').textContent = '';
+  const v = h || {inn_dato: iDag(), ...forslag};
+  for (const k of ['ticker', 'type', 'tt', 'inn_dato', 'inn_pris', 'pivot', 'stopp', 'antall', 'grunnlag', 'skjermbilde', 'ut_dato', 'ut_pris', 'salgsgrunn', 'fulgte', 'laerdom']) if (v[k] != null) f[k].value = v[k];
+  $('#lstittel').textContent = h ? `${h.ticker}, handel ${h.nr ?? ''}` : 'Nytt kjøp'; $('#lslett').hidden = !h;
+  $('#lskjema').hidden = false; kalk(); $('#lskjema').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function kalk() {
+  if ($('#lskjema').hidden) return; const f = F();
+  const inn = num(f.inn_pris.value), st = num(f.stopp.value);
+  if (!(inn > 0) || !(st > 0) || st >= inn) { $('#lkalk').textContent = 'Posisjonskalkulator: fyll inn kjøpskurs og stopp.'; return; }
+  const mv = HANDLER.filter(h => h.status !== 'Lukket' && h.id !== redigerer?.id).reduce((s, h) => { const k = kursFor(h.ticker); return s + (k?.close ?? num(h.inn_pris)) * (num(h.antall) || 0); }, 0);
+  const kont = num(KONTO.kontanter) ?? 0, tot = kont + mv, risk = (num(KONTO.risiko) ?? 1.25) / 100;
+  const stB = Math.max(st, inn * 0.93), avst = (inn - stB) / inn;
+  const belop = Math.min(tot * risk / avst, tot * 0.25, kont || Infinity), ant = Math.floor(belop / inn);
+  const begr = belop === tot * 0.25 ? 'maks 25 % per posisjon' : belop === kont ? 'kontantene' : 'risiko';
+  $('#lkalk').innerHTML = kont ? `Posisjonskalkulator (K2): totalverdi ${nf(tot, 0)} kr, risiko ${nf(risk * 100, 2)} %, stopp ${nf(stB)} (${nf(avst * 100, 1)} % under). Forslag: <b>${ant} aksjer</b> for ${nf(ant * inn, 0)} kr, begrenset av ${begr}. Tap ved stopp ${nf(ant * (inn - stB), 0)} kr. <button type="button" id="lbruk">Bruk ${ant}</button>`
+    : 'Posisjonskalkulator: skriv inn kontantene dine under Portefølje for å få forslag til antall.';
+}
+async function lagreHandel(ev) {
+  ev.preventDefault(); const f = F(), d = await hentDb(); if (!d) return;
+  const v = {}; for (const k of ['type', 'inn_dato', 'grunnlag', 'skjermbilde', 'ut_dato', 'salgsgrunn', 'fulgte', 'laerdom']) v[k] = f[k].value.trim();
+  v.ticker = f.ticker.value.trim().toUpperCase(); for (const k of ['tt', 'inn_pris', 'pivot', 'stopp', 'antall', 'ut_pris']) v[k] = num(f[k].value);
+  if (v.skjermbilde && !/^https:\/\//.test(v.skjermbilde)) { $('#lfeil').textContent = 'Lenken må starte med https://'; return; }
+  if ((v.ut_pris && !v.ut_dato) || (!v.ut_pris && v.ut_dato)) { $('#lfeil').textContent = 'Fyll inn både solgt dato og salgskurs.'; return; }
+  v.status = v.ut_pris && v.ut_dato ? 'Lukket' : 'Åpen';
+  v.nr = redigerer?.nr ?? (Math.max(0, ...HANDLER.map(h => h.nr || 0)) + 1);
+  v.laget = redigerer?.laget ?? naaTekst(); v.endret = naaTekst();
+  const id = redigerer?.id ?? ('h' + Date.now().toString(36));
+  $('#lfeil').textContent = 'Lagrer …';
+  try { await d.doc('handler/' + id).set(v); $('#lskjema').hidden = true; redigerer = null; $('#lstatus').textContent = `Lagret ${v.ticker}.`; }
+  catch (e) { $('#lfeil').textContent = dbFeil(e); }
+}
+async function slettHandel(b) {
+  if (!redigerer) return;
+  if (b.dataset.bekreft !== '1') { b.dataset.bekreft = '1'; b.textContent = 'Bekreft: slett handelen'; return; }
+  try { await (await hentDb()).doc('handler/' + redigerer.id).delete(); $('#lskjema').hidden = true; redigerer = null; } catch (e) { $('#lfeil').textContent = dbFeil(e); }
+  b.dataset.bekreft = ''; b.textContent = 'Slett handelen';
+}
+let xlsxP = null;
+async function eksporter() {
+  const dl = await claude.use('downloads'); if (!dl) { $('#lstatus').textContent = 'Nedlasting er ikke tilgjengelig her.'; return; }
+  $('#lstatus').textContent = 'Lager Excel-fil …';
+  try {
+    xlsxP ??= new Promise((ok, feil) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = ok; sc.onerror = feil; document.head.appendChild(sc); });
+    await xlsxP;
+    const rader = [...HANDLER].sort((a, b) => (a.nr || 0) - (b.nr || 0)).map(h => { const a = avledet(h); return {'Nr': h.nr, 'Aksje': h.ticker, 'Status': h.status, 'Type': h.type, 'TT ved kjøp': h.tt, 'Kjøpt dato': h.inn_dato, 'Kjøpskurs': a.inn, 'Pivot': a.piv, '% over pivot': a.overPivot, 'Stopp': a.st, 'Stopp %': a.stoppPct, 'Antall': a.ant, 'Risiko kr': a.risikoKr,
+      'Grunnlag': h.grunnlag, 'Solgt dato': h.ut_dato, 'Salgskurs': a.ut, 'Salgsgrunn': h.salgsgrunn, 'Dager holdt': a.dager, 'Gevinst kr': a.gevinst, 'Resultat %': a.pst, 'R': a.R, 'Timefaktor %/dag': a.tf, 'Fulgte reglene': h.fulgte, 'Lærdom': h.laerdom, 'Skjermbilde': h.skjermbilde}; });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rader), 'Logg');
+    const buf = XLSX.write(wb, {type: 'array', bookType: 'xlsx'});
+    await dl.save({filename: `Handelslogg ${iDag()}.xlsx`, data: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+    $('#lstatus').textContent = '';
+  } catch (e) { $('#lstatus').textContent = e?.code === 'declined' ? '' : 'Klarte ikke å lage filen (' + (e?.code || e?.message || e) + ').'; }
+}
+/* ---------- Prisvarsler (lagres i appen; synkes til varselsjekken) ---------- */
+function visVarsler(t) {
   if (S.ticker !== t) return;
-  const mine = VARSLER.filter(a => a.aksje === t && a.status !== 'slettet').reverse();
-  const alle = VARSLER.filter(a => a.status === 'aktiv' && a.aksje !== t);
-  $('#vliste').innerHTML = (mine.length ? mine.map(a => `<li><span class="n">${nf(a.pris)}</span><span>${a.retning === 'under' ? 'krysser ned' : 'krysser opp'}</span>
-      <span class="note">${a.status === 'utløst' ? 'utløst ' + esc(a.utlost) + ' på ' + nf(parseFloat(String(a.kurs).replace(',', '.'))) : esc(a.status)}</span><span class="note">${esc(a.notat || '')}</span>
-      ${a.status === 'aktiv' ? `<button data-slett="${esc(a.rad)}">Slett</button>` : ''}</li>`).join('') : `<li class="note">Ingen varsler på ${esc(t)}.</li>`) +
-    (alle.length ? `<li class="note">Andre aktive varsler: ${alle.map(a => esc(a.aksje) + ' ' + (a.retning === 'under' ? '↓' : '↑') + ' ' + nf(a.pris)).join(', ')}</li>` : '');
+  const mine = VARS.filter(a => a.aksje === t && a.status !== 'slettet').sort((a, b) => (b.laget || '').localeCompare(a.laget || ''));
+  $('#vliste').innerHTML = mine.length ? mine.map(a => `<li><span class="n">${nf(a.pris)}</span><span>${a.retning === 'under' ? 'krysser ned' : 'krysser opp'}</span>
+      <span class="note">${a.status === 'utløst' ? 'utløst ' + esc(a.utlost || '') + (a.kurs ? ' på ' + nf(a.kurs) : '') : a.synket ? 'aktiv' : 'venter på synk'}</span><span class="note">${esc(a.notat || '')}</span>
+      ${a.status === 'aktiv' ? `<button data-vslett="${esc(a.id)}">Slett</button>` : ''}</li>`).join('') : `<li class="note">Ingen varsler på ${esc(t)}.</li>`;
 }
 function settHurtig(t, g, aapne, li) {
   vHurtig = {};
+  const egen = HANDLER.find(h => h.ticker === t && h.status !== 'Lukket');
   const s = aapne[0]; const l = li.find(x => x.pivot);
-  if (s) { vHurtig.Pivot = s.pivot; vHurtig.Stopp = s.stopp; } else if (l) { vHurtig.Pivot = l.pivot; vHurtig.Stopp = l.stopp; }
+  if (egen) vHurtig['Din stopp'] = num(egen.stopp);
+  if (s) { vHurtig.Pivot = s.pivot; if (!egen) vHurtig.Stopp = s.stopp; } else if (l) { vHurtig.Pivot = l.pivot; if (!egen) vHurtig.Stopp = l.stopp; }
   const s50 = g.s50[g.s50.length - 1]; if (s50) vHurtig.SMA50 = Math.round(s50 * 100) / 100;
   $('#vhurtig').innerHTML = Object.entries(vHurtig).map(([k, v]) => `<button data-hurtig="${esc(k)}">${esc(k)} ${nf(v)}</button>`).join('');
   $('#vpris').value = ''; $('#vnotat').value = ''; $('#vstatus').textContent = '';
 }
-function naaTekst() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 async function lagVarsel() {
-  const t = S.ticker, pris = Math.round(parseFloat($('#vpris').value.replace(',', '.')) * 100) / 100, retn = $('#vretn').value, notat = $('#vnotat').value.trim().slice(0, 200);
+  const t = S.ticker, pris = Math.round(num($('#vpris').value) * 100) / 100, retn = $('#vretn').value, notat = $('#vnotat').value.trim().slice(0, 200);
   if (!t || !(pris > 0)) { $('#vstatus').textContent = 'Skriv inn en pris først.'; return; }
-  const m = await gMcp(); if (!m) { $('#vstatus').textContent = vFeil({code: 'not_granted'}); return; }
-  $('#vlag').disabled = true; $('#vstatus').textContent = 'Lagrer varsel …';
-  try {
-    await m.callTool(GS, 'append_values', {spreadsheetId: ARK, range: 'Varsler!A1', values: [[Date.now().toString(36), t, retn, pris, 'aktiv', naaTekst(), '', '', notat]]});
-    await visVarsler(t, true);
-    $('#vstatus').textContent = `Varsel lagret: ${t} ${retn === 'under' ? 'under' : 'over'} ${nf(pris)}. Du får push når det slår ut.`;
-  } catch (e) { $('#vstatus').textContent = vFeil(e) + (e?.code === 'server_unavailable' || e?.code === 'upstream_error' ? ' Sjekk listen før du prøver igjen, varselet kan ha blitt lagret.' : ''); }
+  const d = await hentDb(); if (!d) { $('#vstatus').textContent = 'Lagring er ikke tilgjengelig i denne visningen.'; return; }
+  $('#vlag').disabled = true;
+  try { await d.doc('varsler/v' + Date.now().toString(36)).set({aksje: t, retning: retn, pris, status: 'aktiv', laget: naaTekst(), notat, synket: false}); $('#vstatus').textContent = `Varsel lagret: ${t} ${retn} ${nf(pris)}.`; }
+  catch (e) { $('#vstatus').textContent = dbFeil(e); }
   finally { $('#vlag').disabled = false; }
 }
 async function slettVarsel(knapp) {
   if (knapp.dataset.bekreft !== '1') { knapp.dataset.bekreft = '1'; knapp.textContent = 'Bekreft sletting'; return; }
-  const m = await gMcp(); knapp.disabled = true;
-  try { await m.callTool(GS, 'update_values', {spreadsheetId: ARK, range: `Varsler!E${Number(knapp.dataset.slett)}`, values: [['slettet']]}); await visVarsler(S.ticker, true); }
-  catch (e) { $('#vstatus').textContent = vFeil(e); knapp.disabled = false; }
+  const d = await hentDb(), v = VARS.find(x => x.id === knapp.dataset.vslett); if (!d || !v) return;
+  knapp.disabled = true;
+  try { const {id, ...rest} = v; await d.doc('varsler/' + id).set({...rest, status: 'slettet', slettet: naaTekst()}); } catch (e) { $('#vstatus').textContent = dbFeil(e); knapp.disabled = false; }
 }
 $('#vlag').addEventListener('click', lagVarsel);
+$('#lskjema').addEventListener('submit', lagreHandel);
+$('#lskjema').addEventListener('input', e => { if (['inn_pris', 'stopp'].includes(e.target.name)) kalk(); });
+$('#lny').addEventListener('click', () => aapneSkjema(null));
+$('#lavbryt').addEventListener('click', () => { $('#lskjema').hidden = true; redigerer = null; });
+$('#lslett').addEventListener('click', e => slettHandel(e.currentTarget));
+$('#leks').addEventListener('click', eksporter);
+['#kkont', '#krisk'].forEach(x => $(x).addEventListener('change', lagreKonto));
 
 /* ---------- ruting og hendelser ---------- */
 const VIEWS = ['i-dag', 'graf', 'screener', 'portefolje', 'logg'];
@@ -476,7 +627,11 @@ function tilGraf(t) { S.ticker = t; if (location.hash === '#graf') rute(); else 
 addEventListener('hashchange', rute);
 document.addEventListener('click', e => {
   const hb = e.target.closest('[data-hurtig]'); if (hb) { $('#vpris').value = vHurtig[hb.dataset.hurtig]; $('#vretn').value = hb.dataset.hurtig === 'Pivot' ? 'over' : 'under'; return; }
-  const sb = e.target.closest('[data-slett]'); if (sb) { slettVarsel(sb); return; }
+  const sb = e.target.closest('[data-vslett]'); if (sb) { slettVarsel(sb); return; }
+  const sg = e.target.closest('[data-salg]'); if (sg) { const h = HANDLER.find(x => x.id === sg.dataset.salg); if (h) { location.hash = 'logg'; aapneSkjema(h); const k = kursFor(h.ticker); F().ut_dato.value = iDag(); if (k) F().ut_pris.value = k.close; } return; }
+  const lb = e.target.closest('#lbruk'); if (lb) { F().antall.value = lb.textContent.replace(/\D/g, ''); return; }
+  const lh = e.target.closest('tr[data-h]'); if (lh) { const h = HANDLER.find(x => x.id === lh.dataset.h); if (h) aapneSkjema(h); return; }
+  const lk = e.target.closest('#gkjop'); if (lk) { const t = S.ticker, x = APP.lister.find(r => r.aksje === t && r.pivot), g = GRAF?.[t], sc = APP.screener.find(r => r.t === t); location.hash = 'logg'; aapneSkjema(null, {ticker: t, type: x ? x.type : '40D', tt: sc?.tt, pivot: x?.pivot, stopp: x?.stopp, inn_pris: g ? g.c[g.c.length - 1] : ''}); return; }
   const k = e.target.closest('[data-t]'); if (k && k.dataset.t && !e.target.closest('a')) { tilGraf(k.dataset.t); return; }
   const th = e.target.closest('th[data-k]'); if (th) { const kk = th.dataset.k; S.sort = {k: kk, d: S.sort.k === kk ? -S.sort.d : (kk === 't' || kk === 'liste' ? 1 : -1)}; visScreener(); return; }
   const p = e.target.closest('[data-p]'); if (p) { sett({...PRE[p.dataset.p], sok: ''}, p.dataset.p); visScreener(); return; }

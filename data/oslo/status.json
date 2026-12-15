@@ -1,7 +1,7 @@
 {
   "bors": "Oslo Børs",
   "kursdata_versjon": "1.1.1",
-  "kjort": "2026-12-15 17:46",
+  "kjort": "2026-12-15 18:44",
   "kjoredato": "2026-12-15",
   "siste_handelsdag": "2026-12-15",
   "dekning": 0.9441,
@@ -30,10 +30,7 @@
   "rader": 541276,
   "forste_dato": "2016-12-05",
   "nye_tickere": [],
-  "avnoterte": [
-    "5PGT.OL",
-    "AKVA.OL"
-  ],
+  "avnoterte": [],
   "historikk_hentet_paa_nytt": [],
   "ingen_data_yahoo": [],
   "stille_tickere": [
@@ -42,7 +39,5 @@
   "spikes_fjernet": 0,
   "ohlc_rettet": 20,
   "utbytte_close_rettet": 0,
-  "endrede_maaneder": [
-    "2026-12"
-  ]
+  "endrede_maaneder": []
 }

@@ -1,7 +1,7 @@
 {
   "bors": "Oslo Børs",
   "kursdata_versjon": "1.1.1",
-  "kjort": "2026-12-15 18:44",
+  "kjort": "2026-12-15 19:48",
   "kjoredato": "2026-12-15",
   "siste_handelsdag": "2026-12-15",
   "dekning": 0.9441,
@@ -37,7 +37,9 @@
     "CADLR.OL"
   ],
   "spikes_fjernet": 0,
-  "ohlc_rettet": 20,
+  "ohlc_rettet": 21,
   "utbytte_close_rettet": 0,
-  "endrede_maaneder": []
+  "endrede_maaneder": [
+    "2026-12"
+  ]
 }

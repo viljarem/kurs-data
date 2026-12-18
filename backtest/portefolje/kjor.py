@@ -1,0 +1,16 @@
+from backtest.portefolje import hendelser, sim_portefolje as S
+H = hendelser.lag()
+ev = H["ev"]; print(len(ev), "hendelser", ev.type.value_counts().to_dict(), ev.inn_dato.min().date(), ev.inn_dato.max().date())
+def vis(navn, **kw):
+    a = S.nokkel(*S.kjor(H, til="2022-12-31", **kw)); b = S.nokkel(*S.kjor(H, fra="2023-01-01", **kw))
+    c = S.nokkel(*S.kjor(H, **kw))
+    print(f"{navn:34s}\n   2017-22 {S.fmt(a)}\n   2023-26 {S.fmt(b)}\n   HELE    {S.fmt(c)}")
+vis("K2 basis (1,5% risiko, 5 pos)")
+vis("Kun 40D", typer=("40D",))
+vis("Kun VCP", typer=("VCP",))
+vis("Risiko 1%", risiko=0.01)
+vis("Risiko 2%, 4 pos", risiko=0.02, maks_pos=4)
+vis("Regime: bredde>=40%", regime=0.40)
+vis("Regime: bredde>=50%", regime=0.50)
+vis("Slip 0,5% per side", slip=0.005)
+vis("Kapital 100k (sammenligning)", kapital=100_000, min_pos=5000)

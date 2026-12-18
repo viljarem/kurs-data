@@ -37,7 +37,7 @@ def tillegg(trail="SMA150", stop_pct=0.07):
 
 STD = dict(kapital=20_000, min_kurt=29, pst_kurt=0.0015, slip=0.002, risiko=0.015, maks_vekt=0.30, maks_pos=5,
            min_pos=3_000, typer=("40D", "VCP"), prio="rs", pyramide=None, pyr_andel=0.5, fond=False,
-           fond_kost=0.002, dd_brems=None, vcp_risiko=None, fra="2017-06-01", til="2026-12-31", skip=0.0, seed=None)
+           fond_kost=0.002, dd_brems=None, vcp_risiko=None, fra="2017-06-01", til="2026-12-31", skip=0.0, seed=None, maks_pos_aar=None)
 
 def kjor(H, **kw):
     p = {**STD, **kw}
@@ -71,9 +71,10 @@ def kjor(H, **kw):
                     n2 = int(min(q["n"] * q["inn"] * p["pyr_andel"], cash - 60) / q["pyr_px"])
                     if n2 * q["pyr_px"] >= 2000:
                         v = n2 * q["pyr_px"]; f = fee(v); cash -= v + f; kost += f; q["n2"] = n2; q["kost"] += v + f
-        if d in by_in and len(pos) < p["maks_pos"]:
+        mp = p["maks_pos_aar"].get(d.year, p["maks_pos"]) if p["maks_pos_aar"] else p["maks_pos"]
+        if d in by_in and len(pos) < mp:
             for _, e in by_in[d].iterrows():
-                if len(pos) >= p["maks_pos"] or e.ticker in pos: continue
+                if len(pos) >= mp or e.ticker in pos: continue
                 r = p["risiko"]
                 if p["vcp_risiko"] is not None and e.type == "VCP": r = p["vcp_risiko"]
                 if p["dd_brems"] and mtm < topp * (1 - p["dd_brems"]): r /= 2

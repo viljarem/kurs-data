@@ -30,6 +30,15 @@ UT = "/tmp/forskning"
 MIN_OMS = {"oslo": 1e6, "stockholm": 1e6, "kobenhavn": 0.7e6, "helsinki": 1e5, "usa": 2e6}
 MIN_KURS = {"oslo": 1.0, "stockholm": 1.0, "kobenhavn": 1.0, "helsinki": 0.2, "usa": 3.0}
 MAKS_DAGER = 750
+# Tickere som er kopier av en annen i samme marked (samme selskap: A/B-aksjer eller navnebytte hos Yahoo).
+# Den minst omsatte i hvert par holdes utenfor, ellers telles samme handel to ganger.
+DROPP = {
+    "oslo": {"AHTS.OL"},
+    "stockholm": {"ATCO-B.ST", "ERIC-A.ST", "INVE-A.ST", "VOLV-A.ST"},
+    "kobenhavn": {"MAERSK-A.CO", "ROCK-A.CO"},
+    "helsinki": {"ORNAV.HE"},
+    "usa": {"GOOG", "FOX", "NWS", "UA", "BATRA", "CENT", "FWONA", "LBTYK", "LEN-B", "LILA", "LLYVA", "ZG", "GLIBA"},
+}
 
 # exit-regler: (slag, kolonne/antall). slag 0 = close under kolonne -> selg neste åpning,
 # 1 = tidsexit (selg på close etter N dager), 2 = close over kolonne -> selg på close (maks N dager)
@@ -459,6 +468,7 @@ def bygg(marked: str, n_jobber: int = 4) -> pd.DataFrame:
     """Bygger alle hendelser for et marked og lagrer /tmp/forskning/ev_<marked>.pkl + regime-serier."""
     from joblib import Parallel, delayed
     P = last_panel(marked)
+    P = {k: v.drop(columns=[t for t in DROPP.get(marked, ()) if t in v.columns]) for k, v in P.items()}
     C = P["Close"].astype("float64")
     score = 0.0
     for p, w in zip((63, 126, 189, 252), (0.4, 0.2, 0.2, 0.2)):
@@ -479,7 +489,7 @@ def bygg(marked: str, n_jobber: int = 4) -> pd.DataFrame:
         "n_likvide": lik.sum(axis=1),
     })
     pickle.dump(reg, open(f"{UT}/reg_{marked}.pkl", "wb"), protocol=4)
-    tk = list(C.columns)
+    tk = [t for t in C.columns if t not in DROPP.get(marked, ())]
     biter = [tk[k::n_jobber * 4] for k in range(n_jobber * 4)]
     del P, C, score, oms, s200, s50, r
     deler = Parallel(n_jobs=n_jobber)(delayed(_arbeid)(marked, b) for b in biter)

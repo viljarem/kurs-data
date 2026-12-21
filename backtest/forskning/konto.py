@@ -76,8 +76,9 @@ class Kontekst:
         return int(self.datoer.searchsorted(pd.Timestamp(dato)))
 
 
-def trend_hendelser(K: Kontekst, ev: pd.DataFrame, exit_: str, prio: str = "rs") -> pd.DataFrame:
-    """Standardiserer trendhendelser (fra kjerne.bygg) for simulatoren."""
+def trend_hendelser(K: Kontekst, ev: pd.DataFrame, exit_: str, prio: str = "rs", tak: float | None = None) -> pd.DataFrame:
+    """Standardiserer trendhendelser (fra kjerne.bygg) for simulatoren.
+    tak: øvre grense for gevinsten i én handel (3.0 = +300 %), slik at enkeltstående ekstremvinnere ikke styrer resultatet."""
     e = ev[ev[f"pct_{exit_}"].notna()].copy()
     d_inn = np.empty(len(e), np.int64)
     d_ut = np.empty(len(e), np.int64)
@@ -90,22 +91,29 @@ def trend_hendelser(K: Kontekst, ev: pd.DataFrame, exit_: str, prio: str = "rs")
     ut = pd.DataFrame({
         "ticker": e.ticker.to_numpy(), "kol": e.ticker.map(K.kol).to_numpy(), "marked": e.marked.to_numpy(),
         "type": e.type.to_numpy(), "d_inn": d_inn, "d_ut": d_ut, "inn": inn,
-        "ut_px": inn * (1 + e[f"pct_{exit_}"].to_numpy(np.float64)), "risiko": e.risiko.to_numpy(np.float64),
+        "ut_px": inn * (1 + (e[f"pct_{exit_}"].to_numpy(np.float64) if tak is None else np.minimum(e[f"pct_{exit_}"].to_numpy(np.float64), tak))),
+        "risiko": e.risiko.to_numpy(np.float64), "tak_px": inn * (1 + tak) if tak is not None else np.full(len(e), np.inf),
         "prio": e[prio].to_numpy(np.float64),
+        "oms": e.oms.to_numpy(np.float64) * e.marked.map(VALUTA).to_numpy(),
         "slip": glidning(e.oms.to_numpy(np.float64) * e.marked.map(VALUTA).to_numpy()),
     })
     return ut.sort_values(["d_inn", "prio"], ascending=[True, False], kind="stable").reset_index(drop=True)
 
 
 def mr_hendelser(K: Kontekst, ev: pd.DataFrame, inn: str, ut: str, k_atr: float, prio: str = "r3",
-                 stigende: bool = True) -> pd.DataFrame:
-    """Standardiserer tilbakefallskandidater (fra korte.bygg). Alle kandidater er med – også ordre som ikke fylles."""
+                 stigende: bool = True, aapning: str = "glidning") -> pd.DataFrame:
+    """Standardiserer tilbakefallskandidater (fra korte.bygg). Alle kandidater er med – også ordre som ikke fylles.
+    aapning: kjøpskurs når aksjen åpner under limiten (ordren fylles da i åpningsauksjonen):
+      "glidning" = åpningskurs pluss kursglidning som for markedsordre, men aldri over limiten (standard)
+      "kurs"     = åpningskursen uten påslag
+      "limit"    = limiten (brukes med de forsiktige utgangene ...i/...n, der avkastningen er regnet fra limiten)"""
     e = ev
     pct = e[f"p_{inn}_{ut}"].to_numpy(np.float64)
     fylt = ~np.isnan(pct)
     d_ordre = np.empty(len(e), np.int64)
     d_ut = np.full(len(e), -1, np.int64)
-    innpx = np.full(len(e), np.nan)
+    lim = np.full(len(e), np.nan)
+    o1 = np.full(len(e), np.nan)
     ii, ui = e.i.to_numpy(np.int64), e[f"ui_{inn}_{ut}"].to_numpy(np.int64)
     atr = e.atr_pct.to_numpy(np.float64)
     for t, idx in e.groupby("ticker").indices.items():
@@ -114,13 +122,19 @@ def mr_hendelser(K: Kontekst, ev: pd.DataFrame, inn: str, ut: str, k_atr: float,
         d_ordre[idx] = p[np.minimum(ii[idx] + 1, len(p) - 1)]
         f = idx[fylt[idx]]
         d_ut[f] = p[np.minimum(ui[f], len(p) - 1)]
-        lim = c[ii[idx]] * (1 - k_atr * atr[idx])
-        innpx[idx] = np.minimum(o[np.minimum(ii[idx] + 1, len(o) - 1)], lim)
+        lim[idx] = c[ii[idx]] * (1 - k_atr * atr[idx])
+        o1[idx] = o[np.minimum(ii[idx] + 1, len(o) - 1)]
+    oms = e.oms.to_numpy(np.float64) * e.marked.map(VALUTA).to_numpy()
+    slip = glidning(oms)
+    if aapning == "limit":
+        basis = innpx = lim
+    else:
+        basis = np.minimum(o1, lim)
+        innpx = np.minimum(o1 * (1 + slip), lim) if aapning == "glidning" else basis
     res = pd.DataFrame({
         "ticker": e.ticker.to_numpy(), "kol": e.ticker.map(K.kol).to_numpy(), "marked": e.marked.to_numpy(),
-        "d_ordre": d_ordre, "fylt": fylt, "d_ut": d_ut, "inn": innpx, "ut_px": innpx * (1 + pct),
-        "prio": e[prio].to_numpy(np.float64) * (1 if stigende else -1),
-        "slip": glidning(e.oms.to_numpy(np.float64) * e.marked.map(VALUTA).to_numpy()),
+        "d_ordre": d_ordre, "fylt": fylt, "d_ut": d_ut, "inn": innpx, "ut_px": basis * (1 + pct),
+        "prio": e[prio].to_numpy(np.float64) * (1 if stigende else -1), "atr": atr, "oms": oms, "slip": slip,
     })
     return res.sort_values(["d_ordre", "prio"], kind="stable").reset_index(drop=True)
 
@@ -131,8 +145,18 @@ STD = dict(
     t_risiko=0.01, t_maks_vekt=0.15, t_maks_pos=8, t_maks_eksp=1.0, t_min_pos=5_000.0,
     # tilbakefallsbeinet
     m_andel=0.10, m_maks_pos=5, m_maks_eksp=0.5, m_min_pos=5_000.0, m_slip_ut=None, m_ordre_per_dag=None,
-    # fond for ledige kontanter (daglig avkastningsserie på K.datoer), reserve holdes i kontanter
-    fond=None, fond_reserve=0.0,
+    # m_risiko: størrelse etter svingning – posten settes slik at én ATR tilsvarer denne andelen av kontoen (maks m_andel)
+    m_risiko=None,
+    # brems: (terskel, faktor) – når kontoen ligger mer enn terskel under toppen, ganges nye poster med faktor
+    brems=None,
+    # maks_andel_oms: en post kan ikke være større enn denne andelen av aksjens daglige omsetning (median 20 d)
+    maks_andel_oms=None,
+    # fast: True = postene regnes av startkapitalen hele veien (gevinst tas ut, ingen rentes rente).
+    #       Viser hva en konto på denne størrelsen tjener per år, uavhengig av hvor stor den ville vokst seg.
+    fast=False,
+    # reserve: andel av kontoen som alltid står i kontanter til limitordrene (trendbeinet og fondet rører den ikke)
+    # fond: daglig avkastningsserie (på K.datoer) for ledige kontanter utover reserven
+    fond=None, reserve=0.0,
     slip_faktor=1.0, kost=KOST,
 )
 
@@ -168,12 +192,17 @@ def kjor(K: Kontekst, T: pd.DataFrame | None = None, M: pd.DataFrame | None = No
     handler = []
     sum_kost = 0.0
     eq_forr = cash
+    topp = cash
     for d in range(d0, d1 + 1):
         cash += pa_vei
         pa_vei = 0.0
+        topp = max(topp, eq_forr)
+        skala = p["brems"][1] if p["brems"] is not None and eq_forr < (1 - p["brems"][0]) * topp else 1.0
+        if p["fast"]:
+            eq_forr = float(p["kapital"])      # størrelsene regnes av startkapitalen
         if fond_r is not None and fond > 0:
             fond *= 1 + fond_r[d]
-        vT = sum(q[0] * close[d - 1, q[1]] for q in posT.values()) if d > 0 else 0.0
+        vT = sum(q[0] * min(close[d - 1, q[1]], q[9]) for q in posT.values()) if d > 0 else 0.0
         vM = sum(q[0] * close[d - 1, q[1]] for q in posM.values()) if d > 0 else 0.0
         # --- trend: kjøp på åpning
         if Tl is not None:
@@ -184,9 +213,12 @@ def kjor(K: Kontekst, T: pd.DataFrame | None = None, M: pd.DataFrame | None = No
                 if t in posT or not (Tl["risiko"][k] > 0):
                     continue
                 inn = Tl["inn"][k]
-                tilgj = cash + (fond if fond_r is not None else 0.0)
-                belop = min(p["t_risiko"] * eq_forr / Tl["risiko"][k], p["t_maks_vekt"] * eq_forr,
+                fri = max(0.0, cash - p["reserve"] * eq_forr)
+                tilgj = fri + (fond if fond_r is not None else 0.0)
+                belop = min(skala * p["t_risiko"] * eq_forr / Tl["risiko"][k], skala * p["t_maks_vekt"] * eq_forr,
                             p["t_maks_eksp"] * eq_forr - vT, tilgj * 0.995 - 60)
+                if p["maks_andel_oms"] is not None:
+                    belop = min(belop, p["maks_andel_oms"] * Tl["oms"][k])
                 if belop < p["t_min_pos"]:
                     continue
                 n = int(belop / inn)
@@ -194,14 +226,12 @@ def kjor(K: Kontekst, T: pd.DataFrame | None = None, M: pd.DataFrame | None = No
                     continue
                 v = n * inn
                 f = avgift(v, Tl["marked"][k], Tl["slip"][k])
-                if v + f > cash:      # hent fra fondet
-                    trekk = min(fond, v + f - cash)
-                    fond -= trekk
-                    cash += trekk
-                cash -= v + f
+                fra_kontant = min(v + f, fri)      # først frie kontanter, så fondet
+                cash -= fra_kontant
+                fond -= (v + f) - fra_kontant
                 sum_kost += f
                 vT += v
-                posT[t] = [n, Tl["kol"][k], Tl["d_ut"][k], Tl["ut_px"][k], v + f, Tl["marked"][k], Tl["slip"][k], d, Tl["type"][k]]
+                posT[t] = [n, Tl["kol"][k], Tl["d_ut"][k], Tl["ut_px"][k], v + f, Tl["marked"][k], Tl["slip"][k], d, Tl["type"][k], Tl["tak_px"][k]]
         # --- tilbakefall: limitordre som binder kontanter
         if Ml is not None:
             bundet = 0.0
@@ -215,9 +245,15 @@ def kjor(K: Kontekst, T: pd.DataFrame | None = None, M: pd.DataFrame | None = No
                 t = Ml["ticker"][k]
                 if t in posM:
                     continue
-                belop = min(p["m_andel"] * eq_forr, p["m_maks_eksp"] * eq_forr - vM - bundet, (cash - bundet) * 0.995 - 60)
+                belop = min(skala * p["m_andel"] * eq_forr, p["m_maks_eksp"] * eq_forr - vM - bundet, (cash - bundet) * 0.995 - 60)
                 if belop < p["m_min_pos"]:
                     break
+                if p["m_risiko"] is not None:
+                    belop = min(belop, skala * p["m_risiko"] * eq_forr / max(Ml["atr"][k], 0.005))
+                if p["maks_andel_oms"] is not None:
+                    belop = min(belop, p["maks_andel_oms"] * Ml["oms"][k])
+                if belop < p["m_min_pos"]:
+                    continue
                 ordre += 1
                 bundet += belop
                 if not Ml["fylt"][k]:
@@ -244,11 +280,11 @@ def kjor(K: Kontekst, T: pd.DataFrame | None = None, M: pd.DataFrame | None = No
                 sum_kost += f
                 handler.append((bein, t, q[5], q[8], q[7], d, q[4], v - f))
         # --- verdi ved dagens slutt
-        vT = sum(q[0] * close[d, q[1]] for q in posT.values())
+        vT = sum(q[0] * min(close[d, q[1]], q[9]) for q in posT.values())
         vM = sum(q[0] * close[d, q[1]] for q in posM.values())
         # --- fond: flytt ledige kontanter utover reserven (til dagens sluttkurs)
         if fond_r is not None:
-            mal = p["fond_reserve"] * (cash + pa_vei + fond + vT + vM)
+            mal = p["reserve"] * (cash + pa_vei + fond + vT + vM)
             ledig = cash + pa_vei - mal
             if ledig > 0:
                 flytt = min(ledig, cash)

@@ -1,0 +1,10 @@
+klasse,kilde,antall,snitt_pct,median_gjennom,median_dekning,andel,andel_av_gevinst
+1 minst hele ordren omsatt under limiten (målt),timeskurser,605,0.0139,0.0125,311.711,0.8631,0.6834
+2 åpnet under limiten (åpningsauksjonen),timeskurser,23,0.0384,0.0072,5.1483,0.0328,0.0717
+3 under limiten bare i dagens første bar,timeskurser,55,0.0447,0.0047,48.9823,0.0785,0.1994
+4 mindre enn ordren omsatt under limiten (målt),timeskurser,12,0.0292,0.0009,0.3971,0.0171,0.0284
+5 kursen var ikke under limiten gjennom dagen,timeskurser,6,0.0351,0.0055,0.0,0.0086,0.0171
+1 minst hele ordren omsatt under limiten (målt),5-minutterskurser,78,0.0108,0.0113,662.214,0.9512,0.845
+3 under limiten bare i dagens første bar,5-minutterskurser,1,0.0225,0.0004,28.7495,0.0122,0.0225
+4 mindre enn ordren omsatt under limiten (målt),5-minutterskurser,1,0.0534,0.0037,0.8396,0.0122,0.0536
+5 kursen var ikke under limiten gjennom dagen,5-minutterskurser,2,0.0393,0.0104,0.0,0.0244,0.0789

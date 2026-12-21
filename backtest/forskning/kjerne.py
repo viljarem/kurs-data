@@ -33,7 +33,7 @@ MAKS_DAGER = 750
 # Tickere som er kopier av en annen i samme marked (samme selskap: A/B-aksjer eller navnebytte hos Yahoo).
 # Den minst omsatte i hvert par holdes utenfor, ellers telles samme handel to ganger.
 DROPP = {
-    "oslo": {"AHTS.OL"},
+    "oslo": {"AHTS.OL", "OSEBX.OL"},      # OSEBX.OL er hovedindeksen, ikke en aksje
     "stockholm": {"ATCO-B.ST", "ERIC-A.ST", "INVE-A.ST", "VOLV-A.ST", "SKF-A.ST", "SSAB-A.ST"},
     "kobenhavn": {"MAERSK-A.CO", "ROCK-A.CO", "HLUN-A.CO"},
     "helsinki": {"ORNAV.HE", "KESKOA.HE"},
@@ -382,14 +382,30 @@ def det_rand(d: pd.DataFrame, ticker: str) -> pd.DataFrame | None:
 # hendelser + utfall for én ticker
 # ---------------------------------------------------------------------------
 def _datafeil(c: np.ndarray, i: np.ndarray, for_: int = 60, etter: int = 250) -> np.ndarray:
+    """Hendelser som må forkastes fordi kursserien er upålitelig rundt dem.
+
+    Dagsbevegelser over +100 % eller under −67 % kan være datafeil, men store fall er ofte ekte (mislykkede
+    studier, restruktureringer – kontrollert mot TradingView). Derfor skilles det på retning og tidspunkt:
+      * en ekstremdag i vinduet FØR hendelsen forstyrrer indikatorene            -> hendelsen forkastes
+      * et hopp OPP etter hendelsen regnes som mulig feil                         -> forkastes (ingen slike gevinster telles)
+      * et fall etter hendelsen regnes som EKTE tap og beholdes, unntatt når det rettes opp av et hopp opp
+        innen fem dager (da er det et feilpar i dataene)
+    """
     r = np.ones(len(c))
     r[1:] = c[1:] / c[:-1]
-    feil = np.flatnonzero((r > 2) | (r < 1 / 3))   # dagsbevegelse over +100 % eller under −67 % regnes som datafeil
-    if len(feil) == 0:
+    opp = np.flatnonzero(r > 2)
+    ned = np.flatnonzero(r < 1 / 3)
+    if len(opp) + len(ned) == 0:
         return np.zeros(len(i), bool)
-    lo = np.searchsorted(feil, i - for_)
-    hi = np.searchsorted(feil, i + etter, side="right")
-    return hi > lo
+    alle = np.sort(np.concatenate([opp, ned]))
+    feil_etter = opp
+    if len(ned) and len(opp):
+        k = np.searchsorted(opp, ned, side="right")                     # første hopp opp etter hvert fall
+        par = (k < len(opp)) & (opp[np.minimum(k, len(opp) - 1)] - ned <= 5)
+        feil_etter = np.sort(np.concatenate([opp, ned[par]]))
+    foer = np.searchsorted(alle, i, side="right") > np.searchsorted(alle, i - for_)
+    etter_ = np.searchsorted(feil_etter, i + etter, side="right") > np.searchsorted(feil_etter, i, side="right")
+    return foer | etter_
 
 
 def ticker_hendelser(ticker: str, d: pd.DataFrame, marked: str) -> pd.DataFrame | None:

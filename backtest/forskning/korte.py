@@ -31,8 +31,12 @@ UTGANGER = {"X5": (0, 10), "XH": (1, 10), "T1": (2, 1), "T2": (2, 2), "T3": (2, 
 
 
 @njit(cache=True)
-def _sim_kort(o, h, l, c, sma5, i_sig, atr, inn_modus, k, ut_modus, nd, stop_pct):
-    """Returnerer pct, antall dager holdt (0 = ut samme dag som inn), ut_i."""
+def _sim_kort(o, h, l, c, sma5, i_sig, atr, inn_modus, k, ut_modus, nd, stop_pct, marg=0.0, forb=1):
+    """Returnerer pct, antall dager holdt (0 = ut samme dag som inn), ut_i.
+    marg: strengere krav til at limitordre fylles – kursen må gå så mye (andel) gjennom limiten, både ved kjøp og salg.
+    forb: 1 = åpner aksjen under kjøpslimiten (over salgslimiten), handles det på åpningskursen (bedre enn limiten).
+          2 = kjøp gir aldri bedre kurs enn limiten (vår egen ordre kan flytte en tynn åpningsauksjon); salg som 1.
+          0 = verken kjøp eller salg gir bedre kurs enn limiten."""
     n_ev = len(i_sig)
     n = len(c)
     pct = np.full(n_ev, np.nan)
@@ -51,9 +55,9 @@ def _sim_kort(o, h, l, c, sma5, i_sig, atr, inn_modus, k, ut_modus, nd, stop_pct
                 inn = o[j0]
             else:
                 lim = c[i] - k * atr[i]
-                if not (lim > 0) or not (l[j0] < lim):
+                if not (lim > 0) or not (l[j0] < lim * (1 - marg)):
                     continue
-                inn = min(o[j0], lim)
+                inn = min(o[j0], lim) if forb == 1 else lim
         if not (inn > 0):
             continue
         stop = inn * (1 - stop_pct)
@@ -104,9 +108,9 @@ def _sim_kort(o, h, l, c, sma5, i_sig, atr, inn_modus, k, ut_modus, nd, stop_pct
                         tgt = sma5[j - 1]
                         if tgt == tgt:
                             if o[j] >= tgt:
-                                ut = o[j]
+                                ut = o[j] if forb != 0 else tgt
                                 break
-                            if h[j] > tgt:
+                            if h[j] > tgt * (1 + marg):
                                 ut = tgt
                                 break
                         if holdt >= nd:
@@ -179,8 +183,23 @@ def ticker_korte(ticker: str, d: pd.DataFrame, marked: str, min_oms: float) -> p
             pct, dg, ui = _sim_kort(o, h, l, c, sma5, i, atr, im, k, um, 10, stop)
             ev[f"p_{inn}_{ut}"] = pct.astype(np.float32)
             ev[f"ui_{inn}_{ut}"] = ui.astype(np.int32)
+    # forsiktige varianter: i = kjøp aldri bedre enn limiten, n = verken kjøp eller salg bedre enn limiten
+    for inn in ("L05", "L10", "L15"):
+        im, k = INNGANGER[inn]
+        for ut, um, fb in (("X5oi", 4, 2), ("XL5i", 5, 2), ("XL5n", 5, 0)):
+            pct, dg, ui = _sim_kort(o, h, l, c, sma5, i, atr, im, k, um, 10, 0.99, 0.0, fb)
+            ev[f"p_{inn}_{ut}"] = pct.astype(np.float32)
+            ev[f"ui_{inn}_{ut}"] = ui.astype(np.int32)
     pct, dg, ui = _sim_kort(o, h, l, c, sma5, i, atr, 0, 0.0, 3, 1, 0.99)
     ev["p_C_N1"] = pct.astype(np.float32)
+    # følsomhet for fyllingsantakelsen: kursen må gå 0,3 % / 0,5 % / 1 % gjennom limiten (kjøp og salg); og kortere tidsgrense
+    for inn in ("L10",):
+        im, k = INNGANGER[inn]
+        for navn, mg, nd_, fb in (("XL5m3", 0.003, 10, 1), ("XL5m5", 0.005, 10, 1), ("XL5m10", 0.010, 10, 1), ("XL5k", 0.0, 5, 1),
+                                  ("XL5im3", 0.003, 10, 2), ("XL5im5", 0.005, 10, 2)):
+            pct, dg, ui = _sim_kort(o, h, l, c, sma5, i, atr, im, k, 5, nd_, 0.99, mg, fb)
+            ev[f"p_{inn}_{navn}"] = pct.astype(np.float32)
+            ev[f"ui_{inn}_{navn}"] = ui.astype(np.int32)
     # «kjøp tilbakefallet, behold trenden»: limitkjøp + salg når close går under SMA20/50/100, stopp 8 %
     for inn in ("L05", "L10"):
         im, k = INNGANGER[inn]

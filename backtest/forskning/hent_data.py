@@ -1,6 +1,6 @@
 """hent_data.py – laster ned lang kurshistorikk for forskningsløpet (ikke lagret i repoet).
 
-    python -m backtest.forskning.hent_data oslo stockholm kobenhavn helsinki usa
+    python -m backtest.forskning.hent_data oslo stockholm kobenhavn helsinki usa indekser
 
 Kilde: Yahoo Finance (ujustert + utbytte, som kursdata). Renses med kursdata.kvalitet
 (OHLC-retting, utbyttefeil, bad ticks) og utbyttejusteres. Til slutt fjernes åpenbart gale utbytter fra
@@ -114,6 +114,7 @@ def rens_ohlc(P: dict) -> tuple[dict, dict]:
        Open/High/Low på slike rader. Hele raden tas ut.
     2) Åpning mer enn 25 % fra forrige slutt samtidig som dagens slutt er innen 10 %, eller åpning mer enn
        25 % under / 35 % over både forrige slutt og dagens slutt: Open settes til forrige slutt.
+       Unntak: dager som selv ender mer enn 25 % ned (opp) – der beholdes en lav (høy) åpning som ekte.
     3) Low mer enn 25 % under både Open, Close og forrige slutt: Low settes til laveste av Open/Close.
        High mer enn 35 % over alle tre: High settes til høyeste av Open/Close.
     Regel 3 er bevisst forsiktig for limitordre-testene: en tvilsom bunnotering gir ikke «fylt ordre»."""
@@ -129,7 +130,10 @@ def rens_ohlc(P: dict) -> tuple[dict, dict]:
     pc = pd.DataFrame(C).ffill().shift(1).to_numpy()
     with np.errstate(invalid="ignore", divide="ignore"):
         aapn = np.isfinite(C) & (np.abs(O / pc - 1) > 0.25) & (np.abs(C / pc - 1) < 0.10)
-        aapn |= np.isfinite(C) & ((O < 0.75 * np.fmin(pc, C)) | (O > 1.35 * np.fmax(pc, C)))
+        # Ender dagen selv mer enn 25 % ned (opp), er en lav (høy) åpning troverdig: ekte krakk åpner ofte på bunnen.
+        # Da skal åpningen stå, ellers ser det ut som om stopp-tap ble fylt på stoppkursen når kursen gapet rett forbi.
+        ned_ekte, opp_ekte = C / pc - 1 < -0.25, C / pc - 1 > 0.25
+        aapn |= np.isfinite(C) & (((O < 0.75 * np.fmin(pc, C)) & ~ned_ekte) | ((O > 1.35 * np.fmax(pc, C)) & ~opp_ekte))
         O[aapn] = pc[aapn]
         gulv = np.fmin(np.fmin(O, C), pc)
         tak = np.fmax(np.fmax(O, C), pc)
@@ -144,10 +148,30 @@ def rens_ohlc(P: dict) -> tuple[dict, dict]:
     return ut, {"volum0": int(null.sum()), "aapning": int(aapn.sum()), "lav": int(lav.sum()), "hoy": int(hoy.sum())}
 
 
-def rens_lagret(marked: str) -> None:
-    """Renser et allerede nedlastet panel (beholder originalen som <marked>_urenset.pkl)."""
+INDEKSER = ["OSEBX.OL", "OBX.OL", "^OMXSPI", "^GSPC", "^OMXC25", "^OMXH25", "SEKNOK=X", "DKKNOK=X", "EURNOK=X", "USDNOK=X"]
+
+
+def hent_indekser() -> None:
+    """Sluttkurser for indekser og valuta (brukes til markedsfilter og sammenligning): /tmp/forskning/indekser.pkl."""
+    import yfinance as yf
+    ut = {}
+    for t in INDEKSER:
+        try:
+            c = yf.download(t, start="2000-01-01", interval="1d", auto_adjust=False, progress=False)["Close"]
+            c = c.iloc[:, 0] if isinstance(c, pd.DataFrame) else c
+            ut[t] = c.dropna().astype("float64").rename(t)
+        except Exception as feil:  # noqa: BLE001
+            print("   indeks", t, "feil:", str(feil)[:80], flush=True)
+    os.makedirs(UT, exist_ok=True)
+    pickle.dump(ut, open(f"{UT}/indekser.pkl", "wb"), protocol=4)
+    print("indekser:", {k: str(v.index[-1].date()) for k, v in ut.items()}, flush=True)
+
+
+def rens_lagret(marked: str, ny: bool = False) -> None:
+    """Renser et nedlastet panel (beholder originalen som <marked>_urenset.pkl).
+    ny=True: panelet i <marked>.pkl er nettopp lastet ned og erstatter den gamle originalen."""
     sti, orig = f"{UT}/{marked}.pkl", f"{UT}/{marked}_urenset.pkl"
-    if not os.path.exists(orig):
+    if ny or not os.path.exists(orig):
         os.replace(sti, orig)
     P = pickle.load(open(orig, "rb"))
     ny, logg = rens_utbytte(P)
@@ -164,5 +188,8 @@ if __name__ == "__main__":
             rens_lagret(m)
     else:
         for m in sys.argv[1:]:
+            if m == "indekser":
+                hent_indekser()
+                continue
             hent(m)
-            rens_lagret(m)
+            rens_lagret(m, ny=True)

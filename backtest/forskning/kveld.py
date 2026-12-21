@@ -94,9 +94,9 @@ def handelsdager_siden(P: dict, ticker: str, dato: str) -> int:
     return int((c.index >= pd.Timestamp(dato)).sum())
 
 
-def lag_ordre(konto: float, pos: pd.DataFrame, P: dict | None = None) -> dict:
+def lag_ordre(konto: float, pos: pd.DataFrame, P: dict | None = None, S: tuple | None = None) -> dict:
     P = P or last_panel(MARKED)
-    S, siste = tilstand(P)
+    S, siste = S if S is not None else tilstand(P)
     ix = pickle.load(open(f"{UT}/indekser.pkl", "rb"))["OBX.OL"].dropna()
     ix = ix.loc[:siste]
     obx, obx50 = float(ix.iloc[-1]), float(ix.rolling(50).mean().iloc[-1])
@@ -139,7 +139,7 @@ def lag_ordre(konto: float, pos: pd.DataFrame, P: dict | None = None) -> dict:
         limit = _opp(s.close - s.atr)
         belop = min(str_["m_andel"] * konto, modell.OMS_TAK * s.oms)
         kjop_m.append({"ticker": t, "sluttkurs": round(s.close, 3), "limit": limit, "antall": int(belop / limit), "beløp": round(int(belop / limit) * limit),
-                       "RS": round(s.rs), "RSI2": round(s.rsi2, 1), "3 d": f"{s.r3 * 100:.1f} %", "oms mill": round(s.oms / 1e6, 1),
+                       "RS": round(s.rs) if s.rs == s.rs else None, "RSI2": round(s.rsi2, 1), "3 d": f"{s.r3 * 100:.1f} %", "oms mill": round(s.oms / 1e6, 1),
                        "legg inn": "JA" if n < ledige and belop >= 5000 else "reserve"})
 
     # --- nye trendkjøp (T_STD = brudd over 40-dagers topp, trendmal ≥ 6, RS ≥ 70)

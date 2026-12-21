@@ -251,6 +251,20 @@ Konklusjon: de fleste kjøpene er reelle, men en del av de aller beste er det ik
 8. **Kostnadene er Nordnets priser slik de sto i desember 2026** (Mini 0,15 %/29 kr). Sjekk prislisten.
 9. **Skatt er ikke regnet med.** På aksjesparekonto utsettes skatten til uttak.
 
+## Demokonto (papirhandel fram til Nordnet-koblingen er klar)
+
+`demo.py` fører en tenkt konto på 100 000 kr dag for dag etter modellens regler, startet 21.12.2026.
+Hver kveld sjekkes gårsdagens ordre mot dagens faktiske kurser (fylt/ikke fylt), salg føres, og nye ordre lages.
+Alt lagres i `backtest/forskning/demo/`: `logg.csv` (hver kjøp, salg og ordre som ikke ble fylt), `poster.csv`,
+`ordre.csv` (ordre for neste dag) og `dag.csv` (kontoverdi per dag). En planlagt oppgave kjører dette hverdager etter børsslutt.
+
+```bash
+python -m backtest.forskning.hent_data oslo indekser && python -m backtest.forskning.demo
+```
+
+Demokontoen bruker samme fyllingsregel som testen (laveste kurs under limiten), så den måler om modellen
+treffer framover, ikke om Nordnet ville fylt ordren. Det siste må måles med ekte ordre.
+
 ## Veien videre
 
 1. **Prøveperiode (2–3 måneder):** kjør kveldsrutinen hver kveld og legg inn ordrene med små beløp. Før inn hva som

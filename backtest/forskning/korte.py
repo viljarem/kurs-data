@@ -89,6 +89,15 @@ def _sim_kort(o, h, l, c, sma5, i_sig, atr, inn_modus, k, ut_modus, nd, stop_pct
                         else:
                             ut = c[j]
                         break
+                elif ut_modus == 6:
+                    # trendexit etter limitkjøp: close under glidende snitt (sma5-argumentet) -> selg neste åpning
+                    if (sma5[j] == sma5[j] and c[j] < sma5[j]) or holdt >= nd:
+                        if j + 1 < n:
+                            ut = o[j + 1]
+                            j = j + 1
+                        else:
+                            ut = c[j]
+                        break
                 elif ut_modus == 5:
                     # kveldsrutine: salgslimit på gårsdagens SMA5 fra dagen etter kjøp
                     if j > j0:
@@ -172,6 +181,14 @@ def ticker_korte(ticker: str, d: pd.DataFrame, marked: str, min_oms: float) -> p
             ev[f"ui_{inn}_{ut}"] = ui.astype(np.int32)
     pct, dg, ui = _sim_kort(o, h, l, c, sma5, i, atr, 0, 0.0, 3, 1, 0.99)
     ev["p_C_N1"] = pct.astype(np.float32)
+    # «kjøp tilbakefallet, behold trenden»: limitkjøp + salg når close går under SMA20/50/100, stopp 8 %
+    for inn in ("L05", "L10"):
+        im, k = INNGANGER[inn]
+        for p_ in (20, 50, 100):
+            arr = d[f"SMA{p_}"].to_numpy(np.float64)
+            pct, dg, ui = _sim_kort(o, h, l, c, arr, i, atr, im, k, 6, 500, 0.08)
+            ev[f"p_{inn}_S{p_}"] = pct.astype(np.float32)
+            ev[f"ui_{inn}_S{p_}"] = ui.astype(np.int32)
     for k_ in ev.columns:
         if ev[k_].dtype == np.float64:
             ev[k_] = ev[k_].astype(np.float32)

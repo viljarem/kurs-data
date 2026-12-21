@@ -107,6 +107,43 @@ def rens_utbytte(P: dict, grense: float = 0.10) -> tuple[dict, pd.DataFrame]:
     return ny, pd.DataFrame(logg, columns=["ticker", "dato", "utbytte_andel", "kursendring"])
 
 
+def rens_ohlc(P: dict) -> tuple[dict, dict]:
+    """Fjerner dager uten omsetning og retter åpenbare feilkurser i Open/High/Low.
+
+    1) Dager med volum 0 er ikke handelsdager (helligdager, ingen handler). Yahoo har ofte tullete
+       Open/High/Low på slike rader. Hele raden tas ut.
+    2) Åpning mer enn 25 % fra forrige slutt samtidig som dagens slutt er innen 10 %, eller åpning mer enn
+       25 % under / 35 % over både forrige slutt og dagens slutt: Open settes til forrige slutt.
+    3) Low mer enn 25 % under både Open, Close og forrige slutt: Low settes til laveste av Open/Close.
+       High mer enn 35 % over alle tre: High settes til høyeste av Open/Close.
+    Regel 3 er bevisst forsiktig for limitordre-testene: en tvilsom bunnotering gir ikke «fylt ordre»."""
+    V = P["Volume"].to_numpy(np.float64)
+    C = P["Close"].to_numpy(np.float64)
+    null = np.isfinite(C) & ~(V > 0)
+    ny = {}
+    for k in ("Open", "High", "Low", "Close", "Raa", "Volume"):
+        a = P[k].to_numpy(np.float64).copy()
+        a[null] = np.nan
+        ny[k] = a
+    O, H, L, C = ny["Open"], ny["High"], ny["Low"], ny["Close"]
+    pc = pd.DataFrame(C).ffill().shift(1).to_numpy()
+    with np.errstate(invalid="ignore", divide="ignore"):
+        aapn = np.isfinite(C) & (np.abs(O / pc - 1) > 0.25) & (np.abs(C / pc - 1) < 0.10)
+        aapn |= np.isfinite(C) & ((O < 0.75 * np.fmin(pc, C)) | (O > 1.35 * np.fmax(pc, C)))
+        O[aapn] = pc[aapn]
+        gulv = np.fmin(np.fmin(O, C), pc)
+        tak = np.fmax(np.fmax(O, C), pc)
+        lav = np.isfinite(C) & (L < 0.75 * gulv)
+        hoy = np.isfinite(C) & (H > 1.35 * tak)
+        L[lav] = np.fmin(O, C)[lav]
+        H[hoy] = np.fmax(O, C)[hoy]
+        # konsistens: Low <= min(O, C) og High >= max(O, C)
+        np.fmin(L, np.fmin(O, C), out=L, where=np.isfinite(C))
+        np.fmax(H, np.fmax(O, C), out=H, where=np.isfinite(C))
+    ut = {k: pd.DataFrame(v.astype(np.float32), index=P[k].index, columns=P[k].columns) for k, v in ny.items()}
+    return ut, {"volum0": int(null.sum()), "aapning": int(aapn.sum()), "lav": int(lav.sum()), "hoy": int(hoy.sum())}
+
+
 def rens_lagret(marked: str) -> None:
     """Renser et allerede nedlastet panel (beholder originalen som <marked>_urenset.pkl)."""
     sti, orig = f"{UT}/{marked}.pkl", f"{UT}/{marked}_urenset.pkl"
@@ -114,9 +151,11 @@ def rens_lagret(marked: str) -> None:
         os.replace(sti, orig)
     P = pickle.load(open(orig, "rb"))
     ny, logg = rens_utbytte(P)
+    ny, ant = rens_ohlc(ny)
     pickle.dump(ny, open(sti, "wb"), protocol=4)
     logg.to_csv(f"{UT}/utbyttefeil_{marked}.csv", index=False)
-    print(f"{marked}: fjernet {len(logg)} gale utbytter i {logg.ticker.nunique()} tickere", flush=True)
+    print(f"{marked}: fjernet {len(logg)} gale utbytter i {logg.ticker.nunique()} tickere; "
+          f"dager uten omsetning {ant['volum0']:,}, rettet åpning {ant['aapning']}, lav {ant['lav']}, høy {ant['hoy']}", flush=True)
 
 
 if __name__ == "__main__":

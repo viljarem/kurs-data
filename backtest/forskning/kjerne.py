@@ -34,9 +34,9 @@ MAKS_DAGER = 750
 # Den minst omsatte i hvert par holdes utenfor, ellers telles samme handel to ganger.
 DROPP = {
     "oslo": {"AHTS.OL"},
-    "stockholm": {"ATCO-B.ST", "ERIC-A.ST", "INVE-A.ST", "VOLV-A.ST"},
-    "kobenhavn": {"MAERSK-A.CO", "ROCK-A.CO"},
-    "helsinki": {"ORNAV.HE"},
+    "stockholm": {"ATCO-B.ST", "ERIC-A.ST", "INVE-A.ST", "VOLV-A.ST", "SKF-A.ST", "SSAB-A.ST"},
+    "kobenhavn": {"MAERSK-A.CO", "ROCK-A.CO", "HLUN-A.CO"},
+    "helsinki": {"ORNAV.HE", "KESKOA.HE"},
     "usa": {"GOOG", "FOX", "NWS", "UA", "BATRA", "CENT", "FWONA", "LBTYK", "LEN-B", "LILA", "LLYVA", "ZG", "GLIBA"},
 }
 
@@ -384,7 +384,7 @@ def det_rand(d: pd.DataFrame, ticker: str) -> pd.DataFrame | None:
 def _datafeil(c: np.ndarray, i: np.ndarray, for_: int = 60, etter: int = 250) -> np.ndarray:
     r = np.ones(len(c))
     r[1:] = c[1:] / c[:-1]
-    feil = np.flatnonzero((r > 3) | (r < 1 / 3))
+    feil = np.flatnonzero((r > 2) | (r < 1 / 3))   # dagsbevegelse over +100 % eller under −67 % regnes som datafeil
     if len(feil) == 0:
         return np.zeros(len(i), bool)
     lo = np.searchsorted(feil, i - for_)

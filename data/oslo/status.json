@@ -1,24 +1,24 @@
 {
   "bors": "Oslo Børs",
   "kursdata_versjon": "1.1.1",
-  "kjort": "2026-12-22 17:42",
-  "kjoredato": "2026-12-22",
-  "siste_handelsdag": "2026-12-22",
-  "dekning": 0.9753,
+  "kjort": "2026-12-23 17:42",
+  "kjoredato": "2026-12-23",
+  "siste_handelsdag": "2026-12-23",
+  "dekning": 0.9754,
   "komplett": true,
   "mangler_bar_siste_dag": [
-    "AIX.OL",
     "AJAXR.OL",
-    "BIEN.OL",
-    "HGSB.OL",
+    "FFSB.OL",
+    "GYL.OL",
+    "NISB.OL",
     "PLGC.OL",
-    "PYRUM.OL",
-    "TRSB.OL"
+    "REFL.OL",
+    "TINDE.OL"
   ],
   "tickere_aktive": 286,
   "tickere_avnoterte": 8,
   "tickere_med_data": 294,
-  "rader": 542716,
+  "rader": 543002,
   "forste_dato": "2016-12-05",
   "nye_tickere": [],
   "avnoterte": [],
@@ -26,7 +26,7 @@
   "ingen_data_yahoo": [],
   "stille_tickere": [],
   "spikes_fjernet": 0,
-  "ohlc_rettet": 25,
+  "ohlc_rettet": 12,
   "utbytte_close_rettet": 0,
   "endrede_maaneder": [
     "2026-12"
